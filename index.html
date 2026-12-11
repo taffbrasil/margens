@@ -57,6 +57,9 @@
 </div>
 
 <script>
+// tudo fica dentro desta função: o painel é escrito por cima desta página (document.write)
+// e nomes globais daqui (como $) colidiriam com os do painel.
+(() => {
 const CFG = {
   url: "https://hwgizanmlkenukanjqko.supabase.co",
   chave: "sb_publishable_RQ-t451IqEjBNbi_149xOw_bINtXKBc",
@@ -147,6 +150,7 @@ $("bSair").addEventListener("click", async () => { await sb.auth.signOut(); loca
     if (/error_description=/.test(location.hash)) msg(decodeURIComponent((location.hash.match(/error_description=([^&]*)/) || [])[1] || "").replace(/\+/g, " "), "erro");
     mostra("fLogin");
   }
+})();
 })();
 </script>
 </body>
