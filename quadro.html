@@ -211,6 +211,12 @@ function grupoCliente(cnpj, ufn) { // grupo do cliente, ou "" se o frete fica fo
 }
 const entraNoQuadro = (cnpj, ufn) => !!grupoCliente(cnpj, ufn) && !UF_FORA.includes(ufn);
 const valCli = new Set(); // clientes marcados (vazio = todos)
+const CLI_PADRAO = "IBAC"; // ao abrir, já vêm marcados os clientes do grupo IBAC (IBAC e IBAE)
+let padraoFeito = false;
+function clientesPadrao() {
+  valCli.clear();
+  for (const f of F) if (f.grp === CLI_PADRAO) valCli.add(f.cli);
+}
 
 // ------------------------------------------------------------ dados
 async function chamar(acao, extra = {}) {
@@ -236,6 +242,7 @@ function carregar(d) {
     return o;
   });
   for (const id of [...sel]) if (!F.some(f => f.id === id)) sel.delete(id);
+  if (!padraoFeito && F.length) { clientesPadrao(); padraoFeito = true; }
 }
 
 function info() {
@@ -284,7 +291,7 @@ function montarFiltros() {
     aplicar();
   });
   let tm; $("busca").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(aplicar, 200); });
-  $("bLimpar").addEventListener("click", () => { for (const k in valFiltro) delete valFiltro[k]; valCli.clear(); $("busca").value = ""; aplicar(); });
+  $("bLimpar").addEventListener("click", () => { for (const k in valFiltro) delete valFiltro[k]; clientesPadrao(); $("busca").value = ""; aplicar(); });
 }
 
 function passa(f, exceto) {
