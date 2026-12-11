@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Taff Brasil · Painel de Performance</title>
+<style>
+  :root{color-scheme:dark;--bg:#0f1419;--card:#171e26;--borda:#2a3440;--txt:#e6edf3;--sub:#8b98a5;--azul:#3b82f6;--erro:#f87171;--ok:#34d399}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--txt);
+       font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .card{width:min(380px,92vw);background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:28px 26px}
+  h1{font-size:19px;margin:0 0 4px}
+  p.sub{color:var(--sub);margin:0 0 22px;font-size:13.5px}
+  label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 5px}
+  input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--borda);background:#0f1419;color:var(--txt);font:inherit}
+  input:focus{outline:2px solid var(--azul);outline-offset:-1px}
+  button{width:100%;margin-top:20px;padding:11px;border:0;border-radius:8px;background:var(--azul);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  .link{background:none;color:var(--sub);font-weight:400;font-size:13px;margin-top:12px;padding:4px;text-decoration:underline}
+  .msg{margin-top:14px;font-size:13.5px;min-height:1.2em}
+  .msg.erro{color:var(--erro)}.msg.ok{color:var(--ok)}
+  .barra{height:6px;background:#0f1419;border-radius:4px;overflow:hidden;margin-top:18px}
+  .barra i{display:block;height:100%;width:0;background:var(--azul);transition:width .2s}
+  [hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="card">
+  <h1>Taff Brasil · Painel de Performance</h1>
+  <p class="sub" id="sub">Acesso restrito. Entre com seu e-mail e senha.</p>
+
+  <form id="fLogin" hidden>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button id="bEntrar" type="submit">Entrar</button>
+    <button id="bEsqueci" class="link" type="button">Esqueci minha senha</button>
+  </form>
+
+  <form id="fSenha" hidden>
+    <label for="nova">Nova senha (mínimo 8 caracteres)</label>
+    <input id="nova" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="nova2">Repita a senha</label>
+    <input id="nova2" type="password" autocomplete="new-password" minlength="8" required>
+    <button id="bSalvar" type="submit">Salvar senha e entrar</button>
+  </form>
+
+  <div id="carregando" hidden>
+    <div class="barra"><i id="prog"></i></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <button id="bSair" class="link" type="button" hidden>Sair</button>
+</div>
+
+<script>
+const CFG = {
+  url: "https://hwgizanmlkenukanjqko.supabase.co",
+  chave: "sb_publishable_RQ-t451IqEjBNbi_149xOw_bINtXKBc",
+};
+const sb = window.supabase.createClient(CFG.url, CFG.chave, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+window.__sb = sb;
+const $ = id => document.getElementById(id);
+const msg = (t, tipo = "") => { $("msg").textContent = t; $("msg").className = "msg " + tipo; };
+const mostra = qual => { for (const id of ["fLogin", "fSenha", "carregando"]) $(id).hidden = id !== qual; };
+const ehConviteOuSenha = /type=(invite|recovery|signup)/.test(location.hash + location.search);
+
+// ---- arquivos privados (pasta 'painel' da Supabase): só para quem está liberado
+const cacheUrl = {};
+async function baixa(path) {
+  const {data, error} = await sb.storage.from("painel").download(path);
+  if (error) throw error;
+  return data;
+}
+window.__src = async path => cacheUrl[path] || (cacheUrl[path] = URL.createObjectURL(
+  new Blob([await (await baixa(path)).text()], {type: "text/javascript"})));
+
+async function abrirPainel() {
+  mostra("carregando");
+  $("sub").textContent = "Carregando o painel...";
+  msg("");
+  $("prog").style.width = "15%";
+  let app, dados;
+  try {
+    const p1 = baixa("app.html").then(b => b.text()).then(t => { $("prog").style.width = "45%"; return t; });
+    const p2 = baixa("dados.json").then(b => b.text()).then(t => { $("prog").style.width = "90%"; return t; });
+    [app, dados] = await Promise.all([p1, p2]);
+  } catch (e) {
+    mostra(null);
+    $("bSair").hidden = false;
+    $("sub").textContent = "Não foi possível abrir o painel.";
+    const semAcesso = /not found|não|400|403|404|Object not found/i.test(String(e && (e.message || e.error || e.statusCode)));
+    msg(semAcesso ? "Seu e-mail ainda não foi liberado para o painel. Peça a liberação ao responsável."
+                  : "Erro ao baixar os dados: " + (e.message || e), "erro");
+    return;
+  }
+  const sair = '<button onclick="window.__sb.auth.signOut().then(()=>location.replace(location.pathname))" ' +
+    'title="Sair do painel" style="position:fixed;right:10px;bottom:10px;z-index:99;padding:5px 10px;border-radius:7px;' +
+    'border:1px solid #8884;background:#0008;color:#ccc;font:12px system-ui;cursor:pointer">Sair</button>';
+  const html = app.replace("/*__DATA__*/null", () => dados).replace("</body>", () => sair + "</body>");
+  history.replaceState(null, "", location.pathname);
+  document.open();
+  document.write(html);
+  document.close();
+}
+
+$("fLogin").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("bEntrar").disabled = true;
+  msg("Entrando...");
+  const {error} = await sb.auth.signInWithPassword({email: $("email").value.trim(), password: $("senha").value});
+  $("bEntrar").disabled = false;
+  if (error) return msg(/invalid/i.test(error.message) ? "E-mail ou senha incorretos." : error.message, "erro");
+  abrirPainel();
+});
+
+$("bEsqueci").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) return msg("Digite seu e-mail acima e clique de novo em 'Esqueci minha senha'.", "erro");
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  msg(error ? error.message : "Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.", error ? "erro" : "ok");
+});
+
+$("fSenha").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if ($("nova").value !== $("nova2").value) return msg("As senhas não conferem.", "erro");
+  $("bSalvar").disabled = true;
+  const {error} = await sb.auth.updateUser({password: $("nova").value});
+  $("bSalvar").disabled = false;
+  if (error) return msg(error.message, "erro");
+  abrirPainel();
+});
+
+$("bSair").addEventListener("click", async () => { await sb.auth.signOut(); location.replace(location.pathname); });
+
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if (session && ehConviteOuSenha) {
+    mostra("fSenha");
+    $("sub").textContent = "Bem-vindo! Crie sua senha para acessar o painel.";
+  } else if (session) {
+    abrirPainel();
+  } else {
+    if (/error_description=/.test(location.hash)) msg(decodeURIComponent((location.hash.match(/error_description=([^&]*)/) || [])[1] || "").replace(/\+/g, " "), "erro");
+    mostra("fLogin");
+  }
+})();
+</script>
+</body>
+</html>
