@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Taff Brasil · Quadro de embarque</title>
+<style>
+  /* temas de cor: os mesmos do painel de margens (data-theme no <html>; a escolha fica salva em 'taff_tema' e vale para os dois) */
+  :root,[data-theme=claro]{color-scheme:light;--bg:#f3f5f8;--card:#ffffff;--card2:#f7f9fb;--txt:#141820;--sub:#5d6675;--borda:#e5e8ee;--eixo:#c2c8d2;
+    --hover:rgba(16,24,40,.04);--azul:#2563eb;--azul-ink:#ffffff;--erro:#c22e2f;--ok:#006c10;--aviso:#fbb315;--sombra:rgba(16,24,40,.18)}
+  [data-theme=areia]{color-scheme:light;--bg:#f4efe6;--card:#fffdf8;--card2:#f9f4eb;--txt:#2a241b;--sub:#6d6252;--borda:#e7dece;--eixo:#c9bca6;
+    --hover:rgba(70,50,20,.05);--azul:#0f766e;--azul-ink:#ffffff;--erro:#b42d27;--ok:#1e6b25;--aviso:#e0a312;--sombra:rgba(70,50,20,.18)}
+  [data-theme=escuro]{color-scheme:dark;--bg:#0b0c0f;--card:#15171c;--card2:#1b1e24;--txt:#eceef2;--sub:#9aa1ad;--borda:#2a2e36;--eixo:#454b56;
+    --hover:rgba(255,255,255,.05);--azul:#4f8ff7;--azul-ink:#0b0c0f;--erro:#f07a7b;--ok:#53c556;--aviso:#fbb315;--sombra:rgba(0,0,0,.55)}
+  [data-theme=grafite]{color-scheme:dark;--bg:#1d2026;--card:#262a31;--card2:#2c3038;--txt:#e9ebef;--sub:#a5acb8;--borda:#373c45;--eixo:#4f5661;
+    --hover:rgba(255,255,255,.05);--azul:#5aa9e6;--azul-ink:#12161b;--erro:#f58a8b;--ok:#6fd27a;--aviso:#f2b72c;--sombra:rgba(0,0,0,.5)}
+  [data-theme=noite]{color-scheme:dark;--bg:#0a1120;--card:#101a2e;--card2:#152139;--txt:#e6ecf7;--sub:#93a1bd;--borda:#21304d;--eixo:#34466b;
+    --hover:rgba(148,170,215,.07);--azul:#5b9cff;--azul-ink:#0a1120;--erro:#ff8f90;--ok:#7ddc8c;--aviso:#f0b429;--sombra:rgba(3,8,18,.6)}
+  :root{--sel:color-mix(in srgb,var(--azul) 20%,var(--card));--th:var(--card2)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  [hidden]{display:none!important}
+  button{font:inherit;cursor:pointer}
+  /* login */
+  #login{min-height:100vh;display:grid;place-items:center}
+  .card{width:min(380px,92vw);background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:28px 26px}
+  .card h1{font-size:19px;margin:0 0 4px}
+  .card p.sub{color:var(--sub);margin:0 0 22px;font-size:13.5px}
+  .card label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 5px}
+  .card input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--borda);background:var(--bg);color:var(--txt);font:inherit}
+  .card .prim{width:100%;margin-top:20px;padding:11px;border:0;border-radius:8px;background:var(--azul);color:var(--azul-ink);font-weight:600}
+  .link{background:none;border:0;color:var(--sub);font-size:13px;margin-top:12px;padding:4px;text-decoration:underline;width:100%}
+  .msg{margin-top:14px;font-size:13.5px;min-height:1.2em}
+  .msg.erro{color:var(--erro)}.msg.ok{color:var(--ok)}
+  /* app */
+  #app{padding:14px 18px 90px}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+  header h1{font-size:20px;margin:0;letter-spacing:.2px}
+  #info{color:var(--sub);font-size:12.5px;flex:1;min-width:220px}
+  #info b{color:var(--txt);font-weight:600}
+  .btn{padding:8px 14px;border-radius:8px;border:1px solid var(--borda);background:var(--card2);color:var(--txt)}
+  .btn:hover{border-color:var(--eixo)}
+  .btn.prim{background:var(--azul);border-color:var(--azul);color:var(--azul-ink);font-weight:600}
+  .btn.prim:disabled{opacity:.7;cursor:wait}
+  #aviso{margin:-4px 0 12px;padding:9px 12px;border-radius:8px;background:color-mix(in srgb,var(--aviso) 20%,var(--card));color:var(--txt);font-size:13px}
+  #aviso.erro{background:color-mix(in srgb,var(--erro) 16%,var(--card));color:var(--erro)}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;margin-bottom:12px}
+  .filtros label{display:flex;flex-direction:column;font-size:11.5px;color:var(--sub);gap:3px}
+  .filtros select,.filtros input{background:var(--card);color:var(--txt);border:1px solid var(--borda);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;max-width:240px}
+  .filtros input{width:200px}
+  .filtros .campo{display:flex;flex-direction:column;font-size:11.5px;color:var(--sub);gap:3px;position:relative}
+  .msel{background:var(--card);color:var(--txt);border:1px solid var(--borda);border-radius:7px;padding:6px 26px 6px 8px;font-size:13px;
+        min-width:160px;max-width:260px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+  .msel::after{content:"▾";position:absolute;right:9px;color:var(--sub)}
+  .mpainel{position:absolute;top:100%;left:0;z-index:20;margin-top:4px;background:var(--card2);border:1px solid var(--borda);border-radius:8px;
+           padding:6px;min-width:300px;max-height:320px;overflow:auto;box-shadow:0 8px 24px var(--sombra)}
+  .mpainel label{flex-direction:row!important;align-items:center;gap:8px!important;padding:5px 6px;border-radius:5px;color:var(--txt)!important;
+                 font-size:13px!important;white-space:nowrap;cursor:pointer}
+  .mpainel label:hover{background:var(--hover)}
+  .mpainel input{width:auto}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:12px}
+  .kpi{background:var(--card);border:1px solid var(--borda);border-radius:10px;padding:8px 10px}
+  .kpi span{display:block;font-size:11.5px;color:var(--sub)}
+  .kpi b{display:block;font-size:19px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+  .kpi.dest{background:var(--azul);border-color:var(--azul);color:var(--azul-ink)}
+  .kpi.dest span{color:var(--azul-ink);opacity:.8}
+  .abas{display:flex;gap:4px;margin-bottom:-1px}
+  .abas button{background:none;border:1px solid transparent;border-bottom:0;color:var(--sub);padding:8px 14px;border-radius:8px 8px 0 0}
+  .abas button.on{background:var(--card);border-color:var(--borda);color:var(--txt);font-weight:600}
+  .quadro{background:var(--card);border:1px solid var(--borda);border-radius:0 10px 10px 10px;overflow:auto;max-height:calc(100vh - 150px)}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th,td{padding:5px 9px;border-bottom:1px solid var(--borda);white-space:nowrap;text-align:right}
+  th{position:sticky;top:0;background:var(--th);color:var(--sub);font-weight:600;font-size:12.5px;z-index:2;cursor:pointer;user-select:none}
+  th.t,td.t{text-align:left}
+  th.ck,td.ck{width:30px;text-align:center;padding-right:2px}
+  tbody tr:hover td{background:color-mix(in srgb,var(--txt) 5%,var(--card))}
+  tr.sel td{background:var(--sel)!important}
+  tr.n0 td{font-weight:650}
+  tr.n1 td{font-weight:600}
+  tr.n2 td{font-weight:550}
+  tr.tot td{position:sticky;bottom:0;background:var(--th);font-weight:700;border-top:1px solid var(--borda)}
+  .tg{display:inline-block;width:16px;color:var(--sub);cursor:pointer;user-select:none}
+  .neg{color:var(--erro)}
+  .nd{color:var(--eixo)}
+  td.nome{max-width:360px;overflow:hidden;text-overflow:ellipsis}
+  input[type=checkbox]{width:15px;height:15px;accent-color:var(--azul);cursor:pointer;vertical-align:middle}
+  #selbar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--azul) 16%,var(--card));color:var(--txt);border-top:1px solid var(--azul);padding:9px 18px;
+          display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px;z-index:10;box-shadow:0 -6px 18px var(--sombra)}
+  #selbar b{font-size:15px;font-variant-numeric:tabular-nums}
+  #selbar span{color:var(--sub)}
+  #selbar .btn{margin-left:auto;padding:5px 12px}
+  .vazio{padding:40px;text-align:center;color:var(--sub)}
+  .gira{display:inline-block;width:13px;height:13px;border:2px solid color-mix(in srgb,var(--azul-ink) 40%,transparent);border-top-color:var(--azul-ink);border-radius:50%;animation:g .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .tema{position:relative}
+  #bTema{display:flex;align-items:center;gap:8px}
+  .sw{display:inline-flex;width:30px;height:20px;border-radius:6px;overflow:hidden;border:1px solid rgba(128,128,128,.35);flex:none}
+  .sw i{flex:1}
+  .tema-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:260px;background:var(--card);border:1px solid var(--borda);
+            border-radius:12px;box-shadow:0 12px 32px var(--sombra);padding:6px}
+  .tema-pop .tt{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--sub);padding:6px 8px 4px}
+  .tema-op{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:none;color:var(--txt);text-align:left}
+  .tema-op:hover{background:var(--hover)}
+  .tema-op.on{background:color-mix(in srgb,var(--azul) 12%,transparent)}
+  .tema-op .nm{flex:1}.tema-op .meta{color:var(--sub);font-size:12px}
+  .tema-op .ok{color:var(--azul);font-weight:700;visibility:hidden}
+  .tema-op.on .ok{visibility:visible}
+</style>
+<script>try{var p=localStorage.getItem('taff_tema')||'auto';document.documentElement.dataset.theme=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'):p}catch(e){document.documentElement.dataset.theme='claro'}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div id="login">
+  <div class="card">
+    <h1>Taff Brasil · Quadro de embarque</h1>
+    <p class="sub" id="sub">Acesso restrito. Entre com seu e-mail e senha.</p>
+    <form id="fLogin" hidden>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <button id="bEntrar" class="prim" type="submit">Entrar</button>
+      <button id="bEsqueci" class="link" type="button">Esqueci minha senha</button>
+    </form>
+    <form id="fSenha" hidden>
+      <label for="nova">Nova senha (mínimo 8 caracteres)</label>
+      <input id="nova" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="nova2">Repita a senha</label>
+      <input id="nova2" type="password" autocomplete="new-password" minlength="8" required>
+      <button id="bSalvar" class="prim" type="submit">Salvar senha e entrar</button>
+    </form>
+    <div class="msg" id="msg"></div>
+    <button id="bSair0" class="link" type="button" hidden>Sair</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>Quadro de embarque</h1>
+    <div id="info"></div>
+    <button class="btn prim" id="bAtualizar" title="Busca agora no ESL e no WMS (leva cerca de 1 minuto)">Atualizar</button>
+    <button class="btn" id="bExcel" title="Baixa em Excel os fretes filtrados (ou só os selecionados)">Exportar Excel</button>
+    <div class="tema"><button type="button" class="btn" id="bTema" title="Tema de cores"><span class="sw" id="temaSw"></span><span id="temaNome">Tema</span> ▾</button><div class="tema-pop" id="temaPop" hidden></div></div>
+    <button class="btn" id="bSair">Sair</button>
+  </header>
+  <div id="aviso" hidden></div>
+  <div class="filtros" id="filtros"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="abas" id="abas">
+    <button data-v="destino" class="on">Por destino</button>
+    <button data-v="regiao">Por região</button>
+    <button data-v="lista">Lista de fretes</button>
+  </div>
+  <div class="quadro" id="quadro"></div>
+</div>
+<div id="selbar" hidden></div>
+
+<script>
+(() => {
+const CFG = {url: "https://hwgizanmlkenukanjqko.supabase.co", chave: "sb_publishable_RQ-t451IqEjBNbi_149xOw_bINtXKBc"};
+const FUNCAO = "quadro-embarque";
+const CAP_TRUCK = 36; // m³: capacidade média de um truck refrigerado
+const sb = window.supabase.createClient(CFG.url, CFG.chave, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const msg = (t, tipo = "") => { $("msg").textContent = t; $("msg").className = "msg " + tipo; };
+const ehConvite = /type=(invite|recovery|signup)/.test(location.hash + location.search);
+
+// ------------------------------------------------------------ formatos
+const nf0 = new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 0});
+const nf2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const f0 = v => nf0.format(v || 0), f2 = v => nf2.format(v || 0);
+const mil = v => Math.abs(v) >= 1e6 ? nf2.format(v / 1e6) + " Mi" : Math.abs(v) >= 1e3 ? nf2.format(v / 1e3) + " Mil" : nf2.format(v);
+const dBR = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "";
+const hojeISO = (() => { const d = new Date(Date.now() - 3 * 3600e3); return d.toISOString().slice(0, 10); })();
+const diasAte = s => s ? Math.round((Date.parse(s) - Date.parse(hojeISO)) / 864e5) : null;
+
+// ------------------------------------------------------------ estado
+let D = null;          // {gerado_em, por, periodo, cols, rows}
+let F = [];            // fretes (objetos)
+let filtrados = [];
+const sel = new Set(); // ids selecionados
+const aberto = new Set(); // nós abertos na árvore
+let vista = "destino", ordem = {c: "dias", asc: true};
+
+const FILTROS = [
+  ["uf", "UF destino"], ["reg", "Região"], ["cid", "Cidade destino"], ["st", "Status"], ["rota", "Rota"],
+];
+const valFiltro = {};
+// Clientes do quadro: os mesmos filtros da view do Power BI (vw_QECacauShowDetalheCloud, sem MG) + Harald só com destino SP
+const CLIENTES = [
+  {grupo: "IBAC", cnpjs: ["43805810000128", "61472205000164", "61472205000750", "61472205000407", "61472205000679", "42431457000109"]},
+  {grupo: "LINDT", cnpjs: ["20702154006688"], ufFora: ["Distrito Federal", "Maranhão", "Mato Grosso", "Minas Gerais", "Pernambuco",
+    "Rio de Janeiro", "Alagoas", "Ceará", "Espírito Santo", "Goiás", "Mato Grosso do Sul", "Paraíba", "Rio Grande do Norte"]},
+  {grupo: "HARALD", raiz: "88304001", ufSo: ["São Paulo"]}, // raiz do CNPJ: todas as filiais da Harald
+];
+const UF_FORA = ["Minas Gerais"]; // filtro da página do BI
+function grupoCliente(cnpj, ufn) { // grupo do cliente, ou "" se o frete fica fora do quadro
+  cnpj = String(cnpj || "").padStart(14, "0");
+  for (const r of CLIENTES) {
+    if (!(r.cnpjs ? r.cnpjs.includes(cnpj) : cnpj.startsWith(r.raiz))) continue;
+    if ((r.ufFora && r.ufFora.includes(ufn)) || (r.ufSo && !r.ufSo.includes(ufn))) return "";
+    return r.grupo;
+  }
+  return "";
+}
+const entraNoQuadro = (cnpj, ufn) => !!grupoCliente(cnpj, ufn) && !UF_FORA.includes(ufn);
+const valCli = new Set(); // clientes marcados (vazio = todos)
+
+// ------------------------------------------------------------ dados
+async function chamar(acao, extra = {}) {
+  const {data, error} = await sb.functions.invoke(FUNCAO, {body: {acao, ...extra}});
+  if (error) {
+    let m = error.message;
+    try { const j = await error.context.json(); m = j.erro || m; } catch (_) {}
+    const e = new Error(m); e.status = error.context && error.context.status; throw e;
+  }
+  return typeof data === "string" ? JSON.parse(data) : data;
+}
+
+function carregar(d) {
+  if (!d || d.vazio || !d.rows) { D = null; F = []; return; }
+  D = d;
+  const ix = Object.fromEntries(d.cols.map((c, i) => [c, i]));
+  F = d.rows.filter(r => entraNoQuadro(r[ix.cnpj], r[ix.ufn])).map(r => {
+    const o = {}; for (const c in ix) o[c] = r[ix[c]];
+    o.dias = diasAte(o.pz);
+    o.ent = (o.ddoc || o.dest || "") + "";
+    o.grp = grupoCliente(o.cnpj, o.ufn);
+    if (o.uf === "SP") o.reg = "SP"; // como no BI: SP não separa capital e interior
+    return o;
+  });
+  for (const id of [...sel]) if (!F.some(f => f.id === id)) sel.delete(id);
+}
+
+function info() {
+  if (!D) { $("info").innerHTML = "Ainda não há dados. Clique em <b>Atualizar</b> para buscar."; return; }
+  const g = new Date(D.gerado_em);
+  $("info").innerHTML = `Atualizado em <b>${g.toLocaleDateString("pt-BR")} ${g.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})}</b>` +
+    ` por ${esc(D.por || "")} · clientes IBAC, LINDT e Harald (destino SP), sem MG · fretes Pendente + Standby com data do frete de ${dBR(D.periodo.ini)} a ${dBR(D.periodo.fim)}` +
+    ` · ${f0(F.length)} fretes`;
+}
+
+function aviso(t, tipo = "") { $("aviso").hidden = !t; $("aviso").textContent = t || ""; $("aviso").className = tipo; }
+
+// ------------------------------------------------------------ totais
+function soma(lista) {
+  const t = {n: lista.length, qnf: 0, vol: 0, kg: 0, vnf: 0, fb: 0, fl: 0, m3: 0, temM3: false, semm3: 0, em: "", dias: null};
+  const ent = new Set();
+  for (const f of lista) {
+    t.qnf += f.qnf || 0; t.vol += f.vol || 0; t.kg += f.kg || 0; t.vnf += f.vnf || 0; t.fb += f.fb || 0; t.fl += f.fl || 0;
+    if (f.m3 !== null && f.m3 !== undefined) { t.m3 += f.m3; t.temM3 = true; }
+    t.semm3 += f.semm3 || 0;
+    ent.add(f.ent);
+    if (f.em && (!t.em || f.em < t.em)) t.em = f.em;
+    if (f.dias !== null && (t.dias === null || f.dias < t.dias)) t.dias = f.dias;
+  }
+  t.ent = ent.size; t.carros = t.m3 / CAP_TRUCK; t.fmed = t.carros ? t.fb / t.carros : 0;
+  return t;
+}
+
+// ------------------------------------------------------------ filtros
+function montarFiltros() {
+  const box = $("filtros");
+  box.innerHTML = `<div class="campo">Cliente<button type="button" class="msel" id="bCli">Todos</button><div class="mpainel" id="pCli" hidden></div></div>` +
+    FILTROS.map(([c, nome]) => `<label>${nome}<select data-c="${c}"></select></label>`).join("") +
+    `<label>Buscar (destinatário, NF, CT-e, pedido)<input id="busca" type="search" placeholder="digite para filtrar"></label>` +
+    `<button class="btn" id="bLimpar" style="padding:6px 12px">Limpar filtros</button>`;
+  box.querySelectorAll("select[data-c]").forEach(s => s.addEventListener("change", () => { valFiltro[s.dataset.c] = s.value; aplicar(); }));
+  $("bCli").addEventListener("click", ev => { ev.preventDefault(); $("pCli").hidden = !$("pCli").hidden; });
+  document.addEventListener("click", ev => { if (!ev.composedPath().some(el => el.id === "pCli" || el.id === "bCli")) $("pCli").hidden = true; });
+  $("pCli").addEventListener("change", ev => {
+    const v = ev.target.dataset.v;
+    if (v === undefined) return;
+    if (v === "") valCli.clear();
+    else ev.target.checked ? valCli.add(v) : valCli.delete(v);
+    const todos = [...new Set(F.filter(f => passa(f, "cli")).map(f => f.cli))];
+    if (valCli.size && todos.every(c => valCli.has(c))) valCli.clear(); // marcou todos = Todos
+    aplicar();
+  });
+  let tm; $("busca").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(aplicar, 200); });
+  $("bLimpar").addEventListener("click", () => { for (const k in valFiltro) delete valFiltro[k]; valCli.clear(); $("busca").value = ""; aplicar(); });
+}
+
+function passa(f, exceto) {
+  if (exceto !== "cli" && valCli.size && !valCli.has(f.cli)) return false;
+  for (const [c] of FILTROS) if (c !== exceto && valFiltro[c] && f[c] !== valFiltro[c]) return false;
+  const q = ($("busca").value || "").trim().toLowerCase();
+  if (q && !`${f.dest} ${f.nfs} ${f.cte} ${f.min} ${f.ped} ${f.cid}`.toLowerCase().includes(q)) return false;
+  return true;
+}
+
+function opcoesFiltros() {
+  const clis = [...new Set(F.filter(f => passa(f, "cli")).map(f => f.cli))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  for (const c of valCli) if (!clis.includes(c)) clis.unshift(c);
+  $("pCli").innerHTML = `<label><input type="checkbox" data-v=""${valCli.size ? "" : " checked"}> <b>Todos</b></label>` +
+    clis.map(c => `<label><input type="checkbox" data-v="${esc(c)}"${valCli.has(c) ? " checked" : ""}> ${esc(c)}</label>`).join("");
+  $("bCli").textContent = !valCli.size ? "Todos" : valCli.size === 1 ? [...valCli][0] : `${valCli.size} clientes`;
+  $("filtros").querySelectorAll("select[data-c]").forEach(s => {
+    const c = s.dataset.c;
+    const vals = [...new Set(F.filter(f => passa(f, c)).map(f => f[c]).filter(v => v !== ""))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    if (valFiltro[c] && !vals.includes(valFiltro[c])) vals.unshift(valFiltro[c]);
+    s.innerHTML = `<option value="">Todos</option>` + vals.map(v => `<option${v === valFiltro[c] ? " selected" : ""}>${esc(v)}</option>`).join("");
+  });
+}
+
+function aplicar() {
+  filtrados = F.filter(f => passa(f));
+  opcoesFiltros();
+  kpis();
+  desenhar();
+  barraSel();
+}
+
+function kpis() {
+  const t = soma(filtrados);
+  const k = [["F. Bruto", mil(t.fb)], ["F. Líquido", mil(t.fl)], ["Valor NF", mil(t.vnf)], ["Volumes (cxs)", f0(t.vol)],
+    ["Peso (kg)", mil(t.kg)], ["Entregas", f0(t.ent)], ["NFs", f0(t.qnf)], ["M³ (WMS)", f2(t.m3), 1],
+    ["Média carros", f2(t.carros), 1], ["Frete médio", "R$ " + f2(t.fmed)]];
+  $("kpis").innerHTML = k.map(([n, v, d]) => `<div class="kpi${d ? " dest" : ""}"><span>${n}</span><b>${v}</b></div>`).join("");
+}
+
+// ------------------------------------------------------------ seleção
+function barraSel() {
+  const lista = F.filter(f => sel.has(f.id));
+  if (!lista.length) { $("selbar").hidden = true; return; }
+  const t = soma(lista);
+  $("selbar").hidden = false;
+  $("selbar").innerHTML = `<span>Selecionados:</span>` +
+    [["fretes", f0(t.n)], ["NFs", f0(t.qnf)], ["entregas", f0(t.ent)], ["cxs", f0(t.vol)], ["kg", f2(t.kg)],
+     ["m³", f2(t.m3)], ["carros", f2(t.carros)], ["R$ NF", f2(t.vnf)], ["F. bruto", f2(t.fb)], ["F. líquido", f2(t.fl)]]
+      .map(([n, v]) => `<div><b>${v}</b> <span>${n}</span></div>`).join("") +
+    (lista.length > sel.size ? "" : "") +
+    `<button class="btn" id="bLimparSel">Limpar seleção</button>`;
+  $("bLimparSel").onclick = () => { sel.clear(); desenhar(); barraSel(); };
+}
+function alternar(ids) {
+  const todos = ids.every(id => sel.has(id));
+  for (const id of ids) todos ? sel.delete(id) : sel.add(id);
+  desenhar(); barraSel();
+}
+function ckGrupo(ids) {
+  const n = ids.filter(id => sel.has(id)).length;
+  return `<input type="checkbox"${n && n === ids.length ? " checked" : ""}${n && n < ids.length ? ' data-ind="1"' : ""}>`;
+}
+
+// ------------------------------------------------------------ vistas
+const COLS_GRUPO = [["Emissão", "em"], ["NFs", "qnf"], ["Entregas", "ent"], ["Dias", "dias"], ["Cxs", "vol"], ["Kg", "kg"],
+  ["R$ NF", "vnf"], ["F. Bruto", "fb"], ["F. Líquido", "fl"], ["M³", "m3"], ["Carros", "carros"]];
+function celulas(t) {
+  return `<td>${dBR(t.em)}</td><td>${f0(t.qnf)}</td><td>${f0(t.ent)}</td>` +
+    `<td class="${t.dias < 0 ? "neg" : ""}">${t.dias === null ? "" : t.dias}</td><td>${f0(t.vol)}</td><td>${f2(t.kg)}</td>` +
+    `<td>${f2(t.vnf)}</td><td>${f2(t.fb)}</td><td>${f2(t.fl)}</td>` +
+    `<td${t.semm3 ? ` title="${t.semm3} NF(s) sem M³ no WMS"` : ""}>${t.temM3 ? f2(t.m3) : '<span class="nd">—</span>'}</td>` +
+    `<td>${t.temM3 ? f2(t.carros) : ""}</td>`;
+}
+const cab = (primeira) => `<thead><tr><th class="ck"></th><th class="t">${primeira}</th>` +
+  COLS_GRUPO.map(([n]) => `<th>${n}</th>`).join("") + `</tr></thead>`;
+
+function agrupar(lista, chave) {
+  const m = new Map();
+  for (const f of lista) { const k = chave(f); if (!m.has(k)) m.set(k, []); m.get(k).push(f); }
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+}
+
+let mapaIds = {}; // chave da linha -> ids (para os checkboxes)
+function desenhar() {
+  mapaIds = {};
+  const q = $("quadro");
+  if (!D) { q.innerHTML = `<div class="vazio">Nenhum dado ainda. Clique em <b>Atualizar</b>.</div>`; return; }
+  if (!filtrados.length) { q.innerHTML = `<div class="vazio">Nenhum frete com esses filtros.</div>`; return; }
+  let h = "";
+  if (vista === "destino") {
+    const niveis = [f => f.ufn || f.uf, f => f.reg, f => f.cid, f => f.dest || "(sem destinatário)"];
+    const rec = (lista, nivel, cam) => {
+      for (const [k, sub] of agrupar(lista, niveis[nivel])) {
+        const key = cam + "\u0001" + k, t = soma(sub);
+        mapaIds[key] = sub.map(f => f.id);
+        const ab = aberto.has(key), todosSel = sub.every(f => sel.has(f.id));
+        h += `<tr class="n${nivel}${todosSel ? " sel" : ""}" data-k="${esc(key)}"><td class="ck">${ckGrupo(mapaIds[key])}</td>` +
+          `<td class="t nome" style="padding-left:${8 + nivel * 18}px"><span class="tg">${ab ? "⊟" : "⊞"}</span>${esc(nivel === 1 ? k.replace(/^.. - /, "") : k)}</td>${celulas(t)}</tr>`;
+        if (!ab) continue;
+        if (nivel < niveis.length - 1) rec(sub, nivel + 1, key);
+        else for (const f of sub.sort((a, b) => (a.em || "").localeCompare(b.em || ""))) {
+          const tf = soma([f]);
+          mapaIds["f" + f.id] = [f.id];
+          h += `<tr class="${sel.has(f.id) ? "sel" : ""}" data-k="f${esc(f.id)}"><td class="ck"><input type="checkbox"${sel.has(f.id) ? " checked" : ""}></td>` +
+            `<td class="t nome" style="padding-left:${8 + (nivel + 1) * 18 + 16}px" title="${esc(f.cli)}">NF ${esc(f.nfs)}${f.cte ? " · CT-e " + esc(f.cte) : ""} · ${esc(f.st)}</td>${celulas(tf)}</tr>`;
+        }
+      }
+    };
+    rec(filtrados, 0, "");
+    h = `<table>${cab("Destino")}<tbody>${h}</tbody>${total()}</table>`;
+  } else if (vista === "regiao") {
+    for (const [k, sub] of agrupar(filtrados, f => f.reg)) {
+      mapaIds["r" + k] = sub.map(f => f.id);
+      h += `<tr class="${sub.every(f => sel.has(f.id)) ? "sel" : ""}" data-k="r${esc(k)}"><td class="ck">${ckGrupo(mapaIds["r" + k])}</td><td class="t">${esc(k)}</td>${celulas(soma(sub))}</tr>`;
+    }
+    h = `<table>${cab("Região")}<tbody>${h}</tbody>${total()}</table>`;
+  } else {
+    const C = [["Status", "st", 1], ["Cliente", "cli", 1], ["Destinatário", "dest", 1], ["Cidade", "cid", 1], ["UF", "uf", 1],
+      ["NF", "nfs", 1], ["CT-e", "cte", 1], ["Emissão", "em", 1], ["Prazo", "pz", 1], ["Dias", "dias"], ["Cxs", "vol"], ["Kg", "kg"],
+      ["R$ NF", "vnf"], ["F. Bruto", "fb"], ["F. Líquido", "fl"], ["M³", "m3"], ["Rota", "rota", 1], ["Pedido", "ped", 1]];
+    const l = [...filtrados].sort((a, b) => {
+      const x = a[ordem.c], y = b[ordem.c];
+      const r = (x === null || x === "" ? 1 : 0) - (y === null || y === "" ? 1 : 0) ||
+        (typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""), "pt-BR", {numeric: true}));
+      return ordem.asc ? r : -r;
+    });
+    const ids = l.map(f => f.id); mapaIds["todos"] = ids;
+    h = `<table><thead><tr><th class="ck" data-k="todos">${ckGrupo(ids)}</th>` +
+      C.map(([n, c, t]) => `<th class="${t ? "t" : ""}" data-o="${c}">${n}${ordem.c === c ? (ordem.asc ? " ▲" : " ▼") : ""}</th>`).join("") + `</tr></thead><tbody>`;
+    for (const f of l) {
+      mapaIds["f" + f.id] = [f.id];
+      h += `<tr class="${sel.has(f.id) ? "sel" : ""}" data-k="f${esc(f.id)}"><td class="ck"><input type="checkbox"${sel.has(f.id) ? " checked" : ""}></td>` +
+        C.map(([n, c, t]) => {
+          let v = f[c];
+          if (c === "em" || c === "pz") v = dBR(v);
+          else if (c === "m3") v = v === null ? '<span class="nd">—</span>' : f2(v);
+          else if (["kg", "vnf", "fb", "fl"].includes(c)) v = f2(v);
+          else if (c === "vol") v = f0(v);
+          else v = esc(v ?? "");
+          return `<td class="${t ? "t" : ""}${c === "dias" && f.dias < 0 ? " neg" : ""}${c === "dest" || c === "cli" ? " nome" : ""}">${v}</td>`;
+        }).join("") + `</tr>`;
+    }
+    const t = soma(filtrados);
+    h += `</tbody><tfoot><tr class="tot"><td></td><td class="t" colspan="9">Total (${f0(t.n)} fretes)</td><td>${t.dias ?? ""}</td><td>${f0(t.vol)}</td><td>${f2(t.kg)}</td>` +
+      `<td>${f2(t.vnf)}</td><td>${f2(t.fb)}</td><td>${f2(t.fl)}</td><td>${f2(t.m3)}</td><td colspan="2"></td></tr></tfoot></table>`;
+  }
+  q.innerHTML = h;
+  q.querySelectorAll("input[data-ind]").forEach(i => i.indeterminate = true);
+}
+function total() {
+  const t = soma(filtrados);
+  return `<tfoot><tr class="tot"><td></td><td class="t">Total</td>${celulas(t)}</tr></tfoot>`;
+}
+
+$("quadro").addEventListener("click", ev => {
+  const th = ev.target.closest("th[data-o]");
+  if (th) { const c = th.dataset.o; ordem = {c, asc: ordem.c === c ? !ordem.asc : true}; desenhar(); return; }
+  const linha = ev.target.closest("[data-k]");
+  if (!linha) return;
+  const k = linha.dataset.k;
+  if (ev.target.matches("input[type=checkbox]") || ev.target.closest("td.ck,th.ck")) { ev.preventDefault(); alternar(mapaIds[k] || []); return; }
+  if (vista === "destino" && !k.startsWith("f")) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); desenhar(); }
+  else if (k.startsWith("f") || vista === "regiao") alternar(mapaIds[k] || []);
+});
+$("abas").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  vista = b.dataset.v;
+  $("abas").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  desenhar();
+});
+
+// ------------------------------------------------------------ atualizar
+// O servidor pede os arquivos ao ESL e ao SisWeb (com as chaves guardadas lá); a tabela é montada aqui.
+const UFS = {
+  "acre": ["AC", "rio branco"], "alagoas": ["AL", "maceio"], "amapa": ["AP", "macapa"], "amazonas": ["AM", "manaus"],
+  "bahia": ["BA", "salvador"], "ceara": ["CE", "fortaleza"], "distrito federal": ["DF", "brasilia"],
+  "espirito santo": ["ES", "vitoria"], "goias": ["GO", "goiania"], "maranhao": ["MA", "sao luis"],
+  "mato grosso": ["MT", "cuiaba"], "mato grosso do sul": ["MS", "campo grande"], "minas gerais": ["MG", "belo horizonte"],
+  "para": ["PA", "belem"], "paraiba": ["PB", "joao pessoa"], "parana": ["PR", "curitiba"], "pernambuco": ["PE", "recife"],
+  "piaui": ["PI", "teresina"], "rio de janeiro": ["RJ", "rio de janeiro"], "rio grande do norte": ["RN", "natal"],
+  "rio grande do sul": ["RS", "porto alegre"], "rondonia": ["RO", "porto velho"], "roraima": ["RR", "boa vista"],
+  "santa catarina": ["SC", "florianopolis"], "sao paulo": ["SP", "sao paulo"], "sergipe": ["SE", "aracaju"],
+  "tocantins": ["TO", "palmas"],
+};
+const COLS = ["id", "st", "cli", "cnpj", "dep", "emp", "ori", "dest", "ddoc", "cid", "uf", "ufn", "reg", "cep", "nfs", "qnf",
+  "em", "df", "pz", "cte", "min", "vol", "kg", "kgt", "vnf", "fb", "fl", "m3", "semm3", "m3e", "rota", "ped", "cls", "tipo"];
+const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const num = v => (v === null || v === undefined || v === "" ? 0 : Number(v) || 0);
+const txt = v => (v === null || v === undefined ? "" : String(v).trim());
+const pad = n => String(n).padStart(2, "0");
+const dia = v => v instanceof Date && !isNaN(+v) ? `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}` : txt(v).slice(0, 10);
+const inteiro = v => (v === null || v === undefined || v === "" ? "" : String(v).replace(/\.0$/, ""));
+
+function montar(linhas, m3) {
+  const fretes = new Map();
+  for (const l of linhas) {
+    const id = inteiro(l["Id_Movimento"]) || `${inteiro(l["CT-e/Número"])}|${txt(l["NF"])}`;
+    let f = fretes.get(id);
+    if (!f) {
+      const [sigla, capital] = UFS[norm(l["Estado"])] || [txt(l["Estado"]) || "?", ""];
+      const cid = txt(l["Cidade"]);
+      f = {
+        id, st: txt(l["Status"]), cli: txt(l["Cliente"]), cnpj: inteiro(l["CNPJ Cliente"]),
+        dep: txt(l["Localização atual/Nome fantasia"]), emp: txt(l["Empresa"]), ori: txt(l["Cidade origem/Nome"]),
+        dest: txt(l["Destinatario"]), ddoc: inteiro(l["Destinatário/Documento"]) || inteiro(l["Id_Destinatario"]),
+        cid, uf: sigla, ufn: txt(l["Estado"]), reg: `${sigla} - ${capital && norm(cid) === capital ? "Capital" : "Interior"}`,
+        cep: inteiro(l["CEP"]), nfs: txt(l["NF"]), qnf: 0, em: dia(l["Data de emissão"]), df: dia(l["Data do frete"]),
+        pz: dia(l["Prazo de entrega"]), cte: inteiro(l["CT-e/Número"]), min: inteiro(l["N° Minuta"]),
+        // valores do frete (repetem em cada NF do mesmo frete): 1 vez por frete
+        vol: num(l["Volumes"]), kg: num(l["Nota Fiscal/Peso real"]), kgt: num(l["Peso taxado"]), vnf: num(l["Valor NF"]),
+        fb: num(l["Frete Bruto"]), fl: num(l["Frete Liquido"]), m3: null, semm3: 0, m3e: num(l["Total M3"]),
+        rota: txt(l["Rota"]), ped: txt(l["Pedido Cliente"]).replace(/^[{\[]|[}\]]$/g, "").replace(/"/g, ""),
+        cls: txt(l["Classificação/Descrição"]), tipo: txt(l["Tipo de Frete"]), _ch: new Set(),
+      };
+      fretes.set(id, f);
+    }
+    const ch = txt(l["Nota Fiscal/Chave NF-e"]);
+    if (ch.length === 44 && !f._ch.has(ch)) {
+      f._ch.add(ch);
+      const v = m3.get(ch);
+      if (v === undefined) f.semm3++; else f.m3 = (f.m3 ?? 0) + v;
+    }
+    const em = dia(l["Data de emissão"]);
+    if (em && (!f.em || em < f.em)) f.em = em;
+  }
+  const rows = [];
+  for (const f of fretes.values()) {
+    f.qnf = Math.max(f._ch.size, f.nfs ? f.nfs.split(/\s*,\s*/).filter(Boolean).length : 0, 1);
+    if (f.m3 !== null) f.m3 = Math.round(f.m3 * 10000) / 10000;
+    rows.push(COLS.map(c => f[c]));
+  }
+  return rows;
+}
+
+async function chamarBruto(corpo) { // resposta sem conversão (arquivo do ESL / relatório do SisWeb)
+  const {data: {session}} = await sb.auth.getSession();
+  const r = await fetch(`${CFG.url}/functions/v1/${FUNCAO}`, {method: "POST",
+    headers: {Authorization: "Bearer " + session.access_token, apikey: CFG.chave, "Content-Type": "application/json"},
+    body: JSON.stringify(corpo)});
+  if (!r.ok) { let m = "HTTP " + r.status; try { m = (await r.json()).erro || m; } catch (_) {} throw new Error(m); }
+  return r;
+}
+
+async function esperarOutro() {
+  aviso("Outra pessoa já está atualizando agora. Aguardando o resultado...");
+  const antes = D && D.gerado_em;
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 8000));
+    const d = await chamar("ultimo");
+    if (d.gerado_em && d.gerado_em !== antes) { aviso(""); return d; }
+  }
+  throw new Error("A outra atualização não terminou. Tente de novo em alguns minutos.");
+}
+
+async function atualizar() {
+  const b = $("bAtualizar");
+  b.disabled = true;
+  const t0 = Date.now();
+  let etapa = "Pedindo ao ESL";
+  const tick = setInterval(() => { b.innerHTML = `<span class="gira"></span>${etapa}... ${Math.round((Date.now() - t0) / 1000)}s`; }, 500);
+  aviso("");
+  let peguei = false;
+  try {
+    const xl = carregaXlsx();
+    const r = await chamar("atualizar");
+    let d;
+    if (r.recente) d = await chamar("ultimo");
+    else if (r.rodando) d = await esperarOutro();
+    else {
+      peguei = true;
+      etapa = "Baixando ESL e WMS";
+      const [arqs, sis] = await Promise.all([
+        Promise.all(Array.from({length: r.arquivos}, (_, i) => chamarBruto({acao: "arquivo", i}).then(x => x.arrayBuffer()))),
+        chamarBruto({acao: "sis"}).then(x => x.json()),
+      ]);
+      etapa = "Montando o quadro";
+      await xl;
+      const linhas = [];
+      for (const buf of arqs) {
+        const wb = XLSX.read(new Uint8Array(buf), {type: "array", cellDates: true});
+        linhas.push(...XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval: null}));
+      }
+      const lista = Array.isArray(sis) ? sis : (sis && sis.data) || [];
+      const m3 = new Map();
+      for (const x of lista) if (x && x.chave) { const k = String(x.chave).trim(); m3.set(k, (m3.get(k) || 0) + (Number(x.m3) || 0)); }
+      const {data: {session}} = await sb.auth.getSession();
+      d = {gerado_em: new Date().toISOString(), por: session.user.email, periodo: {ini: r.ini, fim: r.fim},
+        segundos: Math.round((Date.now() - t0) / 1000), linhas_esl: linhas.length, nfs_sis: m3.size, cols: COLS,
+        rows: montar(linhas, m3).filter(r => entraNoQuadro(r[COLS.indexOf("cnpj")], r[COLS.indexOf("ufn")]))};
+      etapa = "Guardando";
+      const s = await fetch(`${CFG.url}/functions/v1/${FUNCAO}?acao=salvar`, {method: "POST",
+        headers: {Authorization: "Bearer " + session.access_token, apikey: CFG.chave, "Content-Type": "application/json"},
+        body: JSON.stringify(d)});
+      if (!s.ok) { let m = "HTTP " + s.status; try { m = (await s.json()).erro || m; } catch (_) {} throw new Error("Não consegui guardar: " + m); }
+      peguei = false;
+    }
+    carregar(d); info(); aplicar();
+  } catch (e) {
+    aviso(e.message || String(e), "erro");
+    if (peguei) chamar("erro", {i: String(e.message || e)}).catch(() => {});
+  } finally {
+    clearInterval(tick); b.disabled = false; b.textContent = "Atualizar";
+  }
+}
+$("bAtualizar").addEventListener("click", atualizar);
+
+// ------------------------------------------------------------ Excel
+let xlsxPronto;
+function carregaXlsx() {
+  return xlsxPronto || (xlsxPronto = new Promise((ok, erro) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = ok; s.onerror = erro;
+    document.head.appendChild(s);
+  }));
+}
+$("bExcel").addEventListener("click", async () => {
+  if (!D) return;
+  await carregaXlsx();
+  const lista = sel.size ? filtrados.filter(f => sel.has(f.id)) : filtrados;
+  const linhas = lista.map(f => ({
+    "Status": f.st, "Grupo (BI)": f.grp, "Cliente": f.cli, "CNPJ cliente": f.cnpj, "Depósito": f.dep, "Empresa": f.emp, "Origem": f.ori,
+    "Destinatário": f.dest, "Doc. destinatário": f.ddoc, "Cidade": f.cid, "UF": f.uf, "Região": f.reg, "CEP": f.cep,
+    "NF": f.nfs, "Qtde NF": f.qnf, "CT-e": f.cte, "Minuta": f.min, "Emissão": f.em ? new Date(f.em + "T12:00:00") : "",
+    "Data do frete": f.df ? new Date(f.df + "T12:00:00") : "", "Prazo": f.pz ? new Date(f.pz + "T12:00:00") : "", "Dias até o prazo": f.dias,
+    "Volumes": f.vol, "Peso real (kg)": f.kg, "Peso taxado (kg)": f.kgt, "Valor NF": f.vnf, "Frete bruto": f.fb, "Frete líquido": f.fl,
+    "M³ WMS": f.m3, "NFs sem M³ no WMS": f.semm3, "M³ ESL": f.m3e, "Rota": f.rota, "Pedido": f.ped, "Classificação": f.cls, "Tipo de frete": f.tipo,
+  }));
+  const ws = XLSX.utils.json_to_sheet(linhas, {cellDates: true, dateNF: "dd/mm/yyyy"});
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Quadro de embarque");
+  XLSX.writeFile(wb, `Quadro de embarque ${hojeISO}${sel.size ? " (selecionados)" : ""}.xlsx`);
+});
+
+// ------------------------------------------------------------ temas de cor (iguais aos do painel de margens)
+const TEMAS = [["auto", "Automático (sistema)", null], ["claro", "Claro", ["#f3f5f8", "#ffffff", "#2563eb"]], ["areia", "Areia", ["#f4efe6", "#fffdf8", "#0f766e"]],
+  ["escuro", "Escuro", ["#0b0c0f", "#15171c", "#4f8ff7"]], ["grafite", "Grafite", ["#1d2026", "#262a31", "#5aa9e6"]], ["noite", "Azul-noite", ["#0a1120", "#101a2e", "#5b9cff"]]];
+const mqEsc = matchMedia("(prefers-color-scheme: dark)");
+let temaPref = (() => { try { return localStorage.getItem("taff_tema") || "auto"; } catch (e) { return "auto"; } })();
+const temaReal = p => p === "auto" ? (mqEsc.matches ? "escuro" : "claro") : p;
+const swHtml = t => ((TEMAS.find(x => x[0] === temaReal(t)) || TEMAS[1])[2]).map(c => `<i style="background:${c}"></i>`).join("");
+function desenhaTemas() {
+  const at = TEMAS.find(x => x[0] === temaPref) || TEMAS[0];
+  $("temaSw").innerHTML = swHtml(temaPref);
+  $("temaNome").textContent = at[0] === "auto" ? "Automático" : at[1];
+  $("temaPop").innerHTML = `<div class="tt">Tema de cores</div>` + TEMAS.map(([k, n]) =>
+    `<button type="button" class="tema-op${k === temaPref ? " on" : ""}" data-t="${k}"><span class="sw">${swHtml(k)}</span>` +
+    `<span class="nm">${n}${k === "auto" ? `<br><span class="meta">segue o Windows (agora: ${mqEsc.matches ? "escuro" : "claro"})</span>` : ""}</span><span class="ok">✓</span></button>`).join("");
+}
+function aplicaTema(p) {
+  temaPref = p;
+  document.documentElement.dataset.theme = temaReal(p);
+  try { localStorage.setItem("taff_tema", p); } catch (e) {}
+  desenhaTemas();
+}
+$("bTema").addEventListener("click", ev => { ev.stopPropagation(); $("temaPop").hidden = !$("temaPop").hidden; });
+$("temaPop").addEventListener("click", ev => {
+  ev.stopPropagation();
+  const b = ev.target.closest(".tema-op"); if (!b) return;
+  aplicaTema(b.dataset.t); $("temaPop").hidden = true;
+});
+document.addEventListener("click", () => { $("temaPop").hidden = true; });
+mqEsc.addEventListener("change", () => { if (temaPref === "auto") aplicaTema("auto"); });
+desenhaTemas();
+
+// ------------------------------------------------------------ login / início
+async function abrir() {
+  $("login").hidden = true; $("app").hidden = false;
+  $("info").textContent = "Carregando...";
+  montarFiltros();
+  try {
+    carregar(await chamar("ultimo"));
+  } catch (e) {
+    if (e.status === 403 || e.status === 401) {
+      $("app").hidden = true; $("login").hidden = false;
+      ["fLogin", "fSenha"].forEach(id => $(id).hidden = true);
+      $("bSair0").hidden = false;
+      $("sub").textContent = "Sem acesso ao Quadro de embarque.";
+      return msg(e.message, "erro");
+    }
+    aviso("Erro ao carregar: " + e.message, "erro");
+  }
+  info(); aplicar();
+}
+const sair = async () => { await sb.auth.signOut(); location.replace(location.pathname); };
+$("bSair").addEventListener("click", sair);
+$("bSair0").addEventListener("click", sair);
+
+$("fLogin").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("bEntrar").disabled = true; msg("Entrando...");
+  const {error} = await sb.auth.signInWithPassword({email: $("email").value.trim().toLowerCase(), password: $("senha").value});
+  $("bEntrar").disabled = false;
+  if (error) return msg(/invalid/i.test(error.message) ? "E-mail ou senha incorretos." : error.message, "erro");
+  msg(""); abrir();
+});
+$("bEsqueci").addEventListener("click", async () => {
+  const email = $("email").value.trim().toLowerCase();
+  if (!email) return msg("Digite seu e-mail acima e clique de novo em 'Esqueci minha senha'.", "erro");
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  msg(error ? error.message : "Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.", error ? "erro" : "ok");
+});
+$("fSenha").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if ($("nova").value !== $("nova2").value) return msg("As senhas não conferem.", "erro");
+  $("bSalvar").disabled = true;
+  const {error} = await sb.auth.updateUser({password: $("nova").value});
+  $("bSalvar").disabled = false;
+  if (error) return msg(error.message, "erro");
+  history.replaceState(null, "", location.pathname); abrir();
+});
+
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if (session && ehConvite) { $("fSenha").hidden = false; $("sub").textContent = "Bem-vindo! Crie sua senha para acessar o quadro."; }
+  else if (session) abrir();
+  else {
+    if (/error_description=/.test(location.hash)) msg(decodeURIComponent((location.hash.match(/error_description=([^&]*)/) || [])[1] || "").replace(/\+/g, " "), "erro");
+    $("fLogin").hidden = false;
+  }
+})();
+})();
+</script>
+</body>
+</html>
