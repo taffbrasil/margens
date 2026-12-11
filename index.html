@@ -111,14 +111,14 @@ $("fLogin").addEventListener("submit", async ev => {
   ev.preventDefault();
   $("bEntrar").disabled = true;
   msg("Entrando...");
-  const {error} = await sb.auth.signInWithPassword({email: $("email").value.trim(), password: $("senha").value});
+  const {error} = await sb.auth.signInWithPassword({email: $("email").value.trim().toLowerCase(), password: $("senha").value});
   $("bEntrar").disabled = false;
-  if (error) return msg(/invalid/i.test(error.message) ? "E-mail ou senha incorretos." : error.message, "erro");
+  if (error) return msg(/invalid/i.test(error.message) ? "E-mail ou senha incorretos. Confira se o e-mail está escrito exatamente como no convite (pontos inclusive)." : error.message, "erro");
   abrirPainel();
 });
 
 $("bEsqueci").addEventListener("click", async () => {
-  const email = $("email").value.trim();
+  const email = $("email").value.trim().toLowerCase();
   if (!email) return msg("Digite seu e-mail acima e clique de novo em 'Esqueci minha senha'.", "erro");
   const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
   msg(error ? error.message : "Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.", error ? "erro" : "ok");
