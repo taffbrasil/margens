@@ -96,6 +96,10 @@ async function abrirPainel() {
     $("bSair").hidden = false;
     $("sub").textContent = "Não foi possível abrir o painel.";
     const semAcesso = /not found|não|400|403|404|Object not found/i.test(String(e && (e.message || e.error || e.statusCode)));
+    // quem só tem acesso ao Quadro de embarque (ex.: expedição) vai direto para ele
+    if (semAcesso) {
+      try { const {data: q} = await sb.rpc("acesso_quadro"); if (q === true) return location.replace("quadro.html"); } catch (_) {}
+    }
     msg(semAcesso ? "Seu e-mail ainda não foi liberado para o painel. Peça a liberação ao responsável."
                   : "Erro ao baixar os dados: " + (e.message || e), "erro");
     return;
