@@ -80,7 +80,11 @@
   tr.n1 td{font-weight:600}
   tr.n2 td{font-weight:550}
   tr.tot td{position:sticky;bottom:0;background:var(--th);font-weight:700;border-top:1px solid var(--borda)}
-  .tg{display:inline-block;width:16px;color:var(--sub);cursor:pointer;user-select:none}
+  .tg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:5px;
+      color:var(--sub);cursor:pointer;user-select:none;vertical-align:-3px;transition:transform .15s,background .15s}
+  .tg svg{width:12px;height:12px}
+  .tg.ab{transform:rotate(90deg);color:var(--azul)}
+  tr:hover .tg{background:var(--hover);color:var(--txt)}
   .neg{color:var(--erro)}
   .nd{color:var(--eixo)}
   td.nome{max-width:360px;overflow:hidden;text-overflow:ellipsis}
@@ -379,7 +383,7 @@ function desenhar() {
         mapaIds[key] = sub.map(f => f.id);
         const ab = aberto.has(key), todosSel = sub.every(f => sel.has(f.id));
         h += `<tr class="n${nivel}${todosSel ? " sel" : ""}" data-k="${esc(key)}"><td class="ck">${ckGrupo(mapaIds[key])}</td>` +
-          `<td class="t nome" style="padding-left:${8 + nivel * 18}px"><span class="tg">${ab ? "⊟" : "⊞"}</span>${esc(nivel === 1 ? k.replace(/^.. - /, "") : k)}</td>${celulas(t)}</tr>`;
+          `<td class="t nome" style="padding-left:${8 + nivel * 18}px"><span class="tg${ab ? " ab" : ""}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.2 8 6l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${esc(nivel === 1 ? k.replace(/^.. - /, "") : k)}</td>${celulas(t)}</tr>`;
         if (!ab) continue;
         if (nivel < niveis.length - 1) rec(sub, nivel + 1, key);
         else for (const f of sub.sort((a, b) => (a.em || "").localeCompare(b.em || ""))) {
