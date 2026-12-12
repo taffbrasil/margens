@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Taff Brasil · Painel de Performance</title>
+<title>Taff Brasil · Acesso</title>
 <style>
   :root{color-scheme:dark;--bg:#0f1419;--card:#171e26;--borda:#2a3440;--txt:#e6edf3;--sub:#8b98a5;--azul:#3b82f6;--erro:#f87171;--ok:#34d399}
   *{box-sizing:border-box}
@@ -24,12 +24,22 @@
   .barra{height:6px;background:#0f1419;border-radius:4px;overflow:hidden;margin-top:18px}
   .barra i{display:block;height:100%;width:0;background:var(--azul);transition:width .2s}
   [hidden]{display:none!important}
+  .card.larga{width:min(560px,92vw)}
+  #inicio{display:grid;gap:10px;margin-top:4px}
+  .opc{display:block;width:100%;margin:0;text-align:left;padding:14px 16px;border-radius:10px;border:1px solid var(--borda);
+       background:#0f1419;color:var(--txt);font:inherit;cursor:pointer}
+  .opc:hover:not(:disabled){border-color:var(--azul)}
+  .opc:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+  .opc:disabled{cursor:default;opacity:.55}
+  .opc b{display:block;font-size:15.5px;margin-bottom:2px}
+  .opc span{display:block;color:var(--sub);font-size:13px}
+  .opc small{display:block;color:var(--sub);font-size:12px;margin-top:6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <div class="card">
-  <h1>Taff Brasil · Painel de Performance</h1>
+  <h1 id="tit">Taff Brasil</h1>
   <p class="sub" id="sub">Acesso restrito. Entre com seu e-mail e senha.</p>
 
   <form id="fLogin" hidden>
@@ -48,6 +58,8 @@
     <input id="nova2" type="password" autocomplete="new-password" minlength="8" required>
     <button id="bSalvar" type="submit">Salvar senha e entrar</button>
   </form>
+
+  <div id="inicio" hidden></div>
 
   <div id="carregando" hidden>
     <div class="barra"><i id="prog"></i></div>
@@ -68,7 +80,10 @@ const sb = window.supabase.createClient(CFG.url, CFG.chave, {auth: {persistSessi
 window.__sb = sb;
 const $ = id => document.getElementById(id);
 const msg = (t, tipo = "") => { $("msg").textContent = t; $("msg").className = "msg " + tipo; };
-const mostra = qual => { for (const id of ["fLogin", "fSenha", "carregando"]) $(id).hidden = id !== qual; };
+const mostra = qual => {
+  for (const id of ["fLogin", "fSenha", "carregando", "inicio"]) $(id).hidden = id !== qual;
+  document.querySelector(".card").classList.toggle("larga", qual === "inicio");
+};
 const ehConviteOuSenha = /type=(invite|recovery|signup)/.test(location.hash + location.search);
 
 // ---- arquivos privados (pasta 'painel' da Supabase): só para quem está liberado
@@ -85,9 +100,9 @@ window.__src = async path => cacheUrl[path] || (cacheUrl[path] = URL.createObjec
 // (o texto vem do banco; mudar uma regra lá atualiza a aba sem mexer no código)
 const ABA_REGRAS = `
 <style>
-  #rgBtn{position:fixed;right:64px;bottom:10px;z-index:99;padding:5px 10px;border-radius:7px;border:1px solid #8884;
-    background:#0008;color:#ccc;font:12px system-ui;cursor:pointer}
-  #rgBtn:focus-visible,#rgFechar:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+  #tfBar{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;gap:6px}
+  #tfBar button{padding:5px 10px;border-radius:7px;border:1px solid #8884;background:#0008;color:#ccc;font:12px system-ui;cursor:pointer}
+  #tfBar button:focus-visible,#rgFechar:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
   #rgFundo{position:fixed;inset:0;z-index:100;background:#0009;display:flex;justify-content:center;align-items:flex-start;
     overflow:auto;padding:24px 16px}
   #rgFundo[hidden]{display:none}
@@ -106,7 +121,11 @@ const ABA_REGRAS = `
   .rgO{color:#8b98a5;font-size:12.5px;margin-top:3px}
   @media (max-width:560px){.rgTab td{display:block;border-top:0;padding:3px 0}.rgTab tr{display:block;border-top:1px solid #2a3440;padding:8px 0}.rgN{display:none!important}}
 </style>
+<div id="tfBar">
+<button type="button" onclick="location.href=location.pathname" title="Voltar à página inicial">Início</button>
 <button id="rgBtn" type="button" aria-haspopup="dialog" title="Ver as regras de classificação e de margem">Regras</button>
+<button type="button" onclick="window.__sb.auth.signOut().then(()=>location.replace(location.pathname))" title="Sair do painel">Sair</button>
+</div>
 <div id="rgFundo" hidden role="dialog" aria-modal="true" aria-labelledby="rgTitulo">
   <div id="rgCaixa">
     <div id="rgTopo"><h2 id="rgTitulo">Regras do painel</h2><button id="rgFechar" type="button">Fechar</button></div>
@@ -159,7 +178,43 @@ const ABA_REGRAS = `
 })();
 <\/script>`;
 
+// ---- página inicial: cada pessoa vê só o que o perfil dela libera
+function opcao(titulo, desc, meta, acao) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "opc";
+  for (const [tag, txt] of [["b", titulo], ["span", desc], ["small", meta]]) {
+    if (!txt) continue;
+    const e = document.createElement(tag); e.textContent = txt; b.append(e);
+  }
+  if (acao) b.addEventListener("click", acao); else b.disabled = true;
+  return b;
+}
+const quando = iso => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); };
+
+async function abrirInicio() {
+  msg("");
+  $("sub").textContent = "Carregando seus acessos...";
+  const {data: a, error} = await sb.rpc("meus_acessos");
+  $("bSair").hidden = false;
+  if (error || !a) { mostra(null); $("sub").textContent = "Não foi possível carregar seus acessos."; return msg(error ? error.message : "", "erro"); }
+  const box = $("inicio");
+  box.replaceChildren();
+  if (a.painel) box.append(opcao("Painel de performance", "Margem, SLA, faturamento, viagens e monitoramento por cliente.",
+    a.painel_gerado ? "Dados de " + a.painel_gerado : "", abrirPainel));
+  if (a.quadro) box.append(opcao("Quadro de embarque", "Fretes pendentes para montagem de carga.",
+    a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
+  if (a.financeiro) box.append(opcao("Contas a pagar e receber", "Em construção.", "", null));
+  if (!box.children.length) {
+    mostra(null);
+    $("sub").textContent = "Acesso ainda não liberado.";
+    return msg("Seu e-mail ainda não foi liberado. Peça a liberação ao responsável.", "erro");
+  }
+  $("sub").textContent = (a.nome ? "Olá, " + a.nome.split(" ")[0] + ". " : "") + "Escolha o que deseja abrir.";
+  mostra("inicio");
+}
+
 async function abrirPainel() {
+  $("tit").textContent = "Taff Brasil · Painel de Performance";
   mostra("carregando");
   $("sub").textContent = "Carregando o painel...";
   msg("");
@@ -182,10 +237,7 @@ async function abrirPainel() {
                   : "Erro ao baixar os dados: " + (e.message || e), "erro");
     return;
   }
-  const sair = '<button onclick="window.__sb.auth.signOut().then(()=>location.replace(location.pathname))" ' +
-    'title="Sair do painel" style="position:fixed;right:10px;bottom:10px;z-index:99;padding:5px 10px;border-radius:7px;' +
-    'border:1px solid #8884;background:#0008;color:#ccc;font:12px system-ui;cursor:pointer">Sair</button>';
-  const html = app.replace("/*__DATA__*/null", () => dados).replace("</body>", () => sair + ABA_REGRAS + "</body>");
+  const html = app.replace("/*__DATA__*/null", () => dados).replace("</body>", () => ABA_REGRAS + "</body>");
   history.replaceState(null, "", location.pathname);
   document.open();
   document.write(html);
@@ -199,7 +251,7 @@ $("fLogin").addEventListener("submit", async ev => {
   const {error} = await sb.auth.signInWithPassword({email: $("email").value.trim().toLowerCase(), password: $("senha").value});
   $("bEntrar").disabled = false;
   if (error) return msg(/invalid/i.test(error.message) ? "E-mail ou senha incorretos. Confira se o e-mail está escrito exatamente como no convite (pontos inclusive)." : error.message, "erro");
-  abrirPainel();
+  abrirInicio();
 });
 
 $("bEsqueci").addEventListener("click", async () => {
@@ -216,7 +268,7 @@ $("fSenha").addEventListener("submit", async ev => {
   const {error} = await sb.auth.updateUser({password: $("nova").value});
   $("bSalvar").disabled = false;
   if (error) return msg(error.message, "erro");
-  abrirPainel();
+  abrirInicio();
 });
 
 $("bSair").addEventListener("click", async () => { await sb.auth.signOut(); location.replace(location.pathname); });
@@ -225,9 +277,9 @@ $("bSair").addEventListener("click", async () => { await sb.auth.signOut(); loca
   const {data: {session}} = await sb.auth.getSession();
   if (session && ehConviteOuSenha) {
     mostra("fSenha");
-    $("sub").textContent = "Bem-vindo! Crie sua senha para acessar o painel.";
+    $("sub").textContent = "Bem-vindo! Crie sua senha para acessar.";
   } else if (session) {
-    abrirPainel();
+    abrirInicio();
   } else {
     if (/error_description=/.test(location.hash)) msg(decodeURIComponent((location.hash.match(/error_description=([^&]*)/) || [])[1] || "").replace(/\+/g, " "), "erro");
     mostra("fLogin");
