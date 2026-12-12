@@ -81,6 +81,84 @@ async function baixa(path) {
 window.__src = async path => cacheUrl[path] || (cacheUrl[path] = URL.createObjectURL(
   new Blob([await (await baixa(path)).text()], {type: "text/javascript"})));
 
+// ---- aba Regras: botão fixo no painel que mostra as regras da tabela public.regras
+// (o texto vem do banco; mudar uma regra lá atualiza a aba sem mexer no código)
+const ABA_REGRAS = `
+<style>
+  #rgBtn{position:fixed;right:64px;bottom:10px;z-index:99;padding:5px 10px;border-radius:7px;border:1px solid #8884;
+    background:#0008;color:#ccc;font:12px system-ui;cursor:pointer}
+  #rgBtn:focus-visible,#rgFechar:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+  #rgFundo{position:fixed;inset:0;z-index:100;background:#0009;display:flex;justify-content:center;align-items:flex-start;
+    overflow:auto;padding:24px 16px}
+  #rgFundo[hidden]{display:none}
+  #rgCaixa{width:min(860px,100%);background:#171e26;color:#e6edf3;border:1px solid #2a3440;border-radius:12px;
+    padding:20px 22px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #rgCaixa h2{margin:0;font-size:18px}
+  #rgTopo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+  #rgFechar{background:none;border:1px solid #2a3440;color:#e6edf3;border-radius:7px;padding:4px 10px;cursor:pointer;font:13px system-ui}
+  #rgSub{color:#8b98a5;font-size:12.5px;margin:0 0 14px}
+  .rgSec{margin:18px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8b98a5}
+  .rgTab{width:100%;border-collapse:collapse}
+  .rgTab td{border-top:1px solid #2a3440;padding:9px 8px;vertical-align:top}
+  .rgN{width:28px;color:#8b98a5;font-variant-numeric:tabular-nums}
+  .rgT{font-weight:600}
+  .rgU{display:inline-block;margin-top:3px;font-size:11.5px;padding:1px 7px;border-radius:99px;background:#3b82f622;color:#93c5fd}
+  .rgO{color:#8b98a5;font-size:12.5px;margin-top:3px}
+  @media (max-width:560px){.rgTab td{display:block;border-top:0;padding:3px 0}.rgTab tr{display:block;border-top:1px solid #2a3440;padding:8px 0}.rgN{display:none!important}}
+</style>
+<button id="rgBtn" type="button" aria-haspopup="dialog" title="Ver as regras de classificação e de margem">Regras</button>
+<div id="rgFundo" hidden role="dialog" aria-modal="true" aria-labelledby="rgTitulo">
+  <div id="rgCaixa">
+    <div id="rgTopo"><h2 id="rgTitulo">Regras do painel</h2><button id="rgFechar" type="button">Fechar</button></div>
+    <p id="rgSub">Carregando…</p>
+    <div id="rgCorpo"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const ORDEM = ["Origem", "Classificação", "Cálculo"];
+  const DESC = {"Classificação": "Cada CT-e fica na primeira regra em que se encaixa, de cima para baixo."};
+  let carregado = false;
+  const linha = (r, i) => {
+    const tr = document.createElement("tr");
+    const n = document.createElement("td"); n.className = "rgN"; n.textContent = i + 1;
+    const td = document.createElement("td");
+    const t = document.createElement("div"); t.className = "rgT"; t.textContent = r.titulo;
+    const c = document.createElement("div"); c.textContent = r.criterio;
+    td.append(t, c);
+    if (r.unidade) { const u = document.createElement("span"); u.className = "rgU"; u.textContent = "→ " + r.unidade; td.append(u); }
+    if (r.observacao) { const o = document.createElement("div"); o.className = "rgO"; o.textContent = r.observacao; td.append(o); }
+    tr.append(n, td);
+    return tr;
+  };
+  async function carregar() {
+    const {data, error} = await window.__sb.from("regras").select("secao,ordem,unidade,titulo,criterio,observacao,atualizado_em").order("ordem");
+    if (error) { el("rgSub").textContent = "Não foi possível carregar as regras: " + error.message; return; }
+    const corpo = el("rgCorpo"); corpo.replaceChildren();
+    for (const s of ORDEM) {
+      const rs = data.filter(r => r.secao === s);
+      if (!rs.length) continue;
+      const h = document.createElement("div"); h.className = "rgSec"; h.textContent = s;
+      corpo.append(h);
+      if (DESC[s]) { const d = document.createElement("p"); d.className = "rgO"; d.textContent = DESC[s]; corpo.append(d); }
+      const tab = document.createElement("table"); tab.className = "rgTab";
+      rs.forEach((r, i) => tab.append(linha(r, i)));
+      corpo.append(tab);
+    }
+    const ult = data.reduce((m, r) => r.atualizado_em > m ? r.atualizado_em : m, "");
+    el("rgSub").textContent = ult ? "Última alteração: " + new Date(ult).toLocaleString("pt-BR") : "";
+    carregado = true;
+  }
+  const abrir = () => { el("rgFundo").hidden = false; el("rgFechar").focus(); if (!carregado) carregar(); };
+  const fechar = () => { el("rgFundo").hidden = true; el("rgBtn").focus(); };
+  el("rgBtn").addEventListener("click", abrir);
+  el("rgFechar").addEventListener("click", fechar);
+  el("rgFundo").addEventListener("click", e => { if (e.target.id === "rgFundo") fechar(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !el("rgFundo").hidden) fechar(); });
+})();
+<\/script>`;
+
 async function abrirPainel() {
   mostra("carregando");
   $("sub").textContent = "Carregando o painel...";
@@ -107,7 +185,7 @@ async function abrirPainel() {
   const sair = '<button onclick="window.__sb.auth.signOut().then(()=>location.replace(location.pathname))" ' +
     'title="Sair do painel" style="position:fixed;right:10px;bottom:10px;z-index:99;padding:5px 10px;border-radius:7px;' +
     'border:1px solid #8884;background:#0008;color:#ccc;font:12px system-ui;cursor:pointer">Sair</button>';
-  const html = app.replace("/*__DATA__*/null", () => dados).replace("</body>", () => sair + "</body>");
+  const html = app.replace("/*__DATA__*/null", () => dados).replace("</body>", () => sair + ABA_REGRAS + "</body>");
   history.replaceState(null, "", location.pathname);
   document.open();
   document.write(html);
