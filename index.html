@@ -203,6 +203,8 @@ async function abrirInicio() {
     a.painel_gerado ? "Dados de " + a.painel_gerado : "", abrirPainel));
   if (a.quadro) box.append(opcao("Quadro de embarque", "Fretes pendentes para montagem de carga.",
     a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
+  if (a.financeiro) box.append(opcao("Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
+    "Atualizado todo dia pelo robô", () => location.href = "financeiro.html"));
   if (!box.children.length) {
     mostra(null);
     $("sub").textContent = "Acesso ainda não liberado.";
@@ -218,15 +220,11 @@ async function abrirPainel() {
   $("sub").textContent = "Carregando o painel...";
   msg("");
   $("prog").style.width = "15%";
-  let app, dados, fin;
+  let app, dados;
   try {
     const p1 = baixa("app.html").then(b => b.text()).then(t => { $("prog").style.width = "45%"; return t; });
     const p2 = baixa("dados.json").then(b => b.text()).then(t => { $("prog").style.width = "90%"; return t; });
-    // financeiro: só para os perfis financeiro e diretoria; o banco recusa a pasta para os demais
-    const p3 = sb.rpc("tem_perfil", {p: "financeiro"})
-      .then(({data}) => data === true ? baixa("financeiro/financeiro.json").then(b => b.text()) : null)
-      .catch(() => null);
-    [app, dados, fin] = await Promise.all([p1, p2, p3]);
+    [app, dados] = await Promise.all([p1, p2]);
   } catch (e) {
     mostra(null);
     $("bSair").hidden = false;
@@ -240,8 +238,7 @@ async function abrirPainel() {
                   : "Erro ao baixar os dados: " + (e.message || e), "erro");
     return;
   }
-  const html = app.replace("/*__DATA__*/null", () => dados).replace("/*__FIN__*/null", () => fin || "null")
-    .replace("</body>", () => ABA_REGRAS + "</body>");
+  const html = app.replace("/*__DATA__*/null", () => dados).replace("</body>", () => ABA_REGRAS + "</body>");
   history.replaceState(null, "", location.pathname);
   document.open();
   document.write(html);
