@@ -203,7 +203,6 @@ async function abrirInicio() {
     a.painel_gerado ? "Dados de " + a.painel_gerado : "", abrirPainel));
   if (a.quadro) box.append(opcao("Quadro de embarque", "Fretes pendentes para montagem de carga.",
     a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
-  if (a.financeiro) box.append(opcao("Contas a pagar e receber", "Em construção.", "", null));
   if (!box.children.length) {
     mostra(null);
     $("sub").textContent = "Acesso ainda não liberado.";
