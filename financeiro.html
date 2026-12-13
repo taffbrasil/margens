@@ -331,6 +331,14 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
 <p class="note" id="finNota"></p>
     <div class="finbar"><label>Filial <select id="finFil"></select></label><label>Mês das contas contábeis <select id="finMes"></select></label><label class="chk" title="Títulos entre empresas do grupo Taff (raiz de CNPJ interna): mútuos, provisões e repasses. Desmarque para ver só os títulos com terceiros."><input type="checkbox" id="finInt" checked>Incluir intercompany (grupo Taff)</label></div>
     <div class="kpis" id="kFinA"></div>
+    <div id="prevBox" hidden>
+      <div class="card" style="margin-bottom:14px"><h3>Prováveis recebimentos por dia</h3><div class="sub" id="sPrev"></div><div class="legend" id="lgPrev"></div><div class="chart" id="cPrev"></div></div>
+      <div class="card" style="margin-bottom:14px"><h3 id="prevDiaT">Clientes previstos no dia</h3><div class="sub" id="sPrevDia"></div><div class="tbl-wrap" id="tPrevDia"></div></div>
+      <div class="grid">
+        <div class="card"><h3>Teste do modelo: previsto x realizado</h3><div class="sub" id="sTeste"></div><div class="legend" id="lgTeste"></div><div class="chart" id="cTeste"></div></div>
+        <div class="card"><h3>Como cada cliente paga</h3><div class="sub">Últimos 12 meses de vencimentos já maturados · dias úteis entre o vencimento e a baixa · clique no cabeçalho para ordenar</div><input type="text" class="search" id="prevBusca" placeholder="Buscar cliente..."><div class="tbl-wrap" id="tPrevCli"></div></div>
+      </div>
+    </div>
     <div class="grid">
       <div class="card"><h3>Fluxo de caixa: próximas 8 semanas</h3><div class="sub">R$ em aberto por semana de vencimento · a primeira barra é o que já venceu · passe o mouse para ver o saldo</div><div class="legend" id="lgFinS"></div><div class="chart" id="cFinS"></div></div>
       <div class="card"><h3>Realizado por mês</h3><div class="sub">R$ recebidos e pagos pelo mês da baixa (liquidação)</div><div class="legend" id="lgFinR"></div><div class="chart" id="cFinR"></div></div>
@@ -532,7 +540,41 @@ function fin(){
   $('#sFinVenc').textContent=`${I(LV.length)} parcelas · dias = dias em atraso`;
   table($('#tFinVenc'),LC,LV,{sort:'v',limit:300,limNote:'',total:sumT});
   $('#sFin7').textContent=`${I(L7.length)} parcelas · ${Rc(L7.filter(r=>r.t==='r').reduce((a,r)=>a+r.v,0))} a receber · ${Rc(L7.filter(r=>r.t==='p').reduce((a,r)=>a+r.v,0))} a pagar · dias = dias até vencer`;
-  table($('#tFin7'),LC,L7,{sort:'v',limit:300,limNote:'',total:sumT})}
+  table($('#tFin7'),LC,L7,{sort:'v',limit:300,limNote:'',total:sumT});
+  prev(okF,flbl)}
+
+// ---- prováveis recebimentos: comportamento de pagamento de cada cliente aplicado aos títulos em aberto
+let PREV_DIA=null;
+function prev(okF){
+  const PV=FD.prev;$('#prevBox').hidden=!PV;if(!PV)return;
+  const br=d=>d.split('-').reverse().join('/'),sem=d=>['dom','seg','ter','qua','qui','sex','sáb'][new Date(d+'T12:00').getDay()];
+  const dias=PV.dias.map(x=>x[0]),esp=new Map(dias.map(d=>[d,0]));
+  const cel=PV.cel.filter(r=>okF(r[1],0));for(const r of cel)esp.set(r[0],(esp.get(r[0])||0)+r[3]);
+  const todas=$('#finFil').value==='',ven=new Map(PV.dias.map(x=>[x[0],x[2]]));
+  const e=PV.erro;
+  $('#sPrev').textContent=`Próximos ${dias.length} dias úteis · valor esperado = cada título em aberto × chance de o cliente pagar naquele dia, pelo histórico dele`+(e?` · no teste dos últimos ${PV.teste.length} dias úteis o total previsto ficou ${e.total>=0?'+':''}${nf1.format(e.total*100)}% do realizado`:'')+' · clique num dia para ver os clientes · sem intercompany';
+  const S=[{name:'Esperado (provável)',color:'--s1'}].concat(todas?[{name:'Vencendo no dia (nominal)',color:'--s4'}]:[]);legend($('#lgPrev'),S);
+  if(!PREV_DIA||!esp.has(PREV_DIA))PREV_DIA=dias[0];
+  bars($('#cPrev'),dias.map(d=>sem(d)+' '+d.slice(8)+'/'+d.slice(5,7)),[{...S[0],values:dias.map(d=>esp.get(d))}].concat(todas?[{...S[1],values:dias.map(d=>ven.get(d))}]:[]),
+    {fmt:Rc,ml:64,tip:i=>`<b>${sem(dias[i])} ${br(dias[i])}</b>`+tr('Esperado',R(esp.get(dias[i])))+(todas?tr('Vencendo no dia',R(ven.get(dias[i]))):''),click:i=>{PREV_DIA=dias[i];prevDia(cel)}});
+  prevDia(cel);
+  // teste
+  const T=PV.teste,TS=[{name:'Previsto',color:'--s1'},{name:'Realizado',color:'--s3'}];legend($('#lgTeste'),TS);
+  $('#sTeste').textContent=e?`Modelo treinado só com o que se sabia antes de cada dia · erro médio por dia ${nf1.format(e.dia*100)}% do realizado · total previsto ${e.total>=0?'+':''}${nf1.format(e.total*100)}% · todas as filiais`:'Sem dias para testar';
+  bars($('#cTeste'),T.map(t=>t[0].slice(8)+'/'+t[0].slice(5,7)),[{...TS[0],values:T.map(t=>t[1])},{...TS[1],values:T.map(t=>t[2])}],{fmt:Rc,ml:64,
+    tip:i=>`<b>${sem(T[i][0])} ${br(T[i][0])}</b>`+tr('Previsto',R(T[i][1]))+tr('Realizado',R(T[i][2]))+tr('Diferença',R(T[i][2]-T[i][1]))});
+  // comportamento por cliente
+  const nz=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=nz($('#prevBusca').value||'');
+  $('#prevBusca').oninput=()=>prev(okF);
+  const CC=PV.cli.map(r=>({nome:FD.pessoas[r[0]],n:r[1],v:r[2],em_dia:r[3],ate5:r[4],med:r[5],nao:r[6],ab:r[7]})).filter(r=>!q||nz(r.nome).includes(q));
+  table($('#tPrevCli'),[{k:'nome',l:'Cliente',txt:1,tt:1},{k:'ab',l:'Em aberto',f:R},{k:'n',l:'Parcelas',f:I},{k:'em_dia',l:'Paga até o vencimento',f:P},{k:'ate5',l:'Até 5 dias úteis',f:P},{k:'med',l:'Atraso típico (dias úteis)',f:v=>v==null?'–':nf1.format(v)},{k:'nao',l:'Não pagou em 40 dias úteis',f:P}],CC,{sort:'ab',limit:200,limNote:''})}
+function prevDia(cel){
+  const d=PREV_DIA,br=d.split('-').reverse().join('/');
+  const g=new Map();for(const r of cel)if(r[0]===d){const k=FD.pessoas[r[2]];const o=g.get(k)||{nome:k,esp:0,ab:0,p:0};o.esp+=r[3];o.ab+=r[4];o.p=Math.max(o.p,r[5]);g.set(k,o)}
+  const L=[...g.values()],tot=L.reduce((a,r)=>a+r.esp,0);
+  $('#prevDiaT').textContent='Clientes previstos para '+br;
+  $('#sPrevDia').textContent=`${I(L.length)} clientes · ${R(tot)} esperados · chance = maior probabilidade entre os títulos do cliente para o dia · em aberto = títulos com chance de cair no dia`;
+  table($('#tPrevDia'),[{k:'nome',l:'Cliente',txt:1,tt:1},{k:'esp',l:'Valor esperado',f:R},{k:'p',l:'Chance',f:P},{k:'ab',l:'Em aberto (títulos com chance)',f:R}],L,{sort:'esp',limit:100,limNote:'',total:d=>({nome:'Total',esp:d.reduce((a,r)=>a+r.esp,0),ab:d.reduce((a,r)=>a+r.ab,0)})})}
 
 
 // ---------------------------------------------------------------- temas de cor
