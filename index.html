@@ -218,11 +218,15 @@ async function abrirPainel() {
   $("sub").textContent = "Carregando o painel...";
   msg("");
   $("prog").style.width = "15%";
-  let app, dados;
+  let app, dados, fin;
   try {
     const p1 = baixa("app.html").then(b => b.text()).then(t => { $("prog").style.width = "45%"; return t; });
     const p2 = baixa("dados.json").then(b => b.text()).then(t => { $("prog").style.width = "90%"; return t; });
-    [app, dados] = await Promise.all([p1, p2]);
+    // financeiro: só para os perfis financeiro e diretoria; o banco recusa a pasta para os demais
+    const p3 = sb.rpc("tem_perfil", {p: "financeiro"})
+      .then(({data}) => data === true ? baixa("financeiro/financeiro.json").then(b => b.text()) : null)
+      .catch(() => null);
+    [app, dados, fin] = await Promise.all([p1, p2, p3]);
   } catch (e) {
     mostra(null);
     $("bSair").hidden = false;
@@ -236,7 +240,8 @@ async function abrirPainel() {
                   : "Erro ao baixar os dados: " + (e.message || e), "erro");
     return;
   }
-  const html = app.replace("/*__DATA__*/null", () => dados).replace("</body>", () => ABA_REGRAS + "</body>");
+  const html = app.replace("/*__DATA__*/null", () => dados).replace("/*__FIN__*/null", () => fin || "null")
+    .replace("</body>", () => ABA_REGRAS + "</body>");
   history.replaceState(null, "", location.pathname);
   document.open();
   document.write(html);
