@@ -206,6 +206,8 @@ async function abrirInicio() {
     a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
   if (a.financeiro) box.append(opcao("Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
     "Atualizado todo dia pelo robô", () => location.href = "financeiro.html"));
+  if (a.comercial) box.append(opcao("Painel comercial", "Vendedores, carteira, novos clientes, filiais e tabelas x tabela mãe.",
+    "Atualizado todo dia pelo robô", () => location.href = "comercial.html"));
   if (!box.children.length) {
     mostra(null);
     $("sub").textContent = "Acesso ainda não liberado.";
