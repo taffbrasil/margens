@@ -191,9 +191,13 @@ const aberto = new Set(); // nós abertos na árvore
 let vista = "destino", ordem = {c: "dias", asc: true};
 
 const FILTROS = [
-  ["uf", "UF destino"], ["reg", "Região"], ["cid", "Cidade destino"], ["st", "Status"], ["rota", "Rota"],
+  ["reg", "Região"], ["cid", "Cidade destino"], ["st", "Status"], ["rota", "Rota"],
 ];
 const valFiltro = {};
+// filtros de múltipla escolha (vazio = todos)
+const MULTI = [["uf", "UF destino", "UFs"], ["dep", "Local atual", "locais"]];
+const valMulti = {uf: new Set(), dep: new Set()};
+const valEm = {de: "", ate: ""}; // faixa de data de emissão (AAAA-MM-DD)
 // Clientes do quadro: os mesmos filtros da view do Power BI (vw_QECacauShowDetalheCloud, sem MG) + Harald só com destino SP
 const CLIENTES = [
   {grupo: "IBAC", cnpjs: ["43805810000128", "61472205000164", "61472205000750", "61472205000407", "61472205000679", "42431457000109"]},
@@ -277,7 +281,9 @@ function soma(lista) {
 function montarFiltros() {
   const box = $("filtros");
   box.innerHTML = `<div class="campo">Cliente<button type="button" class="msel" id="bCli">Todos</button><div class="mpainel" id="pCli" hidden></div></div>` +
+    MULTI.map(([c, nome]) => `<div class="campo">${nome}<button type="button" class="msel" data-m="${c}">Todos</button><div class="mpainel" data-p="${c}" hidden></div></div>`).join("") +
     FILTROS.map(([c, nome]) => `<label>${nome}<select data-c="${c}"></select></label>`).join("") +
+    `<label>Emissão de<input type="date" id="emDe" style="width:auto"></label><label>Emissão até<input type="date" id="emAte" style="width:auto"></label>` +
     `<label>Buscar (destinatário, NF, CT-e, pedido)<input id="busca" type="search" placeholder="digite para filtrar"></label>` +
     `<button class="btn" id="bLimpar" style="padding:6px 12px">Limpar filtros</button>`;
   box.querySelectorAll("select[data-c]").forEach(s => s.addEventListener("change", () => { valFiltro[s.dataset.c] = s.value; aplicar(); }));
@@ -292,13 +298,38 @@ function montarFiltros() {
     if (valCli.size && todos.every(c => valCli.has(c))) valCli.clear(); // marcou todos = Todos
     aplicar();
   });
+  box.querySelectorAll("button[data-m]").forEach(b => b.addEventListener("click", ev => {
+    ev.preventDefault();
+    const p = box.querySelector(`[data-p="${b.dataset.m}"]`), ab = p.hidden;
+    box.querySelectorAll(".mpainel").forEach(x => x.hidden = true);
+    p.hidden = !ab;
+  }));
+  document.addEventListener("click", ev => {
+    if (!ev.composedPath().some(el => el.dataset && (el.dataset.m || el.dataset.p))) box.querySelectorAll(".mpainel[data-p]").forEach(x => x.hidden = true);
+  });
+  box.querySelectorAll(".mpainel[data-p]").forEach(p => p.addEventListener("change", ev => {
+    const c = p.dataset.p, v = ev.target.dataset.v, conj = valMulti[c];
+    if (v === undefined) return;
+    if (v === "") conj.clear();
+    else ev.target.checked ? conj.add(v) : conj.delete(v);
+    const todos = [...new Set(F.filter(f => passa(f, c)).map(f => f[c] || "(vazio)"))];
+    if (conj.size && todos.every(x => conj.has(x))) conj.clear();
+    aplicar();
+  }));
+  $("emDe").addEventListener("change", () => { valEm.de = $("emDe").value; aplicar(); });
+  $("emAte").addEventListener("change", () => { valEm.ate = $("emAte").value; aplicar(); });
   let tm; $("busca").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(aplicar, 200); });
-  $("bLimpar").addEventListener("click", () => { for (const k in valFiltro) delete valFiltro[k]; clientesPadrao(); $("busca").value = ""; aplicar(); });
+  $("bLimpar").addEventListener("click", () => { for (const k in valFiltro) delete valFiltro[k]; for (const k in valMulti) valMulti[k].clear();
+    valEm.de = valEm.ate = ""; $("emDe").value = $("emAte").value = ""; clientesPadrao(); $("busca").value = ""; aplicar(); });
 }
 
 function passa(f, exceto) {
   if (exceto !== "cli" && valCli.size && !valCli.has(f.cli)) return false;
   for (const [c] of FILTROS) if (c !== exceto && valFiltro[c] && f[c] !== valFiltro[c]) return false;
+  for (const [c] of MULTI) if (c !== exceto && valMulti[c].size && !valMulti[c].has(f[c] || "(vazio)")) return false;
+  if (valEm.de || valEm.ate) { // sem CT-e não tem emissão: sai quando há faixa
+    if (!f.em || (valEm.de && f.em < valEm.de) || (valEm.ate && f.em > valEm.ate)) return false;
+  }
   const q = ($("busca").value || "").trim().toLowerCase();
   if (q && !`${f.dest} ${f.nfs} ${f.cte} ${f.min} ${f.ped} ${f.cid}`.toLowerCase().includes(q)) return false;
   return true;
@@ -310,6 +341,14 @@ function opcoesFiltros() {
   $("pCli").innerHTML = `<label><input type="checkbox" data-v=""${valCli.size ? "" : " checked"}> <b>Todos</b></label>` +
     clis.map(c => `<label><input type="checkbox" data-v="${esc(c)}"${valCli.has(c) ? " checked" : ""}> ${esc(c)}</label>`).join("");
   $("bCli").textContent = !valCli.size ? "Todos" : valCli.size === 1 ? [...valCli][0] : `${valCli.size} clientes`;
+  for (const [c, , plural] of MULTI) {
+    const conj = valMulti[c];
+    const vals = [...new Set(F.filter(f => passa(f, c)).map(f => f[c] || "(vazio)"))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    for (const v of conj) if (!vals.includes(v)) vals.unshift(v);
+    $("filtros").querySelector(`[data-p="${c}"]`).innerHTML = `<label><input type="checkbox" data-v=""${conj.size ? "" : " checked"}> <b>Todos</b></label>` +
+      vals.map(v => `<label><input type="checkbox" data-v="${esc(v)}"${conj.has(v) ? " checked" : ""}> ${esc(v)}</label>`).join("");
+    $("filtros").querySelector(`[data-m="${c}"]`).textContent = !conj.size ? "Todos" : conj.size === 1 ? [...conj][0] : `${conj.size} ${plural}`;
+  }
   $("filtros").querySelectorAll("select[data-c]").forEach(s => {
     const c = s.dataset.c;
     const vals = [...new Set(F.filter(f => passa(f, c)).map(f => f[c]).filter(v => v !== ""))].sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -362,7 +401,7 @@ function ckGrupo(ids) {
 const COLS_GRUPO = [["Emissão", "em"], ["NFs", "qnf"], ["Entregas", "ent"], ["Dias", "dias"], ["Cxs", "vol"], ["Kg", "kg"],
   ["R$ NF", "vnf"], ["F. Bruto", "fb"], ["F. Líquido", "fl"], ["M³", "m3"], ["Carros", "carros"]];
 function celulas(t) {
-  return `<td>${dBR(t.em)}</td><td>${f0(t.qnf)}</td><td>${f0(t.ent)}</td>` +
+  return `<td>${t.em ? dBR(t.em) : "sem CT-e"}</td><td>${f0(t.qnf)}</td><td>${f0(t.ent)}</td>` +
     `<td class="${t.dias < 0 ? "neg" : ""}">${t.dias === null ? "" : t.dias}</td><td>${f0(t.vol)}</td><td>${f2(t.kg)}</td>` +
     `<td>${f2(t.vnf)}</td><td>${f2(t.fb)}</td><td>${f2(t.fl)}</td>` +
     `<td${t.semm3 ? ` title="${t.semm3} NF(s) sem M³ no WMS"` : ""}>${t.temM3 ? f2(t.m3) : '<span class="nd">—</span>'}</td>` +
@@ -429,7 +468,8 @@ function desenhar() {
       h += `<tr class="${sel.has(f.id) ? "sel" : ""}" data-k="f${esc(f.id)}"><td class="ck"><input type="checkbox"${sel.has(f.id) ? " checked" : ""}></td>` +
         C.map(([n, c, t]) => {
           let v = f[c];
-          if (c === "em" || c === "pz") v = dBR(v);
+          if (c === "em" && !v) v = "sem CT-e";
+          else if (c === "em" || c === "pz") v = dBR(v);
           else if (c === "m3") v = v === null ? '<span class="nd">—</span>' : f2(v);
           else if (["kg", "vnf", "fb", "fl"].includes(c)) v = f2(v);
           else if (c === "vol") v = f0(v);
