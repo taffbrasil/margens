@@ -333,7 +333,7 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
       <label>Filial <select id="cFil"></select></label><label>Vendedor <select id="cVen"></select></label>
       <label class="chk" title="CT-es de clientes sem vendedor cadastrado no ESL"><input type="checkbox" id="cCasa" checked>Incluir Casa (sem vendedor)</label>
     </div>
-    <nav id="cNav"><button data-t="ven" class="on">Vendedores</button><button data-t="car">Carteira</button><button data-t="nov">Novos clientes</button><button data-t="fil">UF</button><button data-t="tab">Tabelas x mãe</button></nav>
+    <nav id="cNav"><button data-t="ven" class="on">Vendedores</button><button data-t="car">Carteira</button><button data-t="nov">Novos clientes</button><button data-t="fil">UF destino</button><button data-t="tab">Tabelas x mãe</button></nav>
     <p class="note" id="cNota" style="margin-top:12px"></p>
     <section class="tab on" id="t-ven">
       <div class="kpis" id="kVen"></div>
@@ -357,10 +357,11 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     <section class="tab" id="t-fil">
       <div class="kpis" id="kFil"></div>
       <div class="grid">
-        <div class="card"><h3>Faturamento por UF, mês a mês</h3><div class="sub">R$ pela UF da cidade de origem do CT-e · 7 maiores no período</div><div class="legend" id="lgFilF"></div><div class="chart" id="gFilF"></div></div>
-        <div class="card"><h3>Entrada de clientes por UF, mês a mês</h3><div class="sub">Clientes novos pela UF de origem do 1º CT-e</div><div class="legend" id="lgFil"></div><div class="chart" id="gFil"></div></div>
+        <div class="card"><h3>Faturamento por UF de destino, mês a mês</h3><div class="sub">R$ dos CT-es pela UF de destino (Tudão) · 7 maiores no período</div><div class="legend" id="lgFilF"></div><div class="chart" id="gFilF"></div></div>
+        <div class="card"><h3>Peso por UF de destino, mês a mês</h3><div class="sub">Toneladas (peso real) · mesmas UFs do gráfico ao lado</div><div class="legend" id="lgFil"></div><div class="chart" id="gFil"></div></div>
       </div>
-      <div class="card"><h3>UF: faturamento, clientes e crescimento</h3><div class="sub" id="sFil"></div><div class="tbl-wrap" id="tFil"></div></div>
+      <div class="card"><h3>UF de destino: volume, clientes e crescimento</h3><div class="sub" id="sFil"></div><div class="tbl-wrap" id="tFil"></div></div>
+      <div class="card" id="cardCid" hidden><h3 id="hCid"></h3><div class="sub" id="sCid"></div><div class="tbl-wrap" id="tCid"></div></div>
     </section>
     <section class="tab" id="t-tab">
       <div class="kpis" id="kTab"></div>
@@ -605,37 +606,57 @@ function abaNov(F,ms){
   $('#sNov').textContent=`${I(d.length)} clientes · filial e vendedor do 1º CT-e`;
   table($('#tNov'),[{k:'nome',l:'Cliente',txt:1,tt:1},{k:'mes',l:'Entrada',txt:1},{k:'tipo',l:'Tipo',txt:1},{k:'fil',l:'Filial',txt:1},{k:'ven',l:'Vendedor',txt:1},{k:'fatm',l:'Fat. 1º mês',f:R},{k:'fatd',l:'Fat. desde a entrada',f:R}],
     d,{sort:'fatd',limit:500,limNote:'',total:x=>({nome:'Total',fatm:x.reduce((a,r)=>a+r.fatm,0),fatd:x.reduce((a,r)=>a+r.fatd,0)})})}
+let SELUF=null;
+// nº de meses do período; o mês corrente conta pela fração de dias já passados
+function nMeses(P){if(!P)return 1;const H=CD.hoje,hm=H.slice(0,7);let n=0;
+  for(const m of CD.MESES)if(m>=P.de&&m<=P.ate){if(m===hm){const d=+H.slice(8,10),dm=new Date(+H.slice(0,4),+H.slice(5,7),0).getDate();n+=d/dm}else n+=1}return n||1}
 function abaFil(F,ms,PA){
-  // UF da cidade de origem do CT-e; o filtro de filial não se aplica aqui
-  const U=CD.ufs,ok=(r,P)=>r.m>=P.de&&r.m<=P.ate&&(P.v==null||r.v===P.v)&&(P.casa||r.v!==CD.CASA);
-  const agg=P=>{const g=new Map();if(!P)return g;for(const r of CD.R)if(ok(r,P)){let o=g.get(r.u);if(!o){o={fat:0,cli:new Set()};g.set(r.u,o)}o.fat+=r.fat;o.cli.add(r.c)}return g};
-  const A=agg(F),B=agg(PA),N=novosF({...F,f:null}),NP=PA?novosF({...PA,f:null}):[];
-  const nU=(L,u)=>L.filter(n=>n.u===u).length;
-  const us=[...A.keys()].sort((x,y)=>A.get(y).fat-A.get(x).fat),top=us.slice(0,7);
-  const fm=new Map();for(const r of CD.R)if(ok(r,F)){const k=r.u+'|'+r.m;fm.set(k,(fm.get(k)||0)+r.fat)}
-  const SF=top.map((u,i)=>({name:U[u],color:PAL[i],values:ms.map(m=>fm.get(u+'|'+m)||0)}));
-  if(us.length>7)SF.push({name:'Outras',color:'--axis',values:ms.map(m=>us.slice(7).reduce((a,u)=>a+(fm.get(u+'|'+m)||0),0))});
-  legend($('#lgFilF'),SF);
-  bars($('#gFilF'),ms.map(mlbl),SF,{stacked:true,fmt:Rc,ml:64,tip:i=>`<b>${mlbl(ms[i])}</b>`+SF.filter(s=>s.values[i]).map(s=>tr(esc(s.name),R(s.values[i]))).join('')});
-  const un=[...new Set(N.map(n=>n.u))].sort((x,y)=>nU(N,y)-nU(N,x)),tn=un.slice(0,7);
-  const SN=tn.map((u,i)=>({name:U[u],color:PAL[i],values:ms.map(m=>N.filter(n=>n.u===u&&n.m===m).length)}));
-  if(un.length>7)SN.push({name:'Outras',color:'--axis',values:ms.map(m=>N.filter(n=>!tn.includes(n.u)&&n.m===m).length)});
-  legend($('#lgFil'),SN);
-  bars($('#gFil'),ms.map(mlbl),SN,{stacked:true,fmt:I,ml:44,tip:i=>`<b>${mlbl(ms[i])}</b>`+SN.filter(s=>s.values[i]).map(s=>tr(esc(s.name),I(s.values[i]))).join('')});
-  const d=[...new Set([...A.keys(),...B.keys(),...N.map(n=>n.u)])].map(u=>{const a=A.get(u),b=B.get(u),n=nU(N,u),np=nU(NP,u);
-    return{nome:U[u],fat:a?a.fat:0,fatp:b?b.fat:0,vf:b&&b.fat?pct(a?a.fat:0,b.fat):null,cli:a?a.cli.size:0,clip:b?b.cli.size:0,vc:b&&b.cli.size?pct(a?a.cli.size:0,b.cli.size):null,
-      nov:n,np,vn:PA?(np?n/np-1:null):null,fatn:N.filter(x=>x.u===u).reduce((s,x)=>s+x.fatd,0)}});
-  const best=(k,min)=>d.filter(r=>r[k]!=null&&min(r)).sort((x,y)=>y[k]-x[k])[0];
-  const bf=best('vf',r=>r.fatp>=100000),bc=best('vc',r=>r.clip>=5);
-  const tf=d.reduce((a,r)=>a+r.fat,0),tfp=d.reduce((a,r)=>a+r.fatp,0);
-  $('#kFil').innerHTML=kpi('UFs com faturamento',I(A.size),'origem dos CT-es no período')+
-    kpi('Maior crescimento em faturamento',bf?esc(bf.nome):'–',bf?dPill(bf.vf)+' ('+Rc(bf.fatp)+' → '+Rc(bf.fat)+')':'base mínima: R$ 100 mil no período anterior')+
-    kpi('Maior crescimento em clientes',bc?esc(bc.nome):'–',bc?dPill(bc.vc)+' ('+I(bc.clip)+' → '+I(bc.cli)+' clientes)':'base mínima: 5 clientes no período anterior')+
-    kpi('Clientes novos',I(N.length),PA?delta(N.length,NP.length)+' vs período anterior':'');
-  $('#sFil').textContent=`UF da cidade de origem do CT-e · crescimento contra os ${ms.length} meses anteriores · clientes = clientes com CT-e no período · o filtro de filial não se aplica aqui`;
-  table($('#tFil'),[{k:'nome',l:'UF',txt:1},{k:'fat',l:'Faturamento',f:R},{k:'fatp',l:'Fat. período ant.',f:R},{k:'vf',l:'Var. fat.',f:dPill},
-    {k:'cli',l:'Clientes',f:I},{k:'clip',l:'Clientes ant.',f:I},{k:'vc',l:'Var. clientes',f:dPill},{k:'nov',l:'Novos',f:I},{k:'np',l:'Novos ant.',f:I},{k:'vn',l:'Cresc. entrada',f:dPill},{k:'fatn',l:'Fat. dos novos',f:R}],
-    d,{sort:'fat',limNote:'',total:x=>({nome:'Total',fat:tf,fatp:tfp,vf:tfp?tf/tfp-1:null,nov:x.reduce((a,r)=>a+r.nov,0),np:x.reduce((a,r)=>a+r.np,0),fatn:x.reduce((a,r)=>a+r.fatn,0)})})}
+  // UF de DESTINO do CT-e (Tudão). Médias por mês para comparar períodos e medir se o destino sustenta base/filial.
+  const U=CD.ufs,ok=(r,P)=>r.m>=P.de&&r.m<=P.ate&&(P.f==null||r.f===P.f)&&(P.v==null||r.v===P.v)&&(P.casa||r.v!==CD.CASA);
+  const nm=nMeses;
+  const agg=P=>{const g=new Map();if(!P)return g;for(const r of CD.R)if(ok(r,P)){let o=g.get(r.u);if(!o){o={fat:0,ctes:0,peso:0,cli:new Map(),nov:new Set()};g.set(r.u,o)}
+    o.fat+=r.fat;o.ctes+=r.ctes;o.peso+=r.peso;o.cli.set(r.c,(o.cli.get(r.c)||0)+r.fat);if(r.novo)o.nov.add(r.c)}return g};
+  const A=agg(F),B=agg(PA),na=nm(F),nb=nm(PA);
+  const us=[...A.keys()].sort((x,y)=>A.get(y).fat-A.get(x).fat),top=us.filter(u=>U[u]!=='?').slice(0,7);
+  const mm=(k)=>{const g=new Map();for(const r of CD.R)if(ok(r,F)){const q=r.u+'|'+r.m;g.set(q,(g.get(q)||0)+r[k])}return g};
+  const fm=mm('fat'),pm=mm('peso');
+  const ser=(g,div)=>top.map((u,i)=>({name:U[u],color:PAL[i],values:ms.map(m=>(g.get(u+'|'+m)||0)/div)}));
+  const SF=ser(fm,1),SP=ser(pm,1000);
+  const rest=us.filter(u=>!top.includes(u));
+  if(rest.length){SF.push({name:'Outras',color:'--axis',values:ms.map(m=>rest.reduce((a,u)=>a+(fm.get(u+'|'+m)||0),0))});SP.push({name:'Outras',color:'--axis',values:ms.map(m=>rest.reduce((a,u)=>a+(pm.get(u+'|'+m)||0),0)/1000)})}
+  legend($('#lgFilF'),SF);legend($('#lgFil'),SP);
+  bars($('#gFilF'),ms.map(mlbl),SF,{stacked:true,fmt:Rc,ml:64,tip:i=>`<b>${mlbl(ms[i])}</b>`+SF.map(s=>tr(esc(s.name),R(s.values[i]))).join('')});
+  const tn=v=>nf1.format(v)+' t';
+  bars($('#gFil'),ms.map(mlbl),SP,{stacked:true,fmt:v=>nf0.format(v),vfmt:v=>nf0.format(v)+' t',ml:52,tip:i=>`<b>${mlbl(ms[i])}</b>`+SP.map(s=>tr(esc(s.name),tn(s.values[i]))).join('')});
+  const d=[...new Set([...A.keys(),...B.keys()])].map(u=>{const a=A.get(u),b=B.get(u);
+    const fa=a?a.fat/na:0,fb=b?b.fat/nb:0,pa=a?a.peso/na/1000:0,pb=b?b.peso/nb/1000:0,ca=a?a.cli.size:0,cb=b?b.cli.size:0;
+    const mx=a?Math.max(...a.cli.values()):0;
+    return{u,nome:U[u]==='?'?'Sem destino (fora do Tudão)':U[u],fat:fa,vf:fb?fa/fb-1:null,ctes:a?a.ctes/na:0,peso:pa,vp:pb?pa/pb-1:null,cli:ca,vc:cb?ca/cb-1:null,
+      nov:a?a.nov.size:0,conc:a&&a.fat?mx/a.fat:null,rkg:a&&a.peso?a.fat/a.peso:null}});
+  const base=d.filter(r=>U[r.u]!=='?');
+  const best=(k,f)=>base.filter(r=>r[k]!=null&&f(r)).sort((x,y)=>y[k]-x[k])[0];
+  const bf=best('vf',r=>r.fat>=50000),bc=best('vc',r=>r.cli>=10),dep=base.filter(r=>r.fat>=50000&&r.conc>=0.5).length;
+  $('#kFil').innerHTML=kpi('UFs de destino',I(base.length),'com CT-e no período')+
+    kpi('Maior crescimento em faturamento',bf?esc(bf.nome):'–',bf?dPill(bf.vf)+' · '+Rc(bf.fat)+'/mês':'mínimo R$ 50 mil/mês')+
+    kpi('Maior crescimento em clientes',bc?esc(bc.nome):'–',bc?dPill(bc.vc)+' · '+I(bc.cli)+' clientes':'mínimo 10 clientes')+
+    kpi('UFs dependentes de 1 cliente',I(dep),'≥ 50% do faturamento no maior cliente (UFs com R$ 50 mil+/mês)');
+  const sem=A.get(U.indexOf('?'));
+  $('#sFil').innerHTML=`Médias <b>por mês</b> (${nf1.format(na)} meses no período, ${PA?nf1.format(nb)+' no anterior':'sem período anterior'}; o mês corrente conta pelos dias já passados) · variação contra o período anterior de mesmo tamanho · clientes = pagadores com CT-e para a UF · concentração = parte do faturamento no maior cliente · clique numa UF para ver as cidades${sem?` · ${Rc(sem.fat)} sem UF de destino (CT-e fora do Tudão)`:''}`;
+  table($('#tFil'),[{k:'nome',l:'UF destino',txt:1},{k:'fat',l:'Fat./mês',f:R},{k:'vf',l:'Var. fat.',f:dPill},{k:'ctes',l:'CT-es/mês',f:I},{k:'peso',l:'Ton/mês',f:v=>nf1.format(v)},{k:'vp',l:'Var. ton',f:dPill},
+    {k:'cli',l:'Clientes',f:I},{k:'vc',l:'Var. clientes',f:dPill},{k:'nov',l:'Novos',f:I},{k:'conc',l:'Concentração',f:v=>v==null?'–':`<span class="${v>=0.5?'dn':''}">${P(v)}</span>`},{k:'rkg',l:'R$/kg',f:v=>v==null?'–':nf2.format(v)}],
+    d,{sort:'fat',limNote:'',onClick:r=>{SELUF=r.u;cidUF(F,PA)}});
+  if(SELUF!=null)cidUF(F,PA)}
+function cidUF(F,PA){
+  const u=SELUF,cn=CD.cid_nomes,nm=nMeses;
+  const g=(P)=>{const r=new Map();if(!P)return r;for(const x of CD.cidades){if(x[1]!==u||x[0]<P.de||x[0]>P.ate)continue;let o=r.get(x[2]);if(!o){o={fat:0,ctes:0,peso:0,cli:0};r.set(x[2],o)}o.fat+=x[3];o.ctes+=x[4];o.peso+=x[5];o.cli+=x[6]}return r};
+  const A=g(F),B=g(PA),na=nm(F),nb=nm(PA);
+  const d=[...A.keys()].map(c=>{const a=A.get(c),b=B.get(c);const fa=a.fat/na,fb=b?b.fat/nb:0;
+    return{nome:cn[c],fat:fa,vf:fb?fa/fb-1:null,ctes:a.ctes/na,peso:a.peso/na/1000,cli:a.cli/na,rkg:a.peso?a.fat/a.peso:null}});
+  $('#cardCid').hidden=false;$('#hCid').textContent='Cidades de destino · '+CD.ufs[u];
+  $('#sCid').textContent=`${I(d.length)} cidades · médias por mês · clientes = média de pagadores por mês · filtros de vendedor e Casa não se aplicam aqui`;
+  table($('#tCid'),[{k:'nome',l:'Cidade',txt:1},{k:'fat',l:'Fat./mês',f:R},{k:'vf',l:'Var. fat.',f:dPill},{k:'ctes',l:'CT-es/mês',f:I},{k:'peso',l:'Ton/mês',f:v=>nf1.format(v)},{k:'cli',l:'Clientes/mês',f:v=>nf1.format(v)},{k:'rkg',l:'R$/kg',f:v=>v==null?'–':nf2.format(v)}],
+    d,{sort:'fat',limit:500,limNote:''});
+  $('#cardCid').scrollIntoView({behavior:'smooth',block:'start'})}
 function abaTab(F){
   const TB=CD.tabelas;
   if(!TB){$('#kTab').innerHTML='';$('#tTab').innerHTML='<div class="empty">Tabelas ainda não carregadas.</div>';return}
