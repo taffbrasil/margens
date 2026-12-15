@@ -667,11 +667,11 @@ function abaTab(F){
   if(F.v!=null)d=d.filter(r=>r.vend===CD.vendedores[F.v]);
   if(q)d=d.filter(r=>nm(r.tab+' '+r.cli+' '+r.vend).includes(q));
   const usadas=d.filter(r=>r.ctes>0),abaixo=d.filter(r=>r.abm+r.abk>0);
-  $('#kTab').innerHTML=kpi('Tabelas ativas',I(d.length),I(usadas.length)+' usadas nos últimos 3 meses')+kpi('Destinos comparados',I(d.reduce((a,r)=>a+r.comp,0)),'de '+I(d.reduce((a,r)=>a+r.linhas,0))+' destinos das tabelas')+
+  $('#kTab').innerHTML=kpi('Tabelas com faturamento',I(d.length),'ativas e usadas nos últimos 6 meses')+kpi('Destinos comparados',I(d.reduce((a,r)=>a+r.comp,0)),'de '+I(d.reduce((a,r)=>a+r.linhas,0))+' destinos das tabelas')+
     kpi('Destinos com mínimo abaixo da mãe',I(d.reduce((a,r)=>a+r.abm,0)),I(d.filter(r=>r.abm).length)+' tabelas')+kpi('Destinos com R$/kg abaixo da mãe',I(d.reduce((a,r)=>a+r.abk,0)),I(d.filter(r=>r.abk).length)+' tabelas')+
-    kpi('Faturamento em tabelas abaixo da mãe',Rc(abaixo.reduce((a,r)=>a+r.fat,0)),'últimos 3 meses');
-  $('#sTab').innerHTML=`Referência: <b>${esc(TB.mae)}</b> · mínimo frete peso e R$/kg da <b>faixa de peso mais leve</b> de cada destino, comparados com a mãe na mesma origem e região (regiões próprias do cliente são traduzidas pelas cidades) · tabela sem mínimo (R$ 0) não entra na comparação do mínimo · diferença = mediana dos destinos · uso, vendedor e cliente = últimos 3 meses · clique numa tabela para ver os destinos`;
-  table($('#tTab'),[{k:'tab',l:'Tabela',txt:1,tt:1},{k:'cli',l:'Cliente principal',txt:1,tt:1},{k:'vend',l:'Vendedor',txt:1},{k:'fat',l:'Fat. 3 meses',f:R},{k:'ctes',l:'CT-es',f:I},{k:'comp',l:'Destinos comparados',f:(v,r)=>I(v)+' / '+I(r.linhas)},
+    kpi('Faturamento em tabelas abaixo da mãe',Rc(abaixo.reduce((a,r)=>a+r.fat,0)),'últimos 6 meses');
+  $('#sTab').innerHTML=`Referência: <b>${esc(TB.mae)}</b> · mínimo frete peso e R$/kg da <b>faixa de peso mais leve</b> de cada destino, comparados com a mãe na mesma origem e região (regiões próprias do cliente são traduzidas pelas cidades) · tabela sem mínimo (R$ 0) não entra na comparação do mínimo · diferença = mediana dos destinos · só tabelas ativas com faturamento nos últimos 6 meses · uso, vendedor e cliente = últimos 6 meses · clique numa tabela para ver os destinos`;
+  table($('#tTab'),[{k:'tab',l:'Tabela',txt:1,tt:1},{k:'cli',l:'Cliente principal',txt:1,tt:1},{k:'vend',l:'Vendedor',txt:1},{k:'fat',l:'Fat. 6 meses',f:R},{k:'ctes',l:'CT-es',f:I},{k:'comp',l:'Destinos comparados',f:(v,r)=>I(v)+' / '+I(r.linhas)},
     {k:'dm',l:'Mínimo x mãe',f:dPill},{k:'abm',l:'Mín. abaixo',f:I},{k:'dk',l:'R$/kg x mãe',f:dPill},{k:'abk',l:'R$/kg abaixo',f:I}],
     d,{sort:'fat',limit:800,limNote:'',onClick:r=>{SELTAB=r.i;detTab()}});
   if(SELTAB!=null)detTab();
