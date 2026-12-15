@@ -671,16 +671,16 @@ function abaTab(F){
     kpi('Destinos com mínimo abaixo da mãe',I(d.reduce((a,r)=>a+r.abm,0)),I(d.filter(r=>r.abm).length)+' tabelas')+kpi('Destinos com R$/kg abaixo da mãe',I(d.reduce((a,r)=>a+r.abk,0)),I(d.filter(r=>r.abk).length)+' tabelas')+
     kpi('Faturamento em tabelas abaixo da mãe',Rc(abaixo.reduce((a,r)=>a+r.fat,0)),'últimos 6 meses');
   $('#sTab').innerHTML=`Referência: <b>${esc(TB.mae)}</b> · mínimo frete peso e R$/kg da <b>faixa de peso mais leve</b> de cada destino, comparados com a mãe na mesma origem e região (regiões próprias do cliente são traduzidas pelas cidades) · tabela sem mínimo (R$ 0) não entra na comparação do mínimo · diferença = mediana dos destinos · só tabelas ativas com faturamento nos últimos 6 meses · <b>cliente com armazenagem na Taff</b>: R$/kg da mãe com desconto de R$ ${nf2.format(TB.arm_desc||0)} (já embutido na tarifa de cross), pelo cliente principal da tabela · uso, vendedor e cliente = últimos 6 meses · clique numa tabela para ver os destinos`;
-  table($('#tTab'),[{k:'tab',l:'Tabela',txt:1,tt:1},{k:'cli',l:'Cliente principal',txt:1,tt:1},{k:'vend',l:'Vendedor',txt:1},{k:'arm',l:'Armazém',f:v=>v?`<span class="pill" style="--c:var(--s1)" title="R$/kg da mãe com desconto de R$ ${nf2.format(TB.arm_desc||0)}">Sim</span>`:''},{k:'fat',l:'Fat. 6 meses',f:R},{k:'ctes',l:'CT-es',f:I},{k:'comp',l:'Destinos comparados',f:(v,r)=>I(v)+' / '+I(r.linhas)},
+  table($('#tTab'),[{k:'tab',l:'Tabela',txt:1,tt:1},{k:'cli',l:'Cliente principal',txt:1,tt:1},{k:'vend',l:'Vendedor',txt:1},{k:'arm',l:'Desconto armazém',f:v=>v?`<span class="pill" style="--c:var(--s1)" title="Cliente com armazenagem na Taff: R$/kg da mãe com desconto (já embutido na tarifa de cross)">− R$ ${nf2.format(TB.arm_desc||0)}/kg</span>`:''},{k:'fat',l:'Fat. 6 meses',f:R},{k:'ctes',l:'CT-es',f:I},{k:'comp',l:'Destinos comparados',f:(v,r)=>I(v)+' / '+I(r.linhas)},
     {k:'dm',l:'Mínimo x mãe',f:dPill},{k:'abm',l:'Mín. abaixo',f:I},{k:'dk',l:'R$/kg x mãe',f:dPill},{k:'abk',l:'R$/kg abaixo',f:I}],
     d,{sort:'fat',limit:800,limNote:'',onClick:r=>{SELTAB=r.i;detTab()}});
   if(SELTAB!=null)detTab();
   $('#nTab').innerHTML=TB.sem_ori.length?`Origens das tabelas sem equivalente na mãe (não comparadas): ${TB.sem_ori.slice(0,12).map(([o,n])=>`<b>${esc(o)}</b> (${I(n)})`).join(', ')}. Para comparar, informe a origem equivalente em <code>comercial.origem_mae</code> no config.json do robô.`:''}
 function detTab(){
   const TB=CD.tabelas,r=TB.resumo[SELTAB],ar=!!r[11];$('#cardDet').hidden=false;$('#hDet').textContent='Destinos da tabela '+r[0]+(ar?' · cliente de armazém (R$/kg da mãe − R$ '+nf2.format(TB.arm_desc||0)+')':'');
-  const d=TB.det.filter(x=>x[0]===SELTAB).map(x=>({ori:x[1],dest:x[2],fx:x[3],mn:x[4],mm:x[5],dm:x[6],kg:x[7],km:x[8],dk:x[9]}));
+  const d=TB.det.filter(x=>x[0]===SELTAB).map(x=>({ori:x[1],dest:x[2],fx:x[3],mn:x[4],mm:x[5],dm:x[6],kg:x[7],km:x[8],dk:x[9],ds:x.length>10?x[10]||0:(ar?TB.arm_desc||0:0)})).map(o=>({...o,kc:o.km!=null?o.km+o.ds:null}));
   const f2=v=>v==null?'–':nf2.format(v);
-  table($('#tDet'),[{k:'ori',l:'Origem',txt:1},{k:'dest',l:'Destino',txt:1,tt:1},{k:'fx',l:'Faixa (até kg)',f:v=>v>=99999?'única':I(v)},{k:'mn',l:'Mínimo',f:f2},{k:'mm',l:'Mínimo mãe',f:f2},{k:'dm',l:'Dif.',f:dPill},{k:'kg',l:'R$/kg',f:f2},{k:'km',l:ar?'R$/kg mãe − '+nf2.format(TB.arm_desc||0):'R$/kg mãe',f:f2},{k:'dk',l:'Dif.',f:dPill}],
+  table($('#tDet'),[{k:'ori',l:'Origem',txt:1},{k:'dest',l:'Destino',txt:1,tt:1},{k:'fx',l:'Faixa (até kg)',f:v=>v>=99999?'única':I(v)},{k:'mn',l:'Mínimo',f:f2},{k:'mm',l:'Mínimo mãe',f:f2},{k:'dm',l:'Dif.',f:dPill},{k:'kg',l:'R$/kg',f:f2},...(ar?[{k:'kc',l:'R$/kg mãe cheia',f:f2},{k:'ds',l:'Desconto armazém',f:v=>v?'− '+nf2.format(v):'–'},{k:'km',l:'R$/kg mãe c/ desconto',f:f2}]:[{k:'km',l:'R$/kg mãe',f:f2}]),{k:'dk',l:'Dif.',f:dPill}],
     d,{sort:'dm',dir:1,limit:1000,limNote:''});
   $('#cardDet').scrollIntoView({behavior:'smooth',block:'start'})}
 
