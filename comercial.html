@@ -152,6 +152,8 @@ th{position:sticky;top:0;background:var(--surface2);color:var(--ink2);font-size:
 th:hover{color:var(--ink)}
 th:first-child,td:first-child{text-align:left}
 td.txt,th.txt{text-align:left;white-space:normal;min-width:150px}
+td.hl{background:color-mix(in srgb,var(--s1) 11%,transparent);font-weight:650;color:var(--ink)}th.hl{color:var(--ink);background:color-mix(in srgb,var(--s1) 18%,var(--surface2))}
+td.mu,th.mu{color:var(--ink2);font-size:12px}
 tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--surface2) 55%,var(--surface))}
 tbody tr:hover td{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 tr.click{cursor:pointer}
@@ -337,7 +339,7 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     <p class="note" id="cNota" style="margin-top:12px"></p>
     <section class="tab on" id="t-ven">
       <div class="kpis" id="kVen"></div>
-      <div class="card"><h3>Faturamento por vendedor, mês a mês</h3><div class="sub">R$ (Total a receber dos CT-es, sem complementos) · passe o mouse para ver cada vendedor</div><div class="legend" id="lgVen"></div><div class="chart" id="gVen"></div></div>
+      <div class="card"><h3>Clientes por vendedor, mês a mês</h3><div class="sub">Quantidade de clientes com faturamento no mês · na legenda, % de cada vendedor no faturamento do período · passe o mouse para ver o % de cada mês</div><div class="legend" id="lgVen"></div><div class="chart" id="gVen"></div></div>
       <div class="card"><h3>Quem vendeu mais em cada mês</h3><div class="sub">Faturamento por vendedor e mês · a cor mais forte é o líder do mês · clique num vendedor para abrir a carteira dele</div><div class="tbl-wrap" id="tVenM"></div></div>
       <div class="card"><h3>Ranking de vendedores no período</h3><div class="sub" id="sVen"></div><div class="tbl-wrap" id="tVen"></div></div>
     </section>
@@ -365,7 +367,7 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     </section>
     <section class="tab" id="t-tab">
       <div class="kpis" id="kTab"></div>
-      <div class="card"><h3>Tabelas ativas x tabela mãe</h3><div class="sub" id="sTab"></div><input type="text" class="search" id="cTabQ" placeholder="Buscar tabela, cliente ou vendedor..."><div class="tbl-wrap" id="tTab"></div></div>
+      <div class="card"><h3>Tabelas ativas x tabela mãe</h3><div class="sub" id="sTab"></div><div class="tools-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" class="search" id="cTabQ" placeholder="Buscar tabela ou cliente..."><select id="cTabV" style="margin:0 0 10px"><option value="">Todos os vendedores</option></select></div><div class="tbl-wrap" id="tTab"></div></div>
       <div class="card" id="cardDet" hidden><h3 id="hDet"></h3><div class="sub">Faixa de peso mais leve de cada destino · diferença = tabela do cliente ÷ tabela mãe − 1 · vermelho = abaixo da mãe</div><div class="tbl-wrap" id="tDet"></div></div>
       <p class="note" id="nTab"></p>
     </section>
@@ -483,8 +485,8 @@ function table(el,cols,data,o={}){
   const draw=()=>{
     const d=data.slice().sort((a,b)=>{const x=a[sk],y=b[sk];if(x==null||!isFinite(x)&&typeof x!=='string')return 1;if(y==null||!isFinite(y)&&typeof y!=='string')return-1;return(typeof x==='string'?x.localeCompare(y):x-y)*sd});
     const lim=o.limit||400;
-    el.innerHTML=`<table><thead><tr>${cols.map(c=>`<th class="${c.txt?'txt':''}" data-k="${c.k}">${c.l}${c.k===sk?(sd<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${
-      d.slice(0,lim).map((r,i)=>`<tr class="${o.onClick?'click':''} ${o.rowClass?o.rowClass(r):''}" data-i="${i}">${cols.map(c=>`<td class="${c.txt?'txt':''}"${c.tt?` title="${esc(r[c.k])}"`:''}>${c.f?c.f(r[c.k],r):esc(r[c.k])}</td>`).join('')}</tr>`).join('')}</tbody>${tfoot(cols,o.total,d)}</table>${d.length>lim?`<div class="note" style="padding:6px 8px">Mostrando ${I(lim)} de ${I(d.length)} linhas${o.limNote??' · lista completa em Base_Painel.xlsx'} · o subtotal soma todas as ${I(d.length)}</div>`:''}`;
+    el.innerHTML=`<table><thead><tr>${cols.map(c=>`<th class="${c.txt?'txt':''} ${c.cls||''}" data-k="${c.k}">${c.l}${c.k===sk?(sd<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${
+      d.slice(0,lim).map((r,i)=>`<tr class="${o.onClick?'click':''} ${o.rowClass?o.rowClass(r):''}" data-i="${i}">${cols.map(c=>`<td class="${c.txt?'txt':''} ${c.cls||''}"${c.tt?` title="${esc(r[c.k])}"`:''}>${c.f?c.f(r[c.k],r):esc(r[c.k])}</td>`).join('')}</tr>`).join('')}</tbody>${tfoot(cols,o.total,d)}</table>${d.length>lim?`<div class="note" style="padding:6px 8px">Mostrando ${I(lim)} de ${I(d.length)} linhas${o.limNote??' · lista completa em Base_Painel.xlsx'} · o subtotal soma todas as ${I(d.length)}</div>`:''}`;
     el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(k===sk)sd=-sd;else{sk=k;sd=-1}el._sk=sk;el._sd=sd;draw()});
     if(o.onClick)el.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>o.onClick(d[+tr.dataset.i]))};
   draw()}
@@ -518,7 +520,7 @@ function prepara(){
   op($('#cCarV'),vs.filter(x=>x[1]!=='Casa').concat(vs.filter(x=>x[1]==='Casa')));
   {const tf=new Map();for(const r of CD.R)if(!isC(r.v))tf.set(r.v,(tf.get(r.v)||0)+r.fat);const tp=[...tf].sort((a,b)=>b[1]-a[1])[0];if(tp)$('#cCarV').value=tp[0]}
   ['#cDe','#cAte','#cFil','#cVen','#cCasa','#cCarV','#cCarP','#cCarA'].forEach(s=>$(s).onchange=()=>com());
-  $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();
+  $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();$('#cTabV').onchange=()=>com();
   $('#cNav').querySelectorAll('button').forEach(b=>b.onclick=()=>{ABA=b.dataset.t;$('#cNav').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+ABA));com()});
 }
@@ -554,9 +556,11 @@ function abaVen(F,rows,T,TP,ms,vs){
   if(temCC)ser.push({name:'Conta da casa',color:'--s8',k:x=>x===CD.CC});
   if(temCasa)ser.push({name:'Sem vendedor',color:'--axis',k:x=>x===CD.CASA});
   const val=(m,s)=>rows.reduce((a,r)=>a+(r.m===m&&s.k(r.v)?r.fat:0),0);
-  const S=ser.map(s=>({name:s.name,color:s.color,values:ms.map(m=>val(m,s))}));
-  legend($('#lgVen'),S);
-  bars($('#gVen'),ms.map(mlbl),S,{stacked:true,fmt:Rc,ml:64,tip:i=>`<b>${mlbl(ms[i])}</b>`+S.filter(s=>s.values[i]).map(s=>tr(esc(s.name),R(s.values[i]))).join('')+tr('Total',R(S.reduce((a,s)=>a+s.values[i],0)))});
+  const ncli=(m,s)=>{const c=new Set();for(const r of rows)if(r.m===m&&s.k(r.v))c.add(r.c);return c.size};
+  const fatM=ms.map(m=>rows.reduce((a,r)=>a+(r.m===m?r.fat:0),0)),cliM=ms.map(m=>new Set(rows.filter(r=>r.m===m).map(r=>r.c)).size);
+  const S=ser.map(s=>{const f=ms.map(m=>val(m,s)),ft=f.reduce((a,b)=>a+b,0);return{name:s.name,color:s.color,values:ms.map(m=>ncli(m,s)),fat:f,share:T.fat?ft/T.fat:null}});
+  legend($('#lgVen'),S.map(s=>({...s,name:`${s.name} · ${P(s.share)}`})));
+  bars($('#gVen'),ms.map(mlbl),S,{stacked:true,fmt:I,ml:48,tip:i=>`<b>${mlbl(ms[i])}</b>`+S.filter(s=>s.values[i]).map(s=>tr(esc(s.name),I(s.values[i])+' clientes · '+P(fatM[i]?s.fat[i]/fatM[i]:null)+' do fat.')).join('')+tr('Total',I(cliM[i])+' clientes · '+Rc(fatM[i]))});
   // matriz vendedor x mês
   const cel=new Map();for(const r of rows){const k=r.v+'|'+r.m;cel.set(k,(cel.get(k)||0)+r.fat)}
   const lider={};for(const m of ms){let b=null,bv=0;for(const o of ord){if(isC(o.v))continue;const v=cel.get(o.v+'|'+m)||0;if(v>bv){bv=v;b=o.v}}lider[m]=b}
@@ -665,6 +669,9 @@ function abaTab(F){
   const nm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),q=nm($('#cTabQ').value||'');
   let d=TB.resumo.map((r,i)=>({i,tab:r[0],linhas:r[1],comp:r[2],abm:r[3],abk:r[4],dm:r[5],dk:r[6],ctes:r[7],fat:r[8],vend:r[9]||'',cli:r[10]||'',arm:r[11]?'Sim':''}));
   if(F.v!=null)d=d.filter(r=>r.vend===CD.vendedores[F.v]);
+  {const sv=$('#cTabV'),cur=sv.value,vv=[...new Set(d.map(r=>r.vend).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    sv.innerHTML='<option value="">Todos os vendedores</option>'+vv.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
+    if(cur&&vv.includes(cur))d=d.filter(r=>r.vend===cur)}
   if(q)d=d.filter(r=>nm(r.tab+' '+r.cli+' '+r.vend+(r.arm?' armazem':'')).includes(q));
   const usadas=d.filter(r=>r.ctes>0),abaixo=d.filter(r=>r.abm+r.abk>0);
   $('#kTab').innerHTML=kpi('Tabelas com faturamento',I(d.length),'ativas e usadas nos últimos 6 meses')+kpi('Destinos comparados',I(d.reduce((a,r)=>a+r.comp,0)),'de '+I(d.reduce((a,r)=>a+r.linhas,0))+' destinos das tabelas')+
@@ -680,7 +687,7 @@ function detTab(){
   const TB=CD.tabelas,r=TB.resumo[SELTAB],ar=!!r[11];$('#cardDet').hidden=false;$('#hDet').textContent='Destinos da tabela '+r[0]+(ar?' · cliente de armazém (R$/kg da mãe − R$ '+nf2.format(TB.arm_desc||0)+')':'');
   const d=TB.det.filter(x=>x[0]===SELTAB).map(x=>({ori:x[1],dest:x[2],fx:x[3],mn:x[4],mm:x[5],dm:x[6],kg:x[7],km:x[8],dk:x[9],ds:x.length>10?x[10]||0:(ar?TB.arm_desc||0:0)})).map(o=>({...o,kc:o.km!=null?o.km+o.ds:null}));
   const f2=v=>v==null?'–':nf2.format(v);
-  table($('#tDet'),[{k:'ori',l:'Origem',txt:1},{k:'dest',l:'Destino',txt:1,tt:1},{k:'fx',l:'Faixa (até kg)',f:v=>v>=99999?'única':I(v)},{k:'mn',l:'Mínimo',f:f2},{k:'mm',l:'Mínimo mãe',f:f2},{k:'dm',l:'Dif.',f:dPill},{k:'kg',l:'R$/kg',f:f2},...(ar?[{k:'kc',l:'R$/kg mãe cheia',f:f2},{k:'ds',l:'Desconto armazém',f:v=>v?'− '+nf2.format(v):'–'},{k:'km',l:'R$/kg mãe c/ desconto',f:f2}]:[{k:'km',l:'R$/kg mãe',f:f2}]),{k:'dk',l:'Dif.',f:dPill}],
+  table($('#tDet'),[{k:'ori',l:'Origem',txt:1},{k:'dest',l:'Destino',txt:1,tt:1},{k:'fx',l:'Faixa (até kg)',f:v=>v>=99999?'única':I(v)},{k:'mn',l:'Mínimo',f:f2},{k:'mm',l:'Mínimo mãe',f:f2},{k:'dm',l:'Dif.',f:dPill},{k:'kg',l:'R$/kg cadastrado',f:f2,cls:'hl'},...(ar?[{k:'km',l:'R$/kg mãe c/ desconto',f:f2,cls:'hl'},{k:'dk',l:'Dif.',f:dPill,cls:'hl'},{k:'kc',l:'R$/kg mãe cheia',f:f2,cls:'mu'},{k:'ds',l:'Desconto armazém',f:v=>v?'− '+nf2.format(v):'–',cls:'mu'}]:[{k:'km',l:'R$/kg mãe',f:f2,cls:'hl'},{k:'dk',l:'Dif.',f:dPill,cls:'hl'}])],
     d,{sort:'dm',dir:1,limit:1000,limNote:''});
   $('#cardDet').scrollIntoView({behavior:'smooth',block:'start'})}
 
