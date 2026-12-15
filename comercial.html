@@ -153,6 +153,7 @@ th:hover{color:var(--ink)}
 th:first-child,td:first-child{text-align:left}
 td.txt,th.txt{text-align:left;white-space:normal;min-width:150px}
 td.hl{background:color-mix(in srgb,var(--s1) 11%,transparent);font-weight:650;color:var(--ink)}th.hl{color:var(--ink);background:color-mix(in srgb,var(--s1) 18%,var(--surface2))}
+span.am{background:color-mix(in srgb,var(--warn) 32%,transparent);color:var(--ink);border-radius:5px;padding:1px 5px}span.fp{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--badtxt);font-weight:650;border-radius:5px;padding:1px 5px}
 td.mu,th.mu{color:var(--ink2);font-size:12px}
 tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--surface2) 55%,var(--surface))}
 tbody tr:hover td{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
@@ -367,8 +368,8 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     </section>
     <section class="tab" id="t-tab">
       <div class="kpis" id="kTab"></div>
-      <div class="card"><h3>Tabelas ativas x tabela mãe</h3><div class="sub" id="sTab"></div><div class="tools-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" class="search" id="cTabQ" placeholder="Buscar tabela ou cliente..."><select id="cTabV" style="margin:0 0 10px"><option value="">Todos os vendedores</option></select></div><div class="tbl-wrap" id="tTab"></div></div>
-      <div class="card" id="cardDet" hidden><h3 id="hDet"></h3><div class="sub">Faixa de peso mais leve de cada destino · diferença = tabela do cliente ÷ tabela mãe − 1 · vermelho = abaixo da mãe</div><div class="tbl-wrap" id="tDet"></div></div>
+      <div class="card"><h3>Tabelas ativas x tabela mãe</h3><div class="sub" id="sTab"></div><div class="tools-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" class="search" id="cTabQ" placeholder="Buscar tabela ou cliente..."><select id="cTabV" style="margin:0 0 10px"><option value="">Todos os vendedores</option></select><select id="cTabP" style="margin:0 0 10px"><option value="">Todas as tabelas</option><option value="2">Fora do padrão (desconto &gt; 10%)</option><option value="1">Desconto até 10%</option><option value="0">No padrão</option></select></div><div class="tbl-wrap" id="tTab"></div></div>
+      <div class="card" id="cardDet" hidden><h3 id="hDet"></h3><div class="sub">Faixa de peso mais leve de cada destino · diferença = tabela do cliente ÷ tabela mãe − 1 · amarelo = desconto de até 10% · vermelho = fora do padrão (desconto maior que 10%)</div><div class="tbl-wrap" id="tDet"></div></div>
       <p class="note" id="nTab"></p>
     </section>
   </div>
@@ -504,6 +505,8 @@ const isC=v=>v===CD.CASA||v===CD.CC;// sem vendedor ou conta da casa: fora de ra
 const mlbl=m=>MN[+m.slice(5)-1]+'/'+m.slice(2,4);
 const PAL=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
 const pct=(a,b)=>b?a/b-1:null;
+const LIM_PAD=-0.10,sitTab=v=>v==null||!isFinite(v)?0:v<LIM_PAD-1e-9?2:v<-0.005?1:0,
+  tPill=v=>v==null||!isFinite(v)?'–':`<span class="${['','am','fp'][sitTab(v)]||(v>0.005?'up':'')}" title="${['','Desconto de até 10% sobre a mãe','Fora do padrão: desconto maior que 10% sobre a mãe'][sitTab(v)]}">${v>0?'+':''}${nf1.format(v*100)}%</span>`;
 const dPill=v=>v==null||!isFinite(v)?'–':`<span class="${v<-0.005?'dn':v>0.005?'up':''}">${v>0?'+':''}${nf1.format(v*100)}%</span>`;
 function prepara(){
   const K=CD.cubo_cols,ix=n=>K.indexOf(n);
@@ -520,7 +523,7 @@ function prepara(){
   op($('#cCarV'),vs.filter(x=>x[1]!=='Casa').concat(vs.filter(x=>x[1]==='Casa')));
   {const tf=new Map();for(const r of CD.R)if(!isC(r.v))tf.set(r.v,(tf.get(r.v)||0)+r.fat);const tp=[...tf].sort((a,b)=>b[1]-a[1])[0];if(tp)$('#cCarV').value=tp[0]}
   ['#cDe','#cAte','#cFil','#cVen','#cCasa','#cCarV','#cCarP','#cCarA'].forEach(s=>$(s).onchange=()=>com());
-  $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();$('#cTabV').onchange=()=>com();
+  $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();$('#cTabV').onchange=()=>com();$('#cTabP').onchange=()=>com();
   $('#cNav').querySelectorAll('button').forEach(b=>b.onclick=()=>{ABA=b.dataset.t;$('#cNav').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+ABA));com()});
 }
@@ -667,19 +670,21 @@ function abaTab(F){
   const TB=CD.tabelas;
   if(!TB){$('#kTab').innerHTML='';$('#tTab').innerHTML='<div class="empty">Tabelas ainda não carregadas.</div>';return}
   const nm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),q=nm($('#cTabQ').value||'');
-  let d=TB.resumo.map((r,i)=>({i,tab:r[0],linhas:r[1],comp:r[2],abm:r[3],abk:r[4],dm:r[5],dk:r[6],ctes:r[7],fat:r[8],vend:r[9]||'',cli:r[10]||'',arm:r[11]?'Sim':''}));
+  let d=TB.resumo.map((r,i)=>({i,tab:r[0],linhas:r[1],comp:r[2],abm:r[3],abk:r[4],dm:r[5],dk:r[6],ctes:r[7],fat:r[8],vend:r[9]||'',cli:r[10]||'',arm:r[11]?'Sim':''})).map(r=>({...r,sit:Math.max(sitTab(r.dm),sitTab(r.dk))}));
   if(F.v!=null)d=d.filter(r=>r.vend===CD.vendedores[F.v]);
   {const sv=$('#cTabV'),cur=sv.value,vv=[...new Set(d.map(r=>r.vend).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     sv.innerHTML='<option value="">Todos os vendedores</option>'+vv.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
     if(cur&&vv.includes(cur))d=d.filter(r=>r.vend===cur)}
+  {const pv=$('#cTabP').value;if(pv!=='')d=d.filter(r=>r.sit===+pv)}
   if(q)d=d.filter(r=>nm(r.tab+' '+r.cli+' '+r.vend+(r.arm?' armazem':'')).includes(q));
   const usadas=d.filter(r=>r.ctes>0),abaixo=d.filter(r=>r.abm+r.abk>0);
   $('#kTab').innerHTML=kpi('Tabelas com faturamento',I(d.length),'ativas e usadas nos últimos 6 meses')+kpi('Destinos comparados',I(d.reduce((a,r)=>a+r.comp,0)),'de '+I(d.reduce((a,r)=>a+r.linhas,0))+' destinos das tabelas')+
     kpi('Destinos com mínimo abaixo da mãe',I(d.reduce((a,r)=>a+r.abm,0)),I(d.filter(r=>r.abm).length)+' tabelas')+kpi('Destinos com R$/kg abaixo da mãe',I(d.reduce((a,r)=>a+r.abk,0)),I(d.filter(r=>r.abk).length)+' tabelas')+
-    kpi('Faturamento em tabelas abaixo da mãe',Rc(abaixo.reduce((a,r)=>a+r.fat,0)),'últimos 6 meses');
-  $('#sTab').innerHTML=`Referência: <b>${esc(TB.mae)}</b> · mínimo frete peso e R$/kg da <b>faixa de peso mais leve</b> de cada destino, comparados com a mãe na mesma origem e região (regiões próprias do cliente são traduzidas pelas cidades) · tabela sem mínimo (R$ 0) não entra na comparação do mínimo · diferença = mediana dos destinos · só tabelas ativas com faturamento nos últimos 6 meses · <b>cliente com armazenagem na Taff</b>: R$/kg da mãe com desconto de R$ ${nf2.format(TB.arm_desc||0)} (já embutido na tarifa de cross), pelo cliente principal da tabela · uso, vendedor e cliente = últimos 6 meses · clique numa tabela para ver os destinos`;
+    kpi('Faturamento em tabelas abaixo da mãe',Rc(abaixo.reduce((a,r)=>a+r.fat,0)),'últimos 6 meses')+
+    kpi('Tabelas fora do padrão',I(d.filter(r=>r.sit===2).length),Rc(d.filter(r=>r.sit===2).reduce((a,r)=>a+r.fat,0))+' de fat. · desconto &gt; 10% no mínimo ou R$/kg');
+  $('#sTab').innerHTML=`Referência: <b>${esc(TB.mae)}</b> · mínimo frete peso e R$/kg da <b>faixa de peso mais leve</b> de cada destino, comparados com a mãe na mesma origem e região (regiões próprias do cliente são traduzidas pelas cidades) · tabela sem mínimo (R$ 0) não entra na comparação do mínimo · diferença = mediana dos destinos · <b>fora do padrão</b> = desconto maior que 10% sobre a mãe no mínimo ou no R$/kg (vermelho) · desconto de até 10% em amarelo · só tabelas ativas com faturamento nos últimos 6 meses · <b>cliente com armazenagem na Taff</b>: R$/kg da mãe com desconto de R$ ${nf2.format(TB.arm_desc||0)} (já embutido na tarifa de cross), pelo cliente principal da tabela · uso, vendedor e cliente = últimos 6 meses · clique numa tabela para ver os destinos`;
   table($('#tTab'),[{k:'tab',l:'Tabela',txt:1,tt:1},{k:'cli',l:'Cliente principal',txt:1,tt:1},{k:'vend',l:'Vendedor',txt:1},{k:'arm',l:'Desconto armazém',f:v=>v?`<span class="pill" style="--c:var(--s1)" title="Cliente com armazenagem na Taff: R$/kg da mãe com desconto (já embutido na tarifa de cross)">− R$ ${nf2.format(TB.arm_desc||0)}/kg</span>`:''},{k:'fat',l:'Fat. 6 meses',f:R},{k:'ctes',l:'CT-es',f:I},{k:'comp',l:'Destinos comparados',f:(v,r)=>I(v)+' / '+I(r.linhas)},
-    {k:'dm',l:'Mínimo x mãe',f:dPill},{k:'abm',l:'Mín. abaixo',f:I},{k:'dk',l:'R$/kg x mãe',f:dPill},{k:'abk',l:'R$/kg abaixo',f:I}],
+    {k:'sit',l:'Situação',f:v=>v===2?'<span class="pill" style="--c:var(--crit)">Fora do padrão</span>':v===1?'<span class="pill" style="--c:var(--warn)">Até 10%</span>':''},{k:'dm',l:'Mínimo x mãe',f:tPill},{k:'abm',l:'Mín. abaixo',f:I},{k:'dk',l:'R$/kg x mãe',f:tPill},{k:'abk',l:'R$/kg abaixo',f:I}],
     d,{sort:'fat',limit:800,limNote:'',onClick:r=>{SELTAB=r.i;detTab()}});
   if(SELTAB!=null)detTab();
   $('#nTab').innerHTML=TB.sem_ori.length?`Origens das tabelas sem equivalente na mãe (não comparadas): ${TB.sem_ori.slice(0,12).map(([o,n])=>`<b>${esc(o)}</b> (${I(n)})`).join(', ')}. Para comparar, informe a origem equivalente em <code>comercial.origem_mae</code> no config.json do robô.`:''}
@@ -687,7 +692,7 @@ function detTab(){
   const TB=CD.tabelas,r=TB.resumo[SELTAB],ar=!!r[11];$('#cardDet').hidden=false;$('#hDet').textContent='Destinos da tabela '+r[0]+(ar?' · cliente de armazém (R$/kg da mãe − R$ '+nf2.format(TB.arm_desc||0)+')':'');
   const d=TB.det.filter(x=>x[0]===SELTAB).map(x=>({ori:x[1],dest:x[2],fx:x[3],mn:x[4],mm:x[5],dm:x[6],kg:x[7],km:x[8],dk:x[9],ds:x.length>10?x[10]||0:(ar?TB.arm_desc||0:0)})).map(o=>({...o,kc:o.km!=null?o.km+o.ds:null}));
   const f2=v=>v==null?'–':nf2.format(v);
-  table($('#tDet'),[{k:'ori',l:'Origem',txt:1},{k:'dest',l:'Destino',txt:1,tt:1},{k:'fx',l:'Faixa (até kg)',f:v=>v>=99999?'única':I(v)},{k:'mn',l:'Mínimo',f:f2},{k:'mm',l:'Mínimo mãe',f:f2},{k:'dm',l:'Dif.',f:dPill},{k:'kg',l:'R$/kg cadastrado',f:f2,cls:'hl'},...(ar?[{k:'km',l:'R$/kg mãe c/ desconto',f:f2,cls:'hl'},{k:'dk',l:'Dif.',f:dPill,cls:'hl'},{k:'kc',l:'R$/kg mãe cheia',f:f2,cls:'mu'},{k:'ds',l:'Desconto armazém',f:v=>v?'− '+nf2.format(v):'–',cls:'mu'}]:[{k:'km',l:'R$/kg mãe',f:f2,cls:'hl'},{k:'dk',l:'Dif.',f:dPill,cls:'hl'}])],
+  table($('#tDet'),[{k:'ori',l:'Origem',txt:1},{k:'dest',l:'Destino',txt:1,tt:1},{k:'fx',l:'Faixa (até kg)',f:v=>v>=99999?'única':I(v)},{k:'mn',l:'Mínimo',f:f2},{k:'mm',l:'Mínimo mãe',f:f2},{k:'dm',l:'Dif.',f:tPill},{k:'kg',l:'R$/kg cadastrado',f:f2,cls:'hl'},...(ar?[{k:'km',l:'R$/kg mãe c/ desconto',f:f2,cls:'hl'},{k:'dk',l:'Dif.',f:tPill,cls:'hl'},{k:'kc',l:'R$/kg mãe cheia',f:f2,cls:'mu'},{k:'ds',l:'Desconto armazém',f:v=>v?'− '+nf2.format(v):'–',cls:'mu'}]:[{k:'km',l:'R$/kg mãe',f:f2,cls:'hl'},{k:'dk',l:'Dif.',f:tPill,cls:'hl'}])],
     d,{sort:'dm',dir:1,limit:1000,limNote:''});
   $('#cardDet').scrollIntoView({behavior:'smooth',block:'start'})}
 
