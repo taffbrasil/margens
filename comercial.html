@@ -331,7 +331,7 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     <div class="finbar">
       <label>De <select id="cDe"></select></label><label>Até <select id="cAte"></select></label>
       <label>Filial <select id="cFil"></select></label><label>Vendedor <select id="cVen"></select></label>
-      <label class="chk" title="CT-es de clientes sem vendedor cadastrado no ESL"><input type="checkbox" id="cCasa" checked>Incluir Casa (sem vendedor)</label>
+      <label class="chk" title="Conta da casa (clientes definidos pela gestão) e CT-es sem vendedor"><input type="checkbox" id="cCasa" checked>Incluir conta da casa e sem vendedor</label>
     </div>
     <nav id="cNav"><button data-t="ven" class="on">Vendedores</button><button data-t="car">Carteira</button><button data-t="nov">Novos clientes</button><button data-t="fil">UF destino</button><button data-t="tab">Tabelas x mãe</button></nav>
     <p class="note" id="cNota" style="margin-top:12px"></p>
@@ -350,7 +350,7 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
       <div class="kpis" id="kNov"></div>
       <div class="grid">
         <div class="card"><h3>Novos clientes por mês</h3><div class="sub" id="sNovG"></div><div class="legend" id="lgNov"></div><div class="chart" id="gNov"></div></div>
-        <div class="card"><h3>Novos clientes por vendedor</h3><div class="sub">Quantidade no período · Casa = cliente sem vendedor no ESL</div><div class="chart" id="gNovV"></div></div>
+        <div class="card"><h3>Novos clientes por vendedor</h3><div class="sub">Quantidade no período</div><div class="chart" id="gNovV"></div></div>
       </div>
       <div class="card"><h3>Lista de novos clientes</h3><div class="sub" id="sNov"></div><div class="tbl-wrap" id="tNov"></div></div>
     </section>
@@ -498,6 +498,7 @@ function kpi(l,v,d){return`<div class="kpi"><div class="l">${l}</div><div class=
 // ---------------------------------------------------------------- painel comercial
 let CD=null,ABA='ven',SELTAB=null;
 const render=()=>{if(CD)com()};
+const isC=v=>v===CD.CASA||v===CD.CC;// sem vendedor ou conta da casa: fora de ranking e liderança
 const mlbl=m=>MN[+m.slice(5)-1]+'/'+m.slice(2,4);
 const PAL=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
 const pct=(a,b)=>b?a/b-1:null;
@@ -506,7 +507,7 @@ function prepara(){
   const K=CD.cubo_cols,ix=n=>K.indexOf(n);
   CD.R=CD.cubo.map(r=>({m:r[ix('mes')],v:r[ix('v')],f:r[ix('f')],c:r[ix('c')],fat:r[ix('fat')],fp:r[ix('fp')],ctes:r[ix('ctes')],com:r[ix('com')],peso:r[ix('peso')],novo:r[ix('novo')],u:r[ix('u')]}));
   CD.MESES=[...new Set(CD.R.map(r=>r.m))].sort();
-  CD.CASA=CD.vendedores.indexOf('Casa');
+  CD.CASA=CD.vendedores.indexOf('Sem vendedor');if(CD.CASA<0)CD.CASA=CD.vendedores.indexOf('Casa');CD.CC=CD.vendedores.indexOf('Conta da casa');
   const op=(el,arr,val)=>{el.innerHTML=arr.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');if(val!=null)el.value=val};
   const mm=CD.MESES.map(m=>[m,mlbl(m)]),H=CD.hoje.slice(0,7);
   const ini=CD.MESES[Math.max(0,CD.MESES.length-6)];
@@ -515,7 +516,7 @@ function prepara(){
   const vs=CD.vendedores.map((v,i)=>[i,v]);
   op($('#cVen'),[['','Todos'],...vs],'');
   op($('#cCarV'),vs.filter(x=>x[1]!=='Casa').concat(vs.filter(x=>x[1]==='Casa')));
-  {const tf=new Map();for(const r of CD.R)if(r.v!==CD.CASA)tf.set(r.v,(tf.get(r.v)||0)+r.fat);const tp=[...tf].sort((a,b)=>b[1]-a[1])[0];if(tp)$('#cCarV').value=tp[0]}
+  {const tf=new Map();for(const r of CD.R)if(!isC(r.v))tf.set(r.v,(tf.get(r.v)||0)+r.fat);const tp=[...tf].sort((a,b)=>b[1]-a[1])[0];if(tp)$('#cCarV').value=tp[0]}
   ['#cDe','#cAte','#cFil','#cVen','#cCasa','#cCarV','#cCarP','#cCarA'].forEach(s=>$(s).onchange=()=>com());
   $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();
   $('#cNav').querySelectorAll('button').forEach(b=>b.onclick=()=>{ABA=b.dataset.t;$('#cNav').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
@@ -524,15 +525,15 @@ function prepara(){
 function filtro(){
   let de=$('#cDe').value,ate=$('#cAte').value;if(de>ate)[de,ate]=[ate,de];
   const f=$('#cFil').value===''?null:+$('#cFil').value,v=$('#cVen').value===''?null:+$('#cVen').value,casa=$('#cCasa').checked;
-  return{de,ate,f,v,casa,ok:r=>r.m>=de&&r.m<=ate&&(f==null||r.f===f)&&(v==null||r.v===v)&&(casa||r.v!==CD.CASA)}}
+  return{de,ate,f,v,casa,ok:r=>r.m>=de&&r.m<=ate&&(f==null||r.f===f)&&(v==null||r.v===v)&&(casa||!isC(r.v))}}
 // período anterior com o mesmo nº de meses
-function anterior(F){const a=CD.MESES.indexOf(F.de),b=CD.MESES.indexOf(F.ate),n=b-a+1;if(a-n<0)return null;return{...F,de:CD.MESES[a-n],ate:CD.MESES[a-1],ok:r=>r.m>=CD.MESES[a-n]&&r.m<=CD.MESES[a-1]&&(F.f==null||r.f===F.f)&&(F.v==null||r.v===F.v)&&(F.casa||r.v!==CD.CASA)}}
+function anterior(F){const a=CD.MESES.indexOf(F.de),b=CD.MESES.indexOf(F.ate),n=b-a+1;if(a-n<0)return null;return{...F,de:CD.MESES[a-n],ate:CD.MESES[a-1],ok:r=>r.m>=CD.MESES[a-n]&&r.m<=CD.MESES[a-1]&&(F.f==null||r.f===F.f)&&(F.v==null||r.v===F.v)&&(F.casa||!isC(r.v))}}
 function soma(rows){const t={fat:0,fp:0,ctes:0,com:0,peso:0,cli:new Set(),nov:new Set()};for(const r of rows){t.fat+=r.fat;t.fp+=r.fp;t.ctes+=r.ctes;t.com+=r.com;t.peso+=r.peso;t.cli.add(r.c);if(r.novo)t.nov.add(r.c+'|'+r.m)}return t}
 function com(){
   if(!CD)return;
   const F=F_=filtro(),rows=CD.R.filter(F.ok),T=soma(rows),PA=anterior(F),TP=PA?soma(CD.R.filter(PA.ok)):null;
   const ms=CD.MESES.filter(m=>m>=F.de&&m<=F.ate),vs=' vs período anterior';
-  $('#cNota').innerHTML=`Relatório <b>Comissão de Vendas</b> do ESL, situação em <b>${esc(CD.gerado)}</b>. Faturamento = Total a receber dos CT-es, <b>sem complementos</b> (mesma regra do painel). Cliente = raiz do CNPJ do pagador. CT-e sem vendedor vai para o <b>vendedor do cadastro</b> do cliente (marcado <i>a validar</i> na Carteira) ou para o definido pela gestão; sem nenhum dos dois = <b>Casa</b>. Cliente novo = 1º CT-e sem nenhum CT-e nos ${CD.meses_novo} meses anteriores.`;
+  $('#cNota').innerHTML=`Relatório <b>Comissão de Vendas</b> do ESL, situação em <b>${esc(CD.gerado)}</b>. Faturamento = Total a receber dos CT-es, <b>sem complementos</b> (mesma regra do painel). Cliente = raiz do CNPJ do pagador. CT-e sem vendedor vai para o <b>vendedor do cadastro</b> do cliente (marcado <i>a validar</i> na Carteira) ou para o definido pela gestão; sem nenhum dos dois = <b>Sem vendedor</b>. <b>Conta da casa</b> = clientes definidos pela gestão (Cacau Show, Neugebauer), fora de comissão. Cliente novo = 1º CT-e sem nenhum CT-e nos ${CD.meses_novo} meses anteriores.`;
   if(ABA==='ven')abaVen(F,rows,T,TP,ms,vs);
   else if(ABA==='car')abaCar(F,ms);
   else if(ABA==='nov')abaNov(F,ms);
@@ -541,25 +542,26 @@ function com(){
 var F_=null;
 function porVend(rows){const g=new Map();for(const r of rows){let o=g.get(r.v);if(!o){o={v:r.v,nome:CD.vendedores[r.v],fat:0,ctes:0,com:0,fp:0,cli:new Set(),nov:new Set()};g.set(r.v,o)}o.fat+=r.fat;o.ctes+=r.ctes;o.com+=r.com;o.fp+=r.fp;o.cli.add(r.c);if(r.novo)o.nov.add(r.c+'|'+r.m)}return g}
 function abaVen(F,rows,T,TP,ms,vs){
-  const casa=rows.filter(r=>r.v===CD.CASA).reduce((a,r)=>a+r.fat,0);
+  const casa=rows.filter(r=>r.v===CD.CASA).reduce((a,r)=>a+r.fat,0),cc=rows.filter(r=>r.v===CD.CC).reduce((a,r)=>a+r.fat,0);
   $('#kVen').innerHTML=kpi('Faturamento',Rc(T.fat),TP?delta(T.fat,TP.fat)+vs:'')+kpi('CT-es',I(T.ctes),TP?delta(T.ctes,TP.ctes)+vs:'')+
     kpi('Clientes ativos',I(T.cli.size),TP?delta(T.cli.size,TP.cli.size)+vs:'')+kpi('Clientes novos',I(T.nov.size),'1º CT-e no período')+
-    kpi('Comissão (ESL)',Rc(T.com),P(T.fat?T.com/T.fat:null)+' do faturamento')+kpi('Faturamento da Casa',P(T.fat?casa/T.fat:null),Rc(casa)+' sem vendedor');
+    kpi('Comissão (ESL)',Rc(T.com),P(T.fat?T.com/T.fat:null)+' do faturamento')+kpi('Conta da casa',P(T.fat?cc/T.fat:null),Rc(cc)+' · clientes definidos pela gestão')+kpi('Sem vendedor',P(T.fat?casa/T.fat:null),Rc(casa)+' · pendência de cadastro');
   const g=porVend(rows),ord=[...g.values()].sort((a,b)=>b.fat-a.fat);
-  const top=ord.filter(o=>o.v!==CD.CASA).slice(0,6).map(o=>o.v),temCasa=g.has(CD.CASA);
+  const top=ord.filter(o=>!isC(o.v)).slice(0,6).map(o=>o.v),temCasa=g.has(CD.CASA),temCC=g.has(CD.CC);
   const ser=top.map((v,i)=>({name:CD.vendedores[v],color:PAL[i],k:x=>x===v}));
-  const outros=ord.some(o=>o.v!==CD.CASA&&!top.includes(o.v));
-  if(outros)ser.push({name:'Outros vendedores',color:'--s7',k:x=>x!==CD.CASA&&!top.includes(x)});
-  if(temCasa)ser.push({name:'Casa',color:'--axis',k:x=>x===CD.CASA});
+  const outros=ord.some(o=>!isC(o.v)&&!top.includes(o.v));
+  if(outros)ser.push({name:'Outros vendedores',color:'--s7',k:x=>!isC(x)&&!top.includes(x)});
+  if(temCC)ser.push({name:'Conta da casa',color:'--s8',k:x=>x===CD.CC});
+  if(temCasa)ser.push({name:'Sem vendedor',color:'--axis',k:x=>x===CD.CASA});
   const val=(m,s)=>rows.reduce((a,r)=>a+(r.m===m&&s.k(r.v)?r.fat:0),0);
   const S=ser.map(s=>({name:s.name,color:s.color,values:ms.map(m=>val(m,s))}));
   legend($('#lgVen'),S);
   bars($('#gVen'),ms.map(mlbl),S,{stacked:true,fmt:Rc,ml:64,tip:i=>`<b>${mlbl(ms[i])}</b>`+S.filter(s=>s.values[i]).map(s=>tr(esc(s.name),R(s.values[i]))).join('')+tr('Total',R(S.reduce((a,s)=>a+s.values[i],0)))});
   // matriz vendedor x mês
   const cel=new Map();for(const r of rows){const k=r.v+'|'+r.m;cel.set(k,(cel.get(k)||0)+r.fat)}
-  const lider={};for(const m of ms){let b=null,bv=0;for(const o of ord){if(o.v===CD.CASA)continue;const v=cel.get(o.v+'|'+m)||0;if(v>bv){bv=v;b=o.v}}lider[m]=b}
-  let mx=0;for(const [k,v] of cel)if(!k.startsWith(CD.CASA+'|'))mx=Math.max(mx,v);
-  $('#tVenM').innerHTML=`<table class="fin-hm"><thead><tr><th class="txt">Vendedor</th>${ms.map(m=>`<th>${mlbl(m)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ord.map(o=>`<tr class="click" data-v="${o.v}"><td class="txt">${esc(o.nome)}</td>${ms.map(m=>{const v=cel.get(o.v+'|'+m)||0,a=o.v!==CD.CASA&&mx?Math.round(5+55*v/mx):0,l=lider[m]===o.v;
+  const lider={};for(const m of ms){let b=null,bv=0;for(const o of ord){if(isC(o.v))continue;const v=cel.get(o.v+'|'+m)||0;if(v>bv){bv=v;b=o.v}}lider[m]=b}
+  let mx=0;for(const [k,v] of cel)if(!isC(+k.split('|')[0]))mx=Math.max(mx,v);
+  $('#tVenM').innerHTML=`<table class="fin-hm"><thead><tr><th class="txt">Vendedor</th>${ms.map(m=>`<th>${mlbl(m)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ord.map(o=>`<tr class="click" data-v="${o.v}"><td class="txt">${esc(o.nome)}</td>${ms.map(m=>{const v=cel.get(o.v+'|'+m)||0,a=!isC(o.v)&&mx?Math.round(5+55*v/mx):0,l=lider[m]===o.v;
     return`<td style="${a?`background:color-mix(in srgb,var(--s1) ${a}%,transparent);`:''}${l?'font-weight:700;box-shadow:inset 0 0 0 2px var(--s1)':''}" title="${l?'Líder do mês':''}">${v?Rc(v).replace('R$ ',''):'–'}</td>`}).join('')}<td><b>${Rc(o.fat).replace('R$ ','')}</b></td></tr>`).join('')}</tbody></table>`;
   $('#tVenM').querySelectorAll('tr[data-v]').forEach(tr=>tr.onclick=()=>abreCarteira(+tr.dataset.v));
   const PA=anterior(F),gp=PA?porVend(CD.R.filter(PA.ok)):new Map();
@@ -592,7 +594,7 @@ function abaCar(F,ms){
   table($('#tCar'),[{k:'nome',l:'Cliente',txt:1,tt:1},{k:'fil',l:'Filial',txt:1},{k:'st',l:'Situação',f:v=>`<span class="pill" style="--c:var(${stc[v]})">${esc(v)}</span>`,txt:1},{k:'fat',l:'Faturamento',f:R},
     {k:'mp',l:pen?mlbl(pen):'Mês ant.',f:R},{k:'mu',l:ult?mlbl(ult):'Mês',f:R},{k:'var',l:'Var.',f:dPill},{k:'ctes',l:'CT-es',f:I},{k:'meses',l:'Meses c/ CT-e',f:I},{k:'ult',l:'Último CT-e',txt:1},{k:'dias',l:'Dias',f:I},{k:'atr',l:'Atribuição',txt:1,f:(v,r)=>v===2?`<span class="pill" style="--c:var(--warn)" title="${esc(Rc(r.fatAt))} de CT-es sem vendedor atribuídos pelo cadastro">Cadastro: validar</span>`:v===1?'<span class="pill" style="--c:var(--s1)">Gestão</span>':'CT-e'},{k:'cad',l:'Vendedor no cadastro',txt:1},{k:'atual',l:'Vendedor do último CT-e',txt:1}],
     d,{sort:'fat',limit:500,limNote:'',total:x=>({nome:'Total',fat:x.reduce((a,r)=>a+r.fat,0),mp:x.reduce((a,r)=>a+r.mp,0),mu:x.reduce((a,r)=>a+r.mu,0),ctes:x.reduce((a,r)=>a+r.ctes,0)})})}
-function novosF(F){return CD.novos.map(n=>({c:n[0],m:n[1],f:n[2],v:n[3],fatm:n[4],fatd:n[5],re:n[6],u:n[7]})).filter(n=>n.m>=F.de&&n.m<=F.ate&&(F.f==null||n.f===F.f)&&(F.v==null||n.v===F.v)&&(F.casa||n.v!==CD.CASA))}
+function novosF(F){return CD.novos.map(n=>({c:n[0],m:n[1],f:n[2],v:n[3],fatm:n[4],fatd:n[5],re:n[6],u:n[7]})).filter(n=>n.m>=F.de&&n.m<=F.ate&&(F.f==null||n.f===F.f)&&(F.v==null||n.v===F.v)&&(F.casa||!isC(n.v)))}
 function abaNov(F,ms){
   const N=novosF(F),PA=anterior(F),NP=PA?novosF(PA):null,re=N.filter(n=>n.re).length;
   $('#kNov').innerHTML=kpi('Clientes novos',I(N.length),NP?delta(N.length,NP.length)+' vs período anterior':'')+kpi('Reativados',I(re),`voltaram após ${CD.meses_novo}+ meses sem CT-e`)+
@@ -601,7 +603,7 @@ function abaNov(F,ms){
   legend($('#lgNov'),S);$('#sNovG').textContent='Quantidade de clientes pelo mês do 1º CT-e';
   bars($('#gNov'),ms.map(mlbl),S,{stacked:true,fmt:I,ml:44,tip:i=>`<b>${mlbl(ms[i])}</b>`+tr('Novos',I(S[0].values[i]))+tr('Reativados',I(S[1].values[i]))+tr('Faturamento no 1º mês',R(N.filter(n=>n.m===ms[i]).reduce((a,n)=>a+n.fatm,0)))});
   const gv=new Map();for(const n of N)gv.set(n.v,(gv.get(n.v)||0)+1);
-  hbar($('#gNovV'),[...gv].sort((a,b)=>b[1]-a[1]).map(([v,q])=>({label:CD.vendedores[v],key:String(v),value:q,color:v===CD.CASA?'--axis':'--s1',tip:`<b>${esc(CD.vendedores[v])}</b>`+tr('Novos clientes',I(q))})),{fmt:I});
+  hbar($('#gNovV'),[...gv].sort((a,b)=>b[1]-a[1]).map(([v,q])=>({label:CD.vendedores[v],key:String(v),value:q,color:isC(v)?'--axis':'--s1',tip:`<b>${esc(CD.vendedores[v])}</b>`+tr('Novos clientes',I(q))})),{fmt:I});
   const d=N.map(n=>({nome:CD.clientes[n.c][1],mes:mlbl(n.m),mk:n.m,fil:CD.filiais[n.f],ven:CD.vendedores[n.v],tipo:n.re?'Reativado':'Novo',fatm:n.fatm,fatd:n.fatd}));
   $('#sNov').textContent=`${I(d.length)} clientes · filial e vendedor do 1º CT-e`;
   table($('#tNov'),[{k:'nome',l:'Cliente',txt:1,tt:1},{k:'mes',l:'Entrada',txt:1},{k:'tipo',l:'Tipo',txt:1},{k:'fil',l:'Filial',txt:1},{k:'ven',l:'Vendedor',txt:1},{k:'fatm',l:'Fat. 1º mês',f:R},{k:'fatd',l:'Fat. desde a entrada',f:R}],
@@ -612,7 +614,7 @@ function nMeses(P){if(!P)return 1;const H=CD.hoje,hm=H.slice(0,7);let n=0;
   for(const m of CD.MESES)if(m>=P.de&&m<=P.ate){if(m===hm){const d=+H.slice(8,10),dm=new Date(+H.slice(0,4),+H.slice(5,7),0).getDate();n+=d/dm}else n+=1}return n||1}
 function abaFil(F,ms,PA){
   // UF de DESTINO do CT-e (Tudão). Médias por mês para comparar períodos e medir se o destino sustenta base/filial.
-  const U=CD.ufs,ok=(r,P)=>r.m>=P.de&&r.m<=P.ate&&(P.f==null||r.f===P.f)&&(P.v==null||r.v===P.v)&&(P.casa||r.v!==CD.CASA);
+  const U=CD.ufs,ok=(r,P)=>r.m>=P.de&&r.m<=P.ate&&(P.f==null||r.f===P.f)&&(P.v==null||r.v===P.v)&&(P.casa||!isC(r.v));
   const nm=nMeses;
   const agg=P=>{const g=new Map();if(!P)return g;for(const r of CD.R)if(ok(r,P)){let o=g.get(r.u);if(!o){o={fat:0,ctes:0,peso:0,cli:new Map(),nov:new Set()};g.set(r.u,o)}
     o.fat+=r.fat;o.ctes+=r.ctes;o.peso+=r.peso;o.cli.set(r.c,(o.cli.get(r.c)||0)+r.fat);if(r.novo)o.nov.add(r.c)}return g};
