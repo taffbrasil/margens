@@ -55,7 +55,7 @@
   .barra{height:6px;background:rgba(6,18,31,.7);border-radius:4px;overflow:hidden;margin-top:18px}
   .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--taff),var(--ceu));transition:width .2s}
   [hidden]{display:none!important}
-  #inicio{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:4px}
+  #inicio{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,310px));justify-content:center;gap:16px;margin-top:4px}
   .opc{--c:var(--c1);position:relative;overflow:hidden;display:block;width:100%;margin:0;text-align:left;cursor:pointer;color:var(--txt);font:inherit;
     border:1px solid var(--borda);border-radius:18px;padding:22px 20px 18px;
     background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(14,30,48,.75) 55%);
@@ -80,7 +80,7 @@
   @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
   @keyframes entra{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  @media (max-width:560px){h1{font-size:20px}.opc span{min-height:0}.card.larga #bSair{top:-6px}}
+  @media (max-width:560px){#inicio{grid-template-columns:1fr}h1{font-size:20px}.opc span{min-height:0}.card.larga #bSair{top:-6px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
@@ -134,7 +134,11 @@ const $ = id => document.getElementById(id);
 const msg = (t, tipo = "") => { $("msg").textContent = t; $("msg").className = "msg " + tipo; };
 const mostra = qual => {
   for (const id of ["fLogin", "fSenha", "carregando", "inicio"]) $(id).hidden = id !== qual;
-  document.querySelector(".card").classList.toggle("larga", qual === "inicio");
+  const card = document.querySelector(".card");
+  card.classList.toggle("larga", qual === "inicio");
+  // com 1 ou 2 cards, o cabeçalho acompanha a largura dos cards (centralizados)
+  const n = $("inicio").children.length;
+  card.style.width = qual === "inicio" && n > 0 && n < 3 ? `min(${n * 310 + (n - 1) * 16}px, 100%)` : "";
 };
 const ehConviteOuSenha = /type=(invite|recovery|signup)/.test(location.hash + location.search);
 
