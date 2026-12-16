@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Resumo diário · Taff Brasil</title>
+<style>
+  :root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6a7380;--ln:#e3e6ea;--acc:#1f5fbf;--soft:#eef3fb;--neg:#c62828}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .bar{height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--ln)}
+  .bar b{font-size:15px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  select,button{font:inherit;font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid var(--ln);background:var(--card);color:var(--tx);cursor:pointer}
+  select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+  button:hover,select:hover{background:var(--soft)}
+  #msg{padding:40px 16px;text-align:center;color:var(--mut)}
+  #msg.erro{color:var(--neg)}
+  iframe{display:block;width:100%;height:calc(100% - 52px);border:0;background:var(--bg)}
+  @media (max-width:560px){.bar b{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Resumo diário da operação</b>
+  <label for="dia" style="position:absolute;left:-9999px">Dia do resumo</label>
+  <select id="dia" aria-label="Dia do resumo"></select>
+  <button id="bInicio" type="button">Início</button>
+  <button id="bSair" type="button">Sair</button>
+</div>
+<div id="msg">Carregando...</div>
+<iframe id="vw" title="Resumo diário" hidden></iframe>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const msg = (t, erro) => { $("msg").textContent = t; $("msg").className = erro ? "erro" : ""; $("msg").hidden = !t; };
+  const sb = window.supabase.createClient("https://hwgizanmlkenukanjqko.supabase.co", "sb_publishable_RQ-t451IqEjBNbi_149xOw_bINtXKBc",
+    {auth: {persistSession: true, autoRefreshToken: true}});
+  $("bSair").onclick = async () => { await sb.auth.signOut(); location.replace("./"); };
+  $("bInicio").onclick = () => location.href = "./";
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) return location.replace("./");
+  const baixa = async p => { const {data, error} = await sb.storage.from("painel").download(p); if (error) throw error; return data.text(); };
+  let dias;
+  try { dias = JSON.parse(await baixa("resumos/indice.json")).dias || []; }
+  catch (e) { return msg("Resumo indisponível para o seu acesso ou ainda não gerado.", true); }
+  if (!dias.length) return msg("Nenhum resumo gerado ainda.");
+  const NOMES = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  const rot = d => { const [a, m, x] = d.split("-").map(Number); const dt = new Date(a, m - 1, x); return `${String(x).padStart(2, "0")}/${String(m).padStart(2, "0")}/${a} (${NOMES[dt.getDay()]})`; };
+  $("dia").innerHTML = dias.map(d => `<option value="${d}">${rot(d)}</option>`).join("");
+  const pedido = new URLSearchParams(location.search).get("dia");
+  if (pedido && dias.includes(pedido)) $("dia").value = pedido;
+  const abre = async () => {
+    const d = $("dia").value;
+    msg("Carregando o resumo de " + rot(d) + "...");
+    $("vw").hidden = true;
+    try {
+      $("vw").srcdoc = await baixa(`resumos/${d}.html`);
+      $("vw").hidden = false; msg("");
+      history.replaceState(null, "", "?dia=" + d);
+    } catch (e) { msg("Não foi possível abrir o resumo de " + rot(d) + ".", true); }
+  };
+  $("dia").onchange = abre;
+  abre();
+})();
+</script>
+</body>
+</html>

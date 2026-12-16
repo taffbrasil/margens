@@ -202,6 +202,8 @@ async function abrirInicio() {
   box.replaceChildren();
   if (a.painel) box.append(opcao("Painel de performance", "Margem, SLA, faturamento, viagens e monitoramento por cliente.",
     a.painel_gerado ? "Dados de " + a.painel_gerado : "", abrirPainel));
+  if (a.painel) box.append(opcao("Resumo diário da operação", "Carros do dia anterior por galpão e filial: margem, finalização, transbordos e alertas.",
+    "Gerado todo dia pelo robô depois das 3h", () => location.href = "resumo.html"));
   if (a.quadro) box.append(opcao("Quadro de embarque", "Fretes pendentes para montagem de carga.",
     a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
   if (a.financeiro) box.append(opcao("Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
