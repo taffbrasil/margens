@@ -210,6 +210,8 @@ input:disabled{opacity:.6}
     async canEdit() { await pronto; return !!eu.dir; },
     async can() { await pronto; return !!eu.gestor; },
     async me() { await pronto; return {name: eu.nome || ""}; },
+    async unidades() { await pronto; return Array.isArray(eu.unidades) && eu.unidades.length ? eu.unidades : null; },
+    async podeConfigurar() { await pronto; return !!eu.cfg; },
     async profiles(ids) {
       const u = (ids || []).filter(ehUuid);
       const o = {};
@@ -359,9 +361,9 @@ input:disabled{opacity:.6}
       <div><label for="cTurnos">Turnos</label><textarea id="cTurnos" rows="6"></textarea></div>
     </div>
     <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="cUsaCli" style="width:auto"> Pedir também o cliente em cada lançamento</label>
-    <h3 style="margin:20px 0 6px">Valor da diária por função</h3>
-    <p class="note" style="margin-top:0">O gestor pode lançar um valor diferente, mas precisa explicar o motivo, e a diretoria vê isso na aprovação.</p>
-    <div class="scroll"><table class="cfgv"><thead><tr><th>Função</th><th class="n">Valor da diária (R$)</th><th></th></tr></thead><tbody id="cVals"></tbody></table></div>
+    <h3 style="margin:20px 0 6px">Valor da diária por função e unidade</h3>
+    <p class="note" style="margin-top:0"><b>Padrão</b> vale para todas as unidades. Preencha a coluna de uma unidade só quando a diária dela for diferente; em branco, usa o padrão. O gestor pode lançar um valor diferente, mas precisa explicar o motivo, e a diretoria vê isso na aprovação.</p>
+    <div class="scroll"><table class="cfgv"><thead id="cValsH"></thead><tbody id="cVals"></tbody></table></div>
     <div class="btns" style="margin-top:12px"><button type="button" id="bAddVal">Adicionar função</button></div>
     <div class="row" style="margin-top:16px">
       <div><label for="cAlerta">Alerta de frequência: diárias em 30 dias</label><input id="cAlerta" type="number" min="1" max="30" step="1"></div>
@@ -544,8 +546,10 @@ function allFolhas(){const out=[];for(const m in S.lanc)for(const [id,f] of S.la
 /* ---------- config / valor ---------- */
 const usaCli=()=>!!(S.cfg&&S.cfg.usarCliente===true);
 const tituloF=f=>`${fmtD(f.data)} · ${esc(f.filial)} · ${esc(f.turno)}`;
+const minhas=l=>S.unid?(l||[]).filter(u=>S.unid.includes(u)):(l||[]);
+const naMinha=f=>!S.unid||S.unid.includes(f);
 function cfg(){return S.cfg||{filiais:[],operacoes:[],turnos:[],funcoes:[],alertaDias:8}}
-function valorFuncao(fn){const r=(cfg().funcoes||[]).find(x=>x.nome===fn);return r?Number(r.valor)||0:0}
+function valorFuncao(fn,fil){if(fil===undefined)fil=S.form&&S.form.filial;const r=(cfg().funcoes||[]).find(x=>x.nome===fn);if(!r)return 0;const u=r.por&&fil?Number(r.por[fil]):0;return u>0?u:Number(r.valor)||0}
 const efetivo=it=>it.valor!=null&&it.valor!==''?Number(it.valor)||0:valorFuncao(it.funcao);
 const acima=it=>Number(it.valor)>Number(it.valorPadrao||0)?Number(it.valor)-Number(it.valorPadrao||0):0;
 
@@ -598,7 +602,7 @@ function paintBanner(){const v=Object.values(banners);$('#banner').hidden=!v.len
 /* ---------- tabs ---------- */
 function setTab(t){
   if(t==='aprovar'&&!S.isDir)t='lancar';
-  if(t==='config'&&!S.isDir)t='lancar';
+  if(t==='config'&&!S.podeCfg)t='lancar';
   if(!['lancar','diaristas','aprovar','relatorio','config'].includes(t))t='lancar';
   S.tab=t;
   for(const s of ['lancar','diaristas','aprovar','relatorio','config'])$('#t-'+s).hidden=s!==t;
@@ -618,13 +622,13 @@ function fillSelect(el,opts,val,placeholder){
 }
 function paintSelects(){
   const c=cfg(),F=S.form;
-  fillSelect($('#lFilial'),c.filiais,F.filial,'Selecione');
+  {const us=minhas(c.filiais);if(!F.filial&&us.length===1)F.filial=us[0];fillSelect($('#lFilial'),us,F.filial,us.length===1?null:'Selecione')}
   fillSelect($('#lOper'),c.operacoes,F.operacao,'Selecione');$('#wOper').hidden=!usaCli();$('#lOper').required=usaCli();
   fillSelect($('#lTurno'),c.turnos,F.turno,'Selecione');
   fillSelect($('#lFunc'),(c.funcoes||[]).map(x=>x.nome),S.lastFunc||null,'Selecione');
   {const fs=(c.funcoes||[]).map(x=>x.nome);if(S.dform.funcao&&!fs.includes(S.dform.funcao))fs.push(S.dform.funcao);fillSelect($('#dFunc'),fs,S.dform.funcao||'','Selecione')}
-  fillSelect($('#aFilial'),c.filiais,null,'Todas');
-  fillSelect($('#rFilial'),c.filiais,null,'Todas');
+  fillSelect($('#aFilial'),minhas(c.filiais),null,S.unid?'Todas as minhas':'Todas');
+  fillSelect($('#rFilial'),minhas(c.filiais),null,S.unid?'Todas as minhas':'Todas');
   fillSelect($('#rOper'),c.operacoes,null,'Todos');$('#wROper').hidden=!usaCli();if(!usaCli())$('#rOper').value='';
   fillSelect($('#rTurno'),c.turnos,null,'Todos');
 }
@@ -794,8 +798,8 @@ function paintRecent(){
 /* ---------- aprovação ---------- */
 function paintAprov(){
   const fil=$('#aFilial').value,lim=Number(cfg().alertaDias)||8;
-  const rows=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&(!fil||x.f.filial===fil)}).sort((a,b)=>(a.f.data||'').localeCompare(b.f.data||''));
-  const allP=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return st==='pendente'||st==='alterada'}).length+nPedidos();
+  const rows=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&naMinha(x.f.filial)&&(!fil||x.f.filial===fil)}).sort((a,b)=>(a.f.data||'').localeCompare(b.f.data||''));
+  const allP=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&naMinha(x.f.filial)}).length+nPedidos();
   paintPedidos();
   $('#nPend').hidden=!allP;$('#nPend').textContent=allP;
   const ab=$('#aBulk');
@@ -849,7 +853,7 @@ async function aprovarTodos(btn){
   if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar: aprovar todos';$('#bulkNote').textContent='Nomes desmarcados nos cards serão reprovados e precisam de motivo.';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';paintAprov()}},6000);return}
   btn.disabled=true;
   const fil=$('#aFilial').value;
-  const rows=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&(!fil||x.f.filial===fil)});
+  const rows=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&naMinha(x.f.filial)&&(!fil||x.f.filial===fil)});
   for(const r of rows){await decidir(r.m,r.id,false)}
 }
 
@@ -881,7 +885,7 @@ async function gerar(){
       }
     }
     const fF=$('#rFilial').value,fO=$('#rOper').value,fT=$('#rTurno').value;
-    const rows=all.filter(r=>r.data>=ini&&r.data<=fim&&(!fF||r.filial===fF)&&(!fO||r.operacao===fO)&&(!fT||r.turno===fT)).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome));
+    const rows=all.filter(r=>r.data>=ini&&r.data<=fim&&naMinha(r.filial)&&(!fF||r.filial===fF)&&(!fO||r.operacao===fO)&&(!fT||r.turno===fT)).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome));
     // frequência: últimos 30 dias até o fim, todas as operações, exceto reprovados
     const w0=addDays(fim,-29),freq={};
     for(const r of all)if(r.st!=='reprovada'&&r.data>=w0&&r.data<=fim)(freq[r.k]||(freq[r.k]=new Set())).add(r.data);
@@ -1017,14 +1021,18 @@ function fillCfgForm(keepMsg){
   const c=cfg();
   $('#cFiliais').value=(c.filiais||[]).join('\n');$('#cOpers').value=(c.operacoes||[]).join('\n');$('#cTurnos').value=(c.turnos||[]).join('\n');
   $('#cUsaCli').checked=c.usarCliente===true;$('#wCOpers').hidden=!$('#cUsaCli').checked;$('#cAlerta').value=c.alertaDias||8;$('#cAtraso').value=atrasoLim();$('#cAtrasoModo').value=c.atrasoModo==='bloquear'?'bloquear':'alertar';
-  S.cfgRows=(c.funcoes||[]).map(r=>({nome:r.nome,valor:r.valor||''}));paintCfgRows();S.cfgDirty=false;if(keepMsg!==true)setMsg('#cMsg','');
+  S.cfgRows=(c.funcoes||[]).map(r=>({nome:r.nome,valor:r.valor||'',por:{...(r.por||{})}}));paintCfgRows();S.cfgDirty=false;if(keepMsg!==true)setMsg('#cMsg','');
 }
 function paintCfgRows(){
-  $('#cVals').innerHTML=(S.cfgRows||[]).map((r,i)=>`<tr><td><input data-cv="${i}" data-f="nome" value="${esc(r.nome)}" maxlength="60" aria-label="Função" placeholder="Ex.: Separador"></td><td class="n"><input type="number" min="0" step="0.01" inputmode="decimal" data-cv="${i}" data-f="valor" value="${esc(r.valor)}" aria-label="Valor da diária" style="max-width:150px"></td><td><button type="button" class="link" data-cvrm="${i}">Remover</button></td></tr>`).join('')||'<tr><td colspan="3" class="note">Nenhuma função cadastrada.</td></tr>';
+  const us=lines($('#cFiliais').value);
+  $('#cValsH').innerHTML=`<tr><th>Função</th><th class="n">Padrão (R$)</th>${us.map(u=>`<th class="n">${esc(u)}</th>`).join('')}<th></th></tr>`;
+  const num=(i,f,v,lab,ph)=>`<input type="number" min="0" step="0.01" inputmode="decimal" data-cv="${i}" data-f="${esc(f)}" value="${esc(v)}" aria-label="${esc(lab)}" placeholder="${esc(ph||'')}" style="width:82px">`;
+  $('#cVals').innerHTML=(S.cfgRows||[]).map((r,i)=>`<tr><td><input data-cv="${i}" data-f="nome" value="${esc(r.nome)}" maxlength="60" aria-label="Função" placeholder="Ex.: Separador" style="min-width:170px"></td><td class="n">${num(i,'valor',r.valor,'Valor padrão da diária')}</td>${us.map(u=>`<td class="n">${num(i,'u:'+u,(r.por||{})[u]??'',`Diária de ${r.nome||'função'} em ${u}`,r.valor||'')}</td>`).join('')}<td><button type="button" class="link" data-cvrm="${i}">Remover</button></td></tr>`).join('')||`<tr><td colspan="${us.length+3}" class="note">Nenhuma função cadastrada.</td></tr>`;
 }
 async function salvarCfg(ev){
   ev.preventDefault();
-  const fs=(S.cfgRows||[]).map(r=>({nome:String(r.nome||'').replace(/\s+/g,' ').trim(),valor:Math.round((Number(r.valor)||0)*100)/100})).filter(r=>r.nome);
+  const us=lines($('#cFiliais').value),r2=v=>Math.round((Number(v)||0)*100)/100;
+  const fs=(S.cfgRows||[]).map(r=>{const o={nome:String(r.nome||'').replace(/\s+/g,' ').trim(),valor:r2(r.valor)},por={};for(const u of us){const v=r2((r.por||{})[u]);if(v>0&&v!==o.valor)por[u]=v}if(Object.keys(por).length)o.por=por;return o}).filter(r=>r.nome);
   const body={filiais:lines($('#cFiliais').value),operacoes:lines($('#cOpers').value),turnos:lines($('#cTurnos').value),alertaDias:Math.min(30,Math.max(1,parseInt($('#cAlerta').value)||8)),atrasoDias:Math.min(30,Math.max(0,parseInt($('#cAtraso').value)||0)),atrasoModo:$('#cAtrasoModo').value==='bloquear'?'bloquear':'alertar',usarCliente:$('#cUsaCli').checked,
     funcoes:fs,atualizadoEm:new Date().toISOString(),atualizadoPor:S.me};
   if(!body.filiais.length||!body.turnos.length||(body.usarCliente&&!body.operacoes.length)){setMsg('#cMsg',body.usarCliente?'Informe pelo menos uma operação, um cliente e um turno.':'Informe pelo menos uma operação e um turno.','err');return}
@@ -1322,10 +1330,10 @@ $('#bCopy').addEventListener('click',copiar);
 $('#fCfg').addEventListener('submit',salvarCfg);
 $('#cUsaCli').addEventListener('change',()=>{S.cfgDirty=true;$('#wCOpers').hidden=!$('#cUsaCli').checked});
 $('#bApagaTeste').addEventListener('click',e=>apagarTeste(e.currentTarget));
-$('#fCfg').addEventListener('input',e=>{S.cfgDirty=true;const c=e.target;if(c.dataset.cv!=null){S.cfgRows[+c.dataset.cv][c.dataset.f]=c.value}else if(c.tagName==='TEXTAREA'){}});
+$('#fCfg').addEventListener('input',e=>{S.cfgDirty=true;const c=e.target;if(c.dataset.cv!=null){const r=S.cfgRows[+c.dataset.cv],f=c.dataset.f;if(f.startsWith('u:'))(r.por||(r.por={}))[f.slice(2)]=c.value;else{r[f]=c.value;if(f==='valor')document.querySelectorAll(`#cVals [data-cv="${c.dataset.cv}"][data-f^="u:"]`).forEach(x=>x.placeholder=c.value)}}else if(c.id==='cFiliais')paintCfgRows()});
 
 $('#cVals').addEventListener('click',e=>{const b=e.target.closest('[data-cvrm]');if(b){S.cfgRows.splice(+b.dataset.cvrm,1);S.cfgDirty=true;paintCfgRows()}});
-$('#bAddVal').addEventListener('click',()=>{(S.cfgRows||(S.cfgRows=[])).push({nome:'',valor:''});S.cfgDirty=true;paintCfgRows();document.querySelector(`#cVals [data-cv="${S.cfgRows.length-1}"]`)?.focus()});
+$('#bAddVal').addEventListener('click',()=>{(S.cfgRows||(S.cfgRows=[])).push({nome:'',valor:'',por:{}});S.cfgDirty=true;paintCfgRows();document.querySelector(`#cVals [data-cv="${S.cfgRows.length-1}"]`)?.focus()});
 $('#bDescCfg').addEventListener('click',()=>fillCfgForm());
 
 /* ---------- hot reload state ---------- */
@@ -1350,8 +1358,10 @@ async function start(){
   try{S.me=user?await user.id():null}catch(e){}
   try{S.isDir=user?!!(await user.canEdit()):false}catch(e){}
   try{const w=user?await user.can('data.write'):null;S.canWrite=w!==false}catch(e){}
-  $('#navAprov').hidden=!S.isDir;$('#navCfg').hidden=!S.isDir;
-  try{const me=user?await user.me():null;$('#who').innerHTML=`${esc(me&&me.name||'Você')} · <b>${S.isDir?'Diretoria':S.canWrite?'Gestor':'Somente leitura'}</b>`}catch(e){$('#who').textContent=S.isDir?'Diretoria':'Gestor'}
+  try{S.unid=user&&user.unidades?await user.unidades():null}catch(e){S.unid=null}
+  try{S.podeCfg=user&&user.podeConfigurar?!!(await user.podeConfigurar()):S.isDir}catch(e){S.podeCfg=S.isDir}
+  $('#navAprov').hidden=!S.isDir;$('#navCfg').hidden=!S.podeCfg;
+  try{const me=user?await user.me():null;$('#who').innerHTML=`${esc(me&&me.name||'Você')} · <b>${S.isDir?'Diretoria':S.canWrite?'Gestor':'Somente leitura'}</b>${S.unid?' · '+esc(S.unid.join(', ')):''}`}catch(e){$('#who').textContent=S.isDir?'Diretoria':'Gestor'}
   db.doc('teste/info').onSnapshot(s=>{S.teste=s.exists?s.data():null;if(S.teste)for(const [k,v] of Object.entries(S.teste.nomes||{}))if(k.startsWith('teste-'))S.names[k]=String(v);paintTeste();render()},e=>{});
   db.doc('cfg/main').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;S.cfg=s.exists?s.data():null;S.cfgReady=true;if(S.tab==='config'&&!S.cfgDirty)fillCfgForm(true);render()},e=>{S.cfgReady=true;render()});
   db.collection('dia').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;S.diaDocs=new Map(s.docs.map(d=>[d.id,d.data()]));rebuildDia();render();resolveNames();if(S.dform.did)writeDForm()},e=>showBanner('dia','Não consegui carregar o cadastro de diaristas.'));
