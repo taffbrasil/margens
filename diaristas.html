@@ -89,6 +89,79 @@ details summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:44px;
 input:disabled{opacity:.6}
 .totrow td{font-weight:700;border-top:2px solid var(--line)}.opblk{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}.opblk>summary{cursor:pointer;padding:4px 0}.opblk[open]>summary{margin-bottom:10px}@media(max-width:700px){.kbd{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#t-manual .flow{margin-top:28px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-x:auto}
+#t-manual .lanes{display:grid;grid-template-columns:120px repeat(5,minmax(150px,1fr));gap:10px;min-width:920px}
+#t-manual .lane{display:flex;align-items:center;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;color:var(--dim);font-size:14px}
+#t-manual .lane b{display:block;color:var(--ink);font-size:16px}
+#t-manual .mst{position:relative;background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px;min-height:118px}
+#t-manual .mst.mg{border-color:#5a3a63}
+#t-manual .mst.md{background:#3a1f33;border-color:#7a3d55}
+#t-manual .mst .mn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--rose);color:#1a0f1f;font-weight:700;font-size:13px;margin-bottom:6px}
+#t-manual .mst h3{font-size:16px}
+#t-manual .mst p{font-size:13.5px;color:var(--mut);margin-top:4px}
+#t-manual .mst.empty{background:none;border:1px dashed #33213a;min-height:0}
+#t-manual .mst.arr::after{content:"";position:absolute;right:-11px;top:50%;width:10px;height:2px;background:var(--rose)}
+#t-manual .mst.mdown::before{content:"";position:absolute;left:50%;bottom:-11px;width:2px;height:10px;background:var(--rose)}
+#t-manual .mst.up::before{content:"";position:absolute;left:50%;top:-11px;width:2px;height:10px;background:var(--rose)}
+#t-manual .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:13px;color:var(--dim)}
+#t-manual .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--bg3);border:1px solid #5a3a63}
+#t-manual .legend span.md::before{background:#3a1f33;border-color:#7a3d55}
+#t-manual .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+#t-manual .card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
+#t-manual .card h3{margin-bottom:6px}
+#t-manual .card ul{margin:8px 0 0;padding-left:18px;color:var(--mut)}
+#t-manual .card li{margin:4px 0}
+#t-manual .tag{display:inline-block;font-size:12.5px;padding:3px 9px;border-radius:999px;background:#3a1f33;color:var(--rose);margin:0 4px 4px 0}
+#t-manual .no{color:var(--dim)}
+#t-manual table{width:100%;border-collapse:collapse;font-size:15px}
+#t-manual th,#t-manual td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#t-manual th{color:var(--dim);font-weight:500;font-size:13px}
+#t-manual .scroll{overflow-x:auto}
+#t-manual .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:18px}
+#t-manual .step{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
+#t-manual .step .hd{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+#t-manual .step .mn{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rose);color:#1a0f1f;font-weight:700}
+#t-manual .step .who{font-size:13px;color:var(--dim)}
+#t-manual .step ol{margin:6px 0 0;padding-left:20px;color:var(--mut)}
+#t-manual .step li{margin:5px 0}
+#t-manual .step li b{color:var(--ink);font-weight:600}
+#t-manual .tip{margin-top:10px;font-size:14px;border-left:3px solid var(--rose);padding:6px 10px;background:#2a1730;border-radius:0 8px 8px 0;color:var(--mut)}
+#t-manual .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px}
+#t-manual .s{border-radius:14px;padding:14px;background:var(--bg2);border:1px solid var(--line)}
+#t-manual .s .p{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+#t-manual .p.pen{background:#4a3a1a;color:var(--warn)}
+#t-manual .p.ok{background:#1d3a2b;color:var(--ok)}
+#t-manual .p.par{background:#2b2e45;color:#a9b8ff}
+#t-manual .p.rep{background:#4a1f25;color:var(--bad)}
+#t-manual .p.alt{background:#3a1f33;color:var(--rose)}
+#t-manual .s p{font-size:14px;color:var(--mut)}
+#t-manual .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:16px}
+#t-manual .rule{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+#t-manual .rule .big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:300;font-size:40px;line-height:1;color:var(--rose)}
+#t-manual .rule h3{margin:8px 0 4px;font-size:16px}
+#t-manual .rule p{font-size:14px;color:var(--mut)}
+#t-manual .chain{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:16px}
+#t-manual .chain div{flex:1 1 180px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;color:var(--mut);position:relative}
+#t-manual .chain div b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+#t-manual details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-top:10px}
+#t-manual summary{cursor:pointer;padding:14px 0;font-weight:500;min-height:44px}
+#t-manual summary:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#t-manual details p{color:var(--mut);margin:0 0 14px}
+#t-manual footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+#t-manual h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:500;font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 6px}
+#t-manual h3{font-family:"Inter Tight",Inter,sans-serif;margin:0}
+#t-manual .mb{padding-block:22px;border-top:1px solid var(--line)}
+#t-manual .mb:first-child{border-top:0;padding-top:0}
+#t-manual .lead{color:var(--mut);font-size:16px;max-width:70ch;margin:.3em 0}
+#t-manual .dim{color:var(--dim);font-size:14px}
+#t-manual .mnav{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px}
+#t-manual .mnav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+#t-manual .mnav a:hover,#t-manual .mnav a:focus-visible{border-color:var(--acc);outline:none}
+#t-manual .eu{margin-top:14px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+#t-manual .eu b{color:var(--acc)}
+
+#t-manual .mst h3{color:var(--ink)}#t-manual .mst p{font-weight:400}
+#t-manual{--rose:var(--acc);--bg2:#241429;--bg3:#2f1c35}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>.topr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topr a,.topr button.sair{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;text-decoration:none}.topr a:hover,.topr button.sair:hover{color:inherit}</style>
@@ -247,6 +320,7 @@ input:disabled{opacity:.6}
   <a href="#aprovar" data-t="aprovar" id="navAprov" hidden>Aprovar<span class="n" id="nPend" hidden></span></a>
   <a href="#relatorio" data-t="relatorio">Relatório</a>
   <a href="#config" data-t="config" id="navCfg" hidden>Configurar</a>
+  <a href="#manual" data-t="manual">Manual</a>
 </nav>
 
 <section id="t-lancar">
@@ -379,6 +453,79 @@ input:disabled{opacity:.6}
     <div class="btns"><button type="button" class="bad" id="bApagaTeste">Apagar dados de teste</button></div>
     <div class="msg" id="tMsg" role="status"></div>
   </div>
+</section>
+<section id="t-manual" hidden>
+ <div class="mb">
+  <h2>Manual: do cadastro ao pagamento</h2>
+  <p class="lead">O gestor cadastra o diarista e lança a diária no mesmo dia. A diretoria da unidade aprova. O relatório soma o que foi aprovado e vira a base do pagamento. Cada pessoa só vê e mexe nas unidades dela.</p>
+  <div class="mnav" aria-label="Seções do manual"><a href="#m-fluxo" data-mj>Fluxo</a><a href="#m-papeis" data-mj>Quem faz o quê</a><a href="#m-passos" data-mj>Passo a passo</a><a href="#m-situacao" data-mj>Situação</a><a href="#m-regras" data-mj>Regras e alertas</a><a href="#m-bloqueio" data-mj>Bloqueio</a><a href="#m-duvidas" data-mj>Dúvidas</a></div>
+  <div class="eu" id="m-eu"></div>
+<div class="flow" id="m-fluxo" role="img" aria-label="Fluxograma em duas raias: gestor e diretoria">
+   <div class="lanes">
+    <div class="lane"><div><b>Gestor</b>da unidade</div></div>
+    <div class="mst mg arr"><span class="mn">1</span><h3>Entrar no portal</h3><p>E-mail e senha. Ferramentas › Controle de diaristas.</p></div>
+    <div class="mst mg arr"><span class="mn">2</span><h3>Cadastrar diarista</h3><p>Nome, CPF, telefone, função e PIX. Uma vez só.</p></div>
+    <div class="mst mg arr down"><span class="mn">3</span><h3>Lançar a diária</h3><p>Data, unidade, turno e nomes. Valor vem da tabela.</p></div>
+    <div class="mst mg"><span class="mn">5</span><h3>Corrigir e reenviar</h3><p>Se reprovado: ajusta e envia de novo.</p></div>
+    <div class="mst empty"></div>
+
+    <div class="lane"><div><b>Diretoria</b>da unidade</div></div>
+    <div class="mst empty"></div>
+    <div class="mst empty"></div>
+    <div class="mst md arr up"><span class="mn">4</span><h3>Aprovar</h3><p>Aprova tudo, só alguns nomes, ou reprova com motivo.</p></div>
+    <div class="mst md arr"><span class="mn">6</span><h3>Relatório</h3><p>Período e unidade. Total aprovado e por diarista.</p></div>
+    <div class="mst md"><span class="mn">7</span><h3>Pagamento</h3><p>Exporta para Excel com CPF e PIX e paga.</p></div>
+   </div>
+   <div class="legend"><span>Gestor</span><span class="md">Diretoria</span><em style="font-style:normal">Reprovado volta do passo 4 para o 5</em></div>
+  
+ </div>
+<div class="mb" id="m-papeis">
+  <h2>Quem faz o quê</h2>
+  <p class="lead">O acesso é por unidade. O gestor lança só na unidade dele; a diretoria aprova só as unidades dela.</p>
+  <div class="roles">
+   <div class="card"><h3>Gestor da unidade</h3>
+    <ul><li>Cadastra diaristas</li><li>Lança as diárias da sua unidade</li><li>Edita o que lançou enquanto não foi aprovado</li><li>Pede bloqueio de diarista</li><li class="no">Não aprova, não altera valores e não vê os painéis</li></ul></div>
+   <div class="card"><h3>Diretoria da unidade</h3>
+    <ul><li>Aprova ou reprova os lançamentos das suas unidades</li><li>Também pode lançar</li><li>Bloqueia e desbloqueia diaristas</li><li>Vê o relatório e exporta para pagamento</li></ul></div>
+   <div class="card"><h3>Diretoria geral</h3>
+    <ul><li>Tudo da diretoria, em todas as unidades</li><li>Aba Configurar: unidades, turnos, funções e valor da diária por unidade</li><li>Regras de atraso e de frequência</li></ul></div>
+  </div>
+
+</div>
+
+<div class="mb" id="m-passos">
+  <h2>Passo a passo</h2>
+  <div class="steps" id="m-steps"></div>
+</div>
+
+<div class="mb" id="m-situacao">
+  <h2>Situação de um lançamento</h2>
+  <p class="lead">Aparece em Lançamentos recentes, na aprovação e no relatório. Só o que está <b style="color:var(--ok)">Aprovado</b> entra no pagamento.</p>
+  <div class="status" id="m-status"></div>
+</div>
+
+<div class="mb" id="m-regras">
+  <h2>Regras e alertas</h2>
+  <p class="lead">O sistema avisa; a decisão continua com a diretoria. Os números abaixo são a configuração atual e podem mudar na aba Configurar.</p>
+  <div class="rules" id="m-rules"></div>
+</div>
+
+<div class="mb" id="m-bloqueio">
+  <h2>Bloqueio de diarista</h2>
+  <p class="lead">Para quem não deve ser chamado de novo em nenhuma unidade. Descreva fatos no motivo: ele pode ser usado numa disputa.</p>
+  <div class="chain">
+   <div><b>1. Gestor pede</b>Aba Diaristas › Pedir bloqueio, com o motivo.</div>
+   <div><b>2. Diretoria decide</b>O pedido aparece na aba Aprovar. Bloqueia ou recusa.</div>
+   <div><b>3. Bloqueado</b>Some da lista de lançamento em todas as unidades.</div>
+   <div><b>4. Desbloqueio</b>Só a diretoria, na aba Diaristas.</div>
+  </div>
+  <p class="dim" style="margin-top:10px">Enquanto o pedido está aberto, ainda dá para lançar, mas a diretoria vê o alerta na aprovação.</p>
+</div>
+
+<div class="mb" id="m-duvidas">
+  <h2>Dúvidas frequentes</h2>
+  <div id="m-faq"></div>
+</div>
 </section>
 <p class="note" style="margin-top:40px">Os dados ficam salvos neste app e só aparecem para quem tem acesso a ele. CPF e chave PIX servem só para identificar e pagar o diarista. O motivo de um bloqueio deve descrever fatos, porque pode ser usado numa disputa.</p>
 </main>
@@ -599,19 +746,60 @@ function showBanner(k,t){banners[k]=t;paintBanner()}
 function hideBanner(k){delete banners[k];paintBanner()}
 function paintBanner(){const v=Object.values(banners);$('#banner').hidden=!v.length;$('#banner').textContent=v.join(' ')}
 
+/* ---------- manual ---------- */
+function renderManual(){
+const us=S.unid?S.unid.join(', '):'todas as unidades';
+document.getElementById('m-eu').innerHTML=`Você entra como <b>${S.podeCfg&&!S.unid?'Diretoria geral':S.isDir?'Diretoria':'Gestor'}</b> em <b>${esc(us)}</b>. ${S.isDir?'Você aprova os lançamentos dessas unidades.':'Você lança diárias nessas unidades; a aprovação é da diretoria.'}`;
+const ST=[
+ {t:'Entrar no portal',w:'Todos',l:['Abra o portal de painéis e entre com <b>e-mail e senha</b>.','Primeiro acesso: use o link do convite para criar a senha. Esqueceu: "Esqueci a senha" na tela de login.','Vá em <b>Ferramentas › Controle de diaristas</b>.','No alto aparece seu nome, o perfil e suas unidades. Confira.'],tip:'No celular funciona igual. Vale salvar o portal na tela inicial.'},
+ {t:'Cadastrar o diarista',w:'Gestor ou diretoria · aba Diaristas',l:['Clique em <b>Cadastrar diarista</b> (ou "Cadastrar diarista novo" na tela de lançamento).','Preencha <b>nome completo, CPF, telefone, função e chave PIX</b>.','Salve. O cadastro vale para todas as unidades.'],tip:'Sem cadastro não há lançamento. Confira se a pessoa já existe antes de cadastrar de novo.'},
+ {t:'Lançar a diária',w:'Gestor · aba Lançar · no mesmo dia',l:['Escolha a <b>data da diária</b> e o <b>turno</b>. A unidade já vem preenchida.','Digite parte do nome, escolha a <b>função</b> e clique em <b>Adicionar</b>. Repita para cada diarista.','Muitos nomes: <b>Colar vários nomes</b>, um por linha (planilha ou WhatsApp).','O valor vem da tabela da sua unidade. Se mudar o valor, escreva o <b>motivo</b>.','Confira o total e clique em <b>Enviar para aprovação</b>.'],tip:'No computador: setas para escolher o nome, Enter para adicionar, Ctrl+Enter para enviar.'},
+ {t:'Aprovar',w:'Diretoria · aba Aprovar',l:['O número ao lado de <b>Aprovar</b> mostra quantos lançamentos esperam decisão.','Em cada lançamento veja os alertas: valor acima da tabela, frequência alta, lançamento atrasado, pedido de bloqueio.','Para aprovar só alguns nomes, <b>desmarque</b> os que não devem ser pagos.','Aprove ou reprove. Reprovar exige <b>motivo</b>, que o gestor vê.','Vários lançamentos sem problema: <b>Aprovar os lançamentos listados</b> de uma vez.'],tip:'Filtre pela unidade quando tiver mais de uma.'},
+ {t:'Corrigir um lançamento',w:'Gestor · Lançamentos recentes',l:['Pendente ou reprovado: clique no lançamento e em <b>Editar</b>.','Ajuste e clique em <b>Salvar e reenviar para aprovação</b>.','Depois de aprovado, não dá mais para editar. Fale com a diretoria.']},
+ {t:'Relatório e pagamento',w:'Diretoria · aba Relatório',l:['Escolha o <b>período</b> e, se quiser, a unidade e o turno.','Veja o total aprovado, por unidade, por função e por diarista, com o que ainda está pendente.','Exporte para <b>Excel</b>: vem com CPF, PIX e o detalhe de cada diária.','Pague só o que está <b>Aprovado</b>.'],tip:'Feche o período só depois de zerar os pendentes da semana.'}];
+document.getElementById('m-steps').innerHTML=ST.map((s,i)=>`<article class="step"><div class="hd"><span class="mn">${i+1}</span><div><h3>${s.t}</h3><div class="who">${s.w}</div></div></div><ol>${s.l.map(x=>`<li>${x}</li>`).join('')}</ol>${s.tip?`<div class="tip">${s.tip}</div>`:''}</article>`).join('');
+
+const SS=[
+ ['pen','Pendente','Enviado pelo gestor, aguardando a diretoria. O gestor ainda pode editar.'],
+ ['ok','Aprovado','Entra no relatório de pagamento. Não pode mais ser editado.'],
+ ['par','Parcial','A diretoria aprovou só alguns nomes. Os demais ficam reprovados.'],
+ ['rep','Reprovado','Não será pago. O gestor vê o motivo, pode corrigir e reenviar.'],
+ ['alt','Alterado','Foi mudado depois da decisão e voltou para aprovação.']];
+document.getElementById('m-status').innerHTML=SS.map(s=>`<div class="s"><span class="p ${s[0]}">${s[1]}</span><p>${s[2]}</p></div>`).join('');
+
+const at=atrasoLim(),fr=Number(cfg().alertaDias)||8;
+const RR=[
+ ['D+'+at,'Prazo para lançar',`Diária lançada depois de ${at} dia${at===1?'':'s'} ${atrasoBloq()?'só pode ser lançada pela diretoria':'aparece como atrasada para a diretoria'}.`],
+ [String(fr),'Diárias em 30 dias',`A partir de ${fr} diárias da mesma pessoa em 30 dias, em qualquer unidade, aparece alerta de frequência.`],
+ ['R$','Valor fora da tabela','Pode lançar outro valor, mas o motivo é obrigatório e a diretoria vê a diferença.'],
+ ['2×','Mesmo dia','Se a pessoa já foi lançada no mesmo dia em outro turno ou unidade, o sistema avisa.'],
+ ['Trava','Unidade travada','Gestor só lança na própria unidade; diretoria só aprova as suas. Vale também no banco de dados.']];
+document.getElementById('m-rules').innerHTML=RR.map(r=>`<div class="rule"><div class="big">${esc(r[0])}</div><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p></div>`).join('');
+
+const FQ=[
+ ['Não acho o diarista na lista.','Ele não está cadastrado ou foi bloqueado. Cadastre pela aba Diaristas; se estiver bloqueado, só a diretoria libera.'],
+ ['A unidade que preciso não aparece.','Seu acesso é só para as unidades mostradas no alto da tela. Para outra, peça à diretoria geral.'],
+ ['Lancei errado e já foi aprovado.','Não dá para editar. Peça à diretoria para tratar; o histórico fica registrado.'],
+ ['O valor da diária veio diferente do que pago.','O valor vem da tabela da unidade, definida pela diretoria geral. Lance o valor certo com o motivo e avise a diretoria para ajustar a tabela.'],
+ ['Não recebi o convite de acesso.','Confira o spam. Se não chegou, peça à diretoria geral para reenviar.']];
+document.getElementById('m-faq').innerHTML=FQ.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('');
+
+}
 /* ---------- tabs ---------- */
 function setTab(t){
   if(t==='aprovar'&&!S.isDir)t='lancar';
   if(t==='config'&&!S.podeCfg)t='lancar';
-  if(!['lancar','diaristas','aprovar','relatorio','config'].includes(t))t='lancar';
+  if(!['lancar','diaristas','aprovar','relatorio','config','manual'].includes(t))t='lancar';
   S.tab=t;
-  for(const s of ['lancar','diaristas','aprovar','relatorio','config'])$('#t-'+s).hidden=s!==t;
+  for(const s of ['lancar','diaristas','aprovar','relatorio','config','manual'])$('#t-'+s).hidden=s!==t;
+  if(t==='manual')renderManual();
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.t===t)||a.dataset.t===t&&a.setAttribute('aria-current','page'));
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(t==='config'&&!S.cfgDirty)fillCfgForm();
   render();
 }
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mj]');if(!m)return;e.preventDefault();document.querySelector(m.getAttribute('href'))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 
 /* ---------- selects ---------- */
 function fillSelect(el,opts,val,placeholder){
