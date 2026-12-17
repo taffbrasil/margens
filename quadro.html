@@ -195,8 +195,19 @@ const FILTROS = [
 ];
 const valFiltro = {};
 // filtros de múltipla escolha (vazio = todos)
-const MULTI = [["uf", "UF destino", "UFs"], ["dep", "Local atual", "locais"]];
-const valMulti = {uf: new Set(), dep: new Set()};
+const MULTI = [["prod", "Produto", "produtos"], ["uf", "UF destino", "UFs"], ["dep", "Local atual", "locais"]];
+const valMulti = {prod: new Set(), uf: new Set(), dep: new Set()};
+// Produto da Cacau Show pela tabela de preço do CT-e (tabela quadro_produto, gravada pelo robô): Ovo ou Panetone; o resto é Linha
+const PROD = new Map();
+async function carregarProdutos() {
+  const ids = [...new Set(F.map(f => Number(f.id)).filter(n => Number.isFinite(n) && n > 0))];
+  for (let i = 0; i < ids.length; i += 300) {
+    const {data, error} = await sb.from("quadro_produto").select("id,produto").in("id", ids.slice(i, i + 300));
+    if (error) { console.warn("produto:", error.message); break; }
+    for (const r of data || []) PROD.set(String(r.id), r.produto);
+  }
+  for (const f of F) f.prod = PROD.get(String(f.id)) || "Linha";
+}
 const valEm = {de: "", ate: ""}; // faixa de data de emissão (AAAA-MM-DD)
 // Clientes do quadro: os mesmos filtros da view do Power BI (vw_QECacauShowDetalheCloud, sem MG) + Harald só com destino SP
 const CLIENTES = [
@@ -244,6 +255,7 @@ function carregar(d) {
     o.dias = diasAte(o.pz);
     o.ent = (o.ddoc || o.dest || "") + "";
     o.grp = grupoCliente(o.cnpj, o.ufn);
+    o.prod = PROD.get(String(o.id)) || "Linha";
     if (o.uf === "SP") o.reg = "SP"; // como no BI: SP não separa capital e interior
     return o;
   });
@@ -633,7 +645,7 @@ async function atualizar() {
       if (!s.ok) { let m = "HTTP " + s.status; try { m = (await s.json()).erro || m; } catch (_) {} throw new Error("Não consegui guardar: " + m); }
       peguei = false;
     }
-    carregar(d); info(); aplicar();
+    carregar(d); await carregarProdutos(); info(); aplicar();
   } catch (e) {
     aviso(e.message || String(e), "erro");
     if (peguei) chamar("erro", {i: String(e.message || e)}).catch(() => {});
@@ -707,6 +719,7 @@ async function abrir() {
   montarFiltros();
   try {
     carregar(await chamar("ultimo"));
+    await carregarProdutos();
   } catch (e) {
     if (e.status === 403 || e.status === 401) {
       $("app").hidden = true; $("login").hidden = false;
