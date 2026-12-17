@@ -330,8 +330,10 @@ function passa(f, exceto) {
   if (valEm.de || valEm.ate) { // sem CT-e não tem emissão: sai quando há faixa
     if (!f.em || (valEm.de && f.em < valEm.de) || (valEm.ate && f.em > valEm.ate)) return false;
   }
-  const q = ($("busca").value || "").trim().toLowerCase();
-  if (q && !`${f.dest} ${f.nfs} ${f.cte} ${f.min} ${f.ped} ${f.cid}`.toLowerCase().includes(q)) return false;
+  // números sem zeros à esquerda dos dois lados: "004646973" (como no DANFE) acha a NF 4646973
+  const semZero = s => s.replace(/(^|[^\d])0+(?=\d)/g, "$1");
+  const q = semZero(($("busca").value || "").trim().toLowerCase());
+  if (q && !semZero(`${f.dest} ${f.nfs} ${f.cte} ${f.min} ${f.ped} ${f.cid}`.toLowerCase()).includes(q)) return false;
   return true;
 }
 
