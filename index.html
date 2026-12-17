@@ -179,13 +179,18 @@ const ABA_REGRAS = `
   #rgFechar{background:none;border:1px solid #2a3440;color:#e6edf3;border-radius:7px;padding:4px 10px;cursor:pointer;font:13px system-ui}
   #rgSub{color:#8b98a5;font-size:12.5px;margin:0 0 14px}
   .rgSec{margin:18px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8b98a5}
-  .rgTab{width:100%;border-collapse:collapse}
-  .rgTab td{border-top:1px solid #2a3440;padding:9px 8px;vertical-align:top}
-  .rgN{width:28px;color:#8b98a5;font-variant-numeric:tabular-nums}
+  #rgCaixa,#rgCaixa *{box-sizing:border-box}
+  #rgCaixa{max-width:100%;overflow-x:hidden}
+  #rgCaixa .rgTab{width:100%!important;min-width:0!important;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:0}
+  #rgCaixa .rgTab td{border-top:1px solid #2a3440;padding:9px 8px;vertical-align:top;text-align:left!important;
+    white-space:normal!important;overflow-wrap:anywhere;width:auto;min-width:0;max-width:none;position:static;background:none;color:inherit;font-size:14px}
+  #rgCaixa .rgTab td.rgN{width:34px}
+  #rgCaixa p,#rgCaixa div{text-align:left}
+  .rgN{width:34px;color:#8b98a5;font-variant-numeric:tabular-nums}
   .rgT{font-weight:600}
   .rgU{display:inline-block;margin-top:3px;font-size:11.5px;padding:1px 7px;border-radius:99px;background:#3b82f622;color:#93c5fd}
   .rgO{color:#8b98a5;font-size:12.5px;margin-top:3px}
-  @media (max-width:560px){.rgTab td{display:block;border-top:0;padding:3px 0}.rgTab tr{display:block;border-top:1px solid #2a3440;padding:8px 0}.rgN{display:none!important}}
+  @media (max-width:560px){#rgCaixa .rgTab td{display:block;border-top:0;padding:3px 0}.rgTab tr{display:block;border-top:1px solid #2a3440;padding:8px 0}.rgN{display:none!important}}
 </style>
 <div id="tfBar">
 <button type="button" onclick="location.href=location.pathname" title="Voltar à página inicial">Início</button>
