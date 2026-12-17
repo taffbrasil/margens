@@ -9,7 +9,7 @@
 <style>
   :root{color-scheme:dark;--taff:#2670ab;--ceu:#5aa9e6;--gelo:#cfe6fb;--bg1:#06121f;--bg2:#0b2238;
     --card:rgba(16,34,54,.72);--borda:rgba(120,170,220,.18);--txt:#eef5fc;--sub:#9db4ca;--azul:#5aa9e6;--erro:#f87171;--ok:#34d399;
-    --c1:#2670ab;--c2:#5aa9e6;--c3:#14b8a6;--c4:#fbb315;--c5:#f18a59}
+    --c1:#2670ab;--c2:#5aa9e6;--c3:#14b8a6;--c4:#fbb315;--c5:#f18a59;--c6:#a78bfa}
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
   body{min-height:100vh;color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;
@@ -80,6 +80,11 @@
   @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
   @keyframes entra{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  #abas{display:flex;justify-content:center;gap:6px;margin:0 0 16px}
+  #abas[hidden]{display:none}
+  #abas button{font:inherit;font-size:14px;color:var(--sub);background:none;border:1px solid var(--borda);border-radius:999px;padding:7px 18px;cursor:pointer;width:auto;margin:0}
+  #abas button[aria-selected="true"]{color:var(--txt);background:color-mix(in srgb,var(--ceu) 22%,transparent);border-color:color-mix(in srgb,var(--ceu) 60%,transparent)}
+  #abas button:focus-visible{outline:2px solid var(--ceu);outline-offset:2px}
   @media (max-width:560px){#inicio{grid-template-columns:1fr}h1{font-size:20px}.opc span{min-height:0}.card.larga #bSair{top:-6px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -110,6 +115,10 @@
     <button id="bSalvar" type="submit">Salvar senha e entrar</button>
   </form>
 
+  <div id="abas" role="tablist" aria-label="Seções do portal" hidden>
+    <button type="button" role="tab" id="abaPaineis" data-aba="paineis" aria-selected="true">Painéis</button>
+    <button type="button" role="tab" id="abaFerr" data-aba="ferramentas" aria-selected="false">Ferramentas</button>
+  </div>
   <div id="inicio" hidden></div>
 
   <div id="carregando" hidden>
@@ -134,6 +143,7 @@ const $ = id => document.getElementById(id);
 const msg = (t, tipo = "") => { $("msg").textContent = t; $("msg").className = "msg " + tipo; };
 const mostra = qual => {
   for (const id of ["fLogin", "fSenha", "carregando", "inicio"]) $(id).hidden = id !== qual;
+  $("abas").hidden = qual !== "inicio" || !SECOES.paineis.length || !SECOES.ferramentas.length;
   const card = document.querySelector(".card");
   card.classList.toggle("larga", qual === "inicio");
   // com 1 ou 2 cards, o cabeçalho acompanha a largura dos cards (centralizados)
@@ -241,8 +251,9 @@ const ICO = {
   quadro: '<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   fin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2"/>',
   com: '<path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  dia: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M4 10h16"/><path d="M9 15l2 2 4-4"/>',
 };
-const COR = {painel: "--c1", resumo: "--c2", quadro: "--c3", fin: "--c4", com: "--c5"};
+const COR = {painel: "--c1", resumo: "--c2", quadro: "--c3", fin: "--c4", com: "--c5", dia: "--c6"};
 function opcao(chave, titulo, desc, meta, acao) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "opc";
@@ -258,29 +269,48 @@ function opcao(chave, titulo, desc, meta, acao) {
 }
 const quando = iso => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); };
 
+var SECOES = {paineis: [], ferramentas: []};
+function pintaAba(aba) {
+  const box = $("inicio");
+  box.replaceChildren();
+  for (const f of SECOES[aba]) box.append(f());
+  for (const b of document.querySelectorAll("#abas button")) b.setAttribute("aria-selected", String(b.dataset.aba === aba));
+  mostra("inicio");
+}
+document.querySelectorAll("#abas button").forEach(b => b.addEventListener("click", () => {
+  localStorage.setItem("portal_aba", b.dataset.aba); pintaAba(b.dataset.aba);
+}));
+
 async function abrirInicio() {
   msg("");
   $("sub").textContent = "Carregando seus acessos...";
   const {data: a, error} = await sb.rpc("meus_acessos");
   $("bSair").hidden = false;
   if (error || !a) { mostra(null); $("sub").textContent = "Não foi possível carregar seus acessos."; return msg(error ? error.message : "", "erro"); }
-  const box = $("inicio");
-  box.replaceChildren();
-  if (a.painel) box.append(opcao("painel", "Painel de performance", "Margem, SLA, faturamento, viagens e monitoramento por cliente.",
+  // Painéis: dashboards. Ferramentas: apps de uso diário (cada um aparece só para quem tem o perfil).
+  const P = [], F = [];
+  if (a.painel) P.push(() => opcao("painel", "Painel de performance", "Margem, SLA, faturamento, viagens e monitoramento por cliente.",
     a.painel_gerado ? "Dados de " + a.painel_gerado : "", abrirPainel));
-  if (a.painel) box.append(opcao("resumo", "Resumo diário da operação", "Carros do dia anterior por galpão e filial: margem, finalização, transbordos e alertas.",
+  if (a.painel) P.push(() => opcao("resumo", "Resumo diário da operação", "Carros do dia anterior por galpão e filial: margem, finalização, transbordos e alertas.",
     "Gerado todo dia pelo robô depois das 3h", () => location.href = "resumo.html"));
-  if (a.quadro) box.append(opcao("quadro", "Quadro de embarque", "Fretes pendentes para montagem de carga.",
+  if (a.quadro) P.push(() => opcao("quadro", "Quadro de embarque", "Fretes pendentes para montagem de carga.",
     a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
-  if (a.financeiro) box.append(opcao("fin", "Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
+  if (a.financeiro) P.push(() => opcao("fin", "Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
     "Atualizado todo dia pelo robô", () => location.href = "financeiro.html"));
-  if (a.comercial) box.append(opcao("com", "Painel comercial", "Vendedores, carteira, novos clientes, filiais e tabelas x tabela mãe.",
+  if (a.comercial) P.push(() => opcao("com", "Painel comercial", "Vendedores, carteira, novos clientes, filiais e tabelas x tabela mãe.",
     "Atualizado todo dia pelo robô", () => location.href = "comercial.html"));
-  if (!box.children.length) {
+  if (a.diaristas) F.push(() => opcao("dia", "Controle de diaristas", "Lançamento diário dos gestores, aprovação da diretoria e relatório por operação.",
+    "Lançamento e aprovação", () => location.href = "diaristas.html"));
+  SECOES.paineis = P; SECOES.ferramentas = F;
+  if (!P.length && !F.length) {
+    $("inicio").replaceChildren();
     mostra(null);
     $("sub").textContent = "Acesso ainda não liberado.";
     return msg("Seu e-mail ainda não foi liberado. Peça a liberação ao responsável.", "erro");
   }
+  let aba = localStorage.getItem("portal_aba") || "paineis";
+  if (!SECOES[aba] || !SECOES[aba].length) aba = P.length ? "paineis" : "ferramentas";
+  pintaAba(aba);
   $("sub").textContent = (a.nome ? "Olá, " + a.nome.split(" ")[0] + ". " : "") + "Escolha o que deseja abrir.";
   mostra("inicio");
 }
