@@ -293,12 +293,12 @@ async function abrirInicio() {
     a.painel_gerado ? "Dados de " + a.painel_gerado : "", abrirPainel));
   if (a.painel) P.push(() => opcao("resumo", "Resumo diário da operação", "Carros do dia anterior por galpão e filial: margem, finalização, transbordos e alertas.",
     "Gerado todo dia pelo robô depois das 3h", () => location.href = "resumo.html"));
-  if (a.quadro) P.push(() => opcao("quadro", "Quadro de embarque", "Fretes pendentes para montagem de carga.",
-    a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
   if (a.financeiro) P.push(() => opcao("fin", "Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
     "Atualizado todo dia pelo robô", () => location.href = "financeiro.html"));
   if (a.comercial) P.push(() => opcao("com", "Painel comercial", "Vendedores, carteira, novos clientes, filiais e tabelas x tabela mãe.",
     "Atualizado todo dia pelo robô", () => location.href = "comercial.html"));
+  if (a.quadro) F.push(() => opcao("quadro", "Quadro de embarque", "Fretes pendentes para montagem de carga.",
+    a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
   if (a.diaristas) F.push(() => opcao("dia", "Controle de diaristas", "Lançamento diário dos gestores, aprovação da diretoria e relatório por operação.",
     "Lançamento e aprovação", () => location.href = "diaristas.html"));
   SECOES.paineis = P; SECOES.ferramentas = F;
