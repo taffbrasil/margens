@@ -80,6 +80,11 @@
   @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
   @keyframes entra{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  #abas{display:flex;justify-content:center;gap:6px;margin:0 0 16px}
+  #abas[hidden]{display:none}
+  #abas button{font:inherit;font-size:14px;color:var(--sub);background:none;border:1px solid var(--borda);border-radius:999px;padding:7px 18px;cursor:pointer;width:auto;margin:0}
+  #abas button[aria-selected="true"]{color:var(--txt);background:color-mix(in srgb,var(--ceu) 22%,transparent);border-color:color-mix(in srgb,var(--ceu) 60%,transparent)}
+  #abas button:focus-visible{outline:2px solid var(--ceu);outline-offset:2px}
   @media (max-width:560px){#inicio{grid-template-columns:1fr}h1{font-size:20px}.opc span{min-height:0}.card.larga #bSair{top:-6px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -110,6 +115,10 @@
     <button id="bSalvar" type="submit">Salvar senha e entrar</button>
   </form>
 
+  <div id="abas" role="tablist" aria-label="Seções do portal" hidden>
+    <button type="button" role="tab" id="abaPaineis" data-aba="paineis" aria-selected="true">Painéis</button>
+    <button type="button" role="tab" id="abaFerr" data-aba="ferramentas" aria-selected="false">Ferramentas</button>
+  </div>
   <div id="inicio" hidden></div>
 
   <div id="carregando" hidden>
@@ -134,6 +143,7 @@ const $ = id => document.getElementById(id);
 const msg = (t, tipo = "") => { $("msg").textContent = t; $("msg").className = "msg " + tipo; };
 const mostra = qual => {
   for (const id of ["fLogin", "fSenha", "carregando", "inicio"]) $(id).hidden = id !== qual;
+  $("abas").hidden = qual !== "inicio" || !SECOES.paineis.length || !SECOES.ferramentas.length;
   const card = document.querySelector(".card");
   card.classList.toggle("larga", qual === "inicio");
   // com 1 ou 2 cards, o cabeçalho acompanha a largura dos cards (centralizados)
@@ -259,31 +269,48 @@ function opcao(chave, titulo, desc, meta, acao) {
 }
 const quando = iso => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); };
 
+var SECOES = {paineis: [], ferramentas: []};
+function pintaAba(aba) {
+  const box = $("inicio");
+  box.replaceChildren();
+  for (const f of SECOES[aba]) box.append(f());
+  for (const b of document.querySelectorAll("#abas button")) b.setAttribute("aria-selected", String(b.dataset.aba === aba));
+  mostra("inicio");
+}
+document.querySelectorAll("#abas button").forEach(b => b.addEventListener("click", () => {
+  localStorage.setItem("portal_aba", b.dataset.aba); pintaAba(b.dataset.aba);
+}));
+
 async function abrirInicio() {
   msg("");
   $("sub").textContent = "Carregando seus acessos...";
   const {data: a, error} = await sb.rpc("meus_acessos");
   $("bSair").hidden = false;
   if (error || !a) { mostra(null); $("sub").textContent = "Não foi possível carregar seus acessos."; return msg(error ? error.message : "", "erro"); }
-  const box = $("inicio");
-  box.replaceChildren();
-  if (a.painel) box.append(opcao("painel", "Painel de performance", "Margem, SLA, faturamento, viagens e monitoramento por cliente.",
+  // Painéis: dashboards. Ferramentas: apps de uso diário (cada um aparece só para quem tem o perfil).
+  const P = [], F = [];
+  if (a.painel) P.push(() => opcao("painel", "Painel de performance", "Margem, SLA, faturamento, viagens e monitoramento por cliente.",
     a.painel_gerado ? "Dados de " + a.painel_gerado : "", abrirPainel));
-  if (a.painel) box.append(opcao("resumo", "Resumo diário da operação", "Carros do dia anterior por galpão e filial: margem, finalização, transbordos e alertas.",
+  if (a.painel) P.push(() => opcao("resumo", "Resumo diário da operação", "Carros do dia anterior por galpão e filial: margem, finalização, transbordos e alertas.",
     "Gerado todo dia pelo robô depois das 3h", () => location.href = "resumo.html"));
-  if (a.quadro) box.append(opcao("quadro", "Quadro de embarque", "Fretes pendentes para montagem de carga.",
+  if (a.quadro) P.push(() => opcao("quadro", "Quadro de embarque", "Fretes pendentes para montagem de carga.",
     a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
-  if (a.financeiro) box.append(opcao("fin", "Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
+  if (a.financeiro) P.push(() => opcao("fin", "Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
     "Atualizado todo dia pelo robô", () => location.href = "financeiro.html"));
-  if (a.comercial) box.append(opcao("com", "Painel comercial", "Vendedores, carteira, novos clientes, filiais e tabelas x tabela mãe.",
+  if (a.comercial) P.push(() => opcao("com", "Painel comercial", "Vendedores, carteira, novos clientes, filiais e tabelas x tabela mãe.",
     "Atualizado todo dia pelo robô", () => location.href = "comercial.html"));
-  if (a.diaristas) box.append(opcao("dia", "Controle de diaristas", "Lançamento diário dos gestores, aprovação da diretoria e relatório por operação.",
+  if (a.diaristas) F.push(() => opcao("dia", "Controle de diaristas", "Lançamento diário dos gestores, aprovação da diretoria e relatório por operação.",
     "Lançamento e aprovação", () => location.href = "diaristas.html"));
-  if (!box.children.length) {
+  SECOES.paineis = P; SECOES.ferramentas = F;
+  if (!P.length && !F.length) {
+    $("inicio").replaceChildren();
     mostra(null);
     $("sub").textContent = "Acesso ainda não liberado.";
     return msg("Seu e-mail ainda não foi liberado. Peça a liberação ao responsável.", "erro");
   }
+  let aba = localStorage.getItem("portal_aba") || "paineis";
+  if (!SECOES[aba] || !SECOES[aba].length) aba = P.length ? "paineis" : "ferramentas";
+  pintaAba(aba);
   $("sub").textContent = (a.nome ? "Olá, " + a.nome.split(" ")[0] + ". " : "") + "Escolha o que deseja abrir.";
   mostra("inicio");
 }
