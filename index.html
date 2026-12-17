@@ -9,7 +9,7 @@
 <style>
   :root{color-scheme:dark;--taff:#2670ab;--ceu:#5aa9e6;--gelo:#cfe6fb;--bg1:#06121f;--bg2:#0b2238;
     --card:rgba(16,34,54,.72);--borda:rgba(120,170,220,.18);--txt:#eef5fc;--sub:#9db4ca;--azul:#5aa9e6;--erro:#f87171;--ok:#34d399;
-    --c1:#2670ab;--c2:#5aa9e6;--c3:#14b8a6;--c4:#fbb315;--c5:#f18a59}
+    --c1:#2670ab;--c2:#5aa9e6;--c3:#14b8a6;--c4:#fbb315;--c5:#f18a59;--c6:#a78bfa}
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
   body{min-height:100vh;color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;
@@ -241,8 +241,9 @@ const ICO = {
   quadro: '<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   fin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2"/>',
   com: '<path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  dia: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M4 10h16"/><path d="M9 15l2 2 4-4"/>',
 };
-const COR = {painel: "--c1", resumo: "--c2", quadro: "--c3", fin: "--c4", com: "--c5"};
+const COR = {painel: "--c1", resumo: "--c2", quadro: "--c3", fin: "--c4", com: "--c5", dia: "--c6"};
 function opcao(chave, titulo, desc, meta, acao) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "opc";
@@ -276,6 +277,8 @@ async function abrirInicio() {
     "Atualizado todo dia pelo robô", () => location.href = "financeiro.html"));
   if (a.comercial) box.append(opcao("com", "Painel comercial", "Vendedores, carteira, novos clientes, filiais e tabelas x tabela mãe.",
     "Atualizado todo dia pelo robô", () => location.href = "comercial.html"));
+  if (a.diaristas) box.append(opcao("dia", "Controle de diaristas", "Lançamento diário dos gestores, aprovação da diretoria e relatório por operação.",
+    "Lançamento e aprovação", () => location.href = "diaristas.html"));
   if (!box.children.length) {
     mostra(null);
     $("sub").textContent = "Acesso ainda não liberado.";

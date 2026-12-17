@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de diaristas · Taff Brasil</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Sistema de controle de diaristas para operação de armazém: o gestor cadastra os diaristas com CPF, telefone, função e chave PIX, pode bloquear quem não deve ser chamado de novo em nenhuma operação, lança a diária com data, operação, turno e nomes, a diretoria aprova ou reprova, e um relatório por período soma o valor total e por diarista com exportação para Excel. Tela escura com abas de lançamento, aprovação, relatório e configuração de valores. Parecido com uma folha de ponto ou controle de mão de obra avulsa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--mut:#c9b9d6;--dim:#8f7aa8;--line:#3a2742;--pan:#241628;--pan2:#2e1d33;--acc:#ff8fa3;--ok:#7fe0b0;--warn:#ffd27a;--bad:#ff8f8f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.05}
+h1{font-weight:300;font-size:clamp(32px,6vw,52px)}
+h2{font-weight:500;font-size:24px;margin-bottom:12px}
+h3{font-weight:600;font-size:17px}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.who{color:var(--mut);font-size:14px}
+.who b{color:var(--acc);font-weight:600}
+nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:24px}
+nav a{color:var(--mut);text-decoration:none;padding:12px 16px;border-bottom:3px solid transparent;font-weight:500;min-height:44px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+nav a .n{background:var(--acc);color:#1a0f1f;border-radius:10px;padding:0 7px;font-size:13px;margin-left:6px;font-weight:600}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section[hidden]{display:none}
+.grid{display:grid;gap:24px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--acc)}
+button{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+button.pri{background:var(--acc);color:#1a0f1f;border-color:var(--acc)}
+button.bad{background:transparent;color:var(--bad);border-color:#6b3540}
+button.link{background:none;border:0;color:var(--acc);padding:6px 8px;min-height:36px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.add3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:end}@media(max-width:600px){.add3{grid-template-columns:minmax(0,1fr)}}
+.items{list-style:none;padding:0;margin:14px 0}
+.items li{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.items li .mot{grid-column:1/-1}.items li .mot[hidden]{display:none}.items .fn{display:block;font-size:13px;color:var(--mut);font-weight:400}.items input.v{min-height:40px;padding:6px 8px;text-align:right}
+.up{color:var(--warn);font-weight:600}
+.items .nm{font-weight:500}
+.items .sub{display:block;font-size:13px;color:var(--warn);font-weight:400}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 16px}
+.tot b{font-family:"Inter Tight";font-weight:300;font-size:34px}
+.msg{font-size:14px;margin-top:10px;min-height:20px}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.note{font-size:13px;color:var(--dim)}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.p-pendente{background:#4a3a14;color:var(--warn)}.p-aprovada{background:#1d4434;color:var(--ok)}.p-reprovada{background:#4d2128;color:var(--bad)}.p-parcial{background:#2d3550;color:#a9c1ff}.p-alterada{background:#4d2a14;color:#ffb27a}
+.list{list-style:none;padding:0;margin:0}
+.list>li{padding:14px 0;border-bottom:1px solid var(--line)}
+.list .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.list .meta{font-size:14px;color:var(--mut)}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card .names{list-style:none;padding:0;margin:12px 0}
+.card .names li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.card .names li.off .nm{text-decoration:line-through;color:var(--dim)}
+.warnline{font-size:13px;color:var(--warn)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:8px 0 24px}
+.fig{border-top:3px solid var(--dim);padding-top:10px}
+.fig.a{border-color:var(--acc)}
+.fig span{display:block;font-size:14px;color:var(--mut)}
+.fig b{font-family:"Inter Tight";font-weight:300;font-size:clamp(30px,4vw,44px);line-height:1.1}
+.bars{margin:0 0 24px}
+.bar{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:4px;min-width:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.alert td{background:#3a2a10}
+.cfgv td{padding:6px 4px}.cfgv input,.cfgv select{min-height:40px;padding:6px 8px}
+details summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:44px;display:flex;align-items:center}
+.empty{color:var(--dim);padding:20px 0}
+.banner{background:#3a2a10;border:1px solid #6b5420;color:var(--warn);border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:15px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.toolbar>div{flex:1 1 150px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) auto}}
+.ac{position:relative}.sug{position:absolute;left:0;right:0;top:100%;z-index:20;list-style:none;margin:4px 0 0;padding:4px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto;box-shadow:0 8px 24px #0008}.sug[hidden]{display:none}.sug li{padding:8px 10px;border-radius:8px;cursor:pointer;min-height:44px}.sug li[aria-selected=true],.sug li:hover{background:var(--line)}.sug li small{display:block;color:var(--mut);font-size:13px}.sug li.blk{opacity:.6}.late{color:#ffb27a;font-weight:600}
+.inl{background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}.p-ativo{background:#1d4434;color:var(--ok)}.p-bloq{background:#4d2128;color:var(--bad)}
+input:disabled{opacity:.6}
+.totrow td{font-weight:700;border-top:2px solid var(--line)}.opblk{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}.opblk>summary{cursor:pointer;padding:4px 0}.opblk[open]>summary{margin-bottom:10px}@media(max-width:700px){.kbd{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>.topr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topr a,.topr button.sair{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;text-decoration:none}.topr a:hover,.topr button.sair:hover{color:inherit}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* Ponte do Controle de diaristas com o Supabase do portal (login, banco e downloads).
+   O app usa a mesma interface de antes (db, user, downloads); aqui ela fala com a tabela
+   public.diaristas_docs, protegida por perfil (RLS) no banco. */
+(() => {
+  const SB = window.supabase.createClient("https://hwgizanmlkenukanjqko.supabase.co", "sb_publishable_RQ-t451IqEjBNbi_149xOw_bINtXKBc",
+    {auth: {persistSession: true, autoRefreshToken: true}});
+  window.__sb = SB;
+  const T = "diaristas_docs";
+  const nunca = () => new Promise(() => {});
+  let eu = null;
+  const semAcesso = t => {
+    const mostra = () => {
+      document.body.innerHTML = '<main style="max-width:520px;margin:12vh auto;padding:0 20px;font:15px/1.5 system-ui,sans-serif">'
+        + '<h1 style="font-size:20px;margin:0 0 10px">Controle de diaristas</h1><p id="semAcesso"></p>'
+        + '<p><a href="./">Voltar ao portal</a> · <a href="#" id="sairSem">Sair</a></p></main>';
+      document.getElementById("semAcesso").textContent = t;
+      document.getElementById("sairSem").onclick = e => { e.preventDefault(); SB.auth.signOut().then(() => location.replace("./")); };
+    };
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mostra, {once: true}) : mostra();
+  };
+  const pronto = (async () => {
+    const {data: {session}} = await SB.auth.getSession();
+    if (!session) { location.replace("./"); return nunca(); }
+    const {data, error} = await SB.rpc("dia_eu");
+    if (error || !data) { semAcesso("Não consegui confirmar seu acesso. Recarregue a página."); return nunca(); }
+    if (!data.gestor) { semAcesso("Seu e-mail ainda não foi liberado para o Controle de diaristas. Peça a liberação à diretoria."); return nunca(); }
+    eu = data;
+  })();
+
+  const colDe = p => p.replace(/\/[^/]+$/, "");
+  const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+  const fotoDoc = (path, row) => ({id: path.split("/").pop(), exists: !!row, data: () => row ? row.data : undefined, metadata: {fromCache: false}});
+  const fotoCol = rows => ({docs: rows.map(r => ({id: r.doc_id, data: () => r.data})), size: rows.length, empty: !rows.length, metadata: {fromCache: false}});
+  const erro = e => { const x = new Error(e.message || String(e)); x.code = e.code === "42501" ? "permission_denied" : (e.code || ""); return x; };
+  async function lerCol(col) {
+    const out = [];
+    for (let de = 0; ; de += 1000) {
+      const {data, error} = await SB.from(T).select("doc_id,data").eq("col", col).order("path").range(de, de + 999);
+      if (error) throw erro(error);
+      out.push(...data);
+      if (data.length < 1000) return out;
+    }
+  }
+  async function lerDoc(path) {
+    const {data, error} = await SB.from(T).select("data").eq("path", path).maybeSingle();
+    if (error) throw erro(error);
+    return data;
+  }
+
+  // atualização ao vivo: qualquer mudança numa coleção recarrega quem a observa
+  const ouvintes = new Map();
+  const avisa = col => { const s = ouvintes.get(col); if (s) for (const f of s) f(); };
+  const avisaTodos = () => { for (const c of ouvintes.keys()) avisa(c); };
+  let canal = null;
+  const ligaCanal = () => {
+    if (canal) return;
+    canal = SB.channel("diaristas-docs")
+      .on("postgres_changes", {event: "*", schema: "public", table: T}, p => {
+        const path = (p.new && p.new.path) || (p.old && p.old.path);
+        path ? avisa(colDe(path)) : avisaTodos();
+      })
+      .subscribe();
+  };
+  setInterval(() => { if (document.visibilityState === "visible") avisaTodos(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") avisaTodos(); });
+  function ouvir(col, fn) {
+    ligaCanal();
+    let s = ouvintes.get(col); if (!s) ouvintes.set(col, s = new Set());
+    let ocupado = false, deNovo = false;
+    const roda = async () => {
+      if (ocupado) { deNovo = true; return; }
+      ocupado = true;
+      try { await fn(); } finally { ocupado = false; if (deNovo) { deNovo = false; roda(); } }
+    };
+    s.add(roda); roda();
+    return () => s.delete(roda);
+  }
+
+  const db = {
+    doc(path) {
+      const col = colDe(path);
+      return {
+        id: path.split("/").pop(), path,
+        async get() { return fotoDoc(path, await lerDoc(path)); },
+        async set(data) {
+          const {error} = await SB.from(T).upsert({path, data: JSON.parse(JSON.stringify(data))});
+          if (error) throw erro(error);
+          avisa(col);
+        },
+        async delete() {
+          const {error} = await SB.from(T).delete().eq("path", path);
+          if (error) throw erro(error);
+          avisa(col);
+        },
+        onSnapshot(ok, falha) {
+          return ouvir(col, async () => { try { ok(fotoDoc(path, await lerDoc(path))); } catch (e) { falha && falha(e); } });
+        },
+      };
+    },
+    collection(col) {
+      return {
+        doc(id) { return db.doc(col + "/" + (id || novoId())); },
+        async get() { return fotoCol(await lerCol(col)); },
+        onSnapshot(ok, falha) {
+          return ouvir(col, async () => { try { ok(fotoCol(await lerCol(col))); } catch (e) { falha && falha(e); } });
+        },
+      };
+    },
+  };
+
+  const ehUuid = s => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+  const user = {
+    async id() { await pronto; return eu.id; },
+    async canEdit() { await pronto; return !!eu.dir; },
+    async can() { await pronto; return !!eu.gestor; },
+    async me() { await pronto; return {name: eu.nome || ""}; },
+    async profiles(ids) {
+      const u = (ids || []).filter(ehUuid);
+      const o = {};
+      if (!u.length) return o;
+      const {data} = await SB.rpc("dia_nomes", {p_ids: u});
+      for (const r of data || []) o[r.id] = {name: r.nome};
+      return o;
+    },
+  };
+  const downloads = {
+    async save({filename, data}) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(data); a.download = filename;
+      document.body.append(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+      return {status: "saved"};
+    },
+  };
+  window.claude = {use: async n => { await pronto; return n === "db" ? db : n === "user" ? user : n === "downloads" ? downloads : null; }};
+})();
+</script>
+</head>
+<body>
+<main>
+<header class="top">
+  <h1>Controle de diaristas</h1>
+  <div class="topr"><div class="who" id="who">Conectando…</div><a href="./" title="Voltar à página inicial do portal">Início</a><button type="button" class="sair" onclick="window.__sb.auth.signOut().then(()=>location.replace('./'))">Sair</button></div>
+</header>
+<div class="banner" id="banner" hidden></div>
+<nav id="nav">
+  <a href="#lancar" data-t="lancar">Lançar</a>
+  <a href="#diaristas" data-t="diaristas">Diaristas</a>
+  <a href="#aprovar" data-t="aprovar" id="navAprov" hidden>Aprovar<span class="n" id="nPend" hidden></span></a>
+  <a href="#relatorio" data-t="relatorio">Relatório</a>
+  <a href="#config" data-t="config" id="navCfg" hidden>Configurar</a>
+</nav>
+
+<section id="t-lancar">
+  <div class="grid">
+    <form class="panel" id="fLanc" autocomplete="off">
+      <h2 id="fTitle">Lançamento do dia</h2>
+      <div class="row">
+        <div><label for="lData">Data da diária</label><input type="date" id="lData" required></div>
+        <div><label for="lFilial">Operação</label><select id="lFilial" required></select></div>
+        <div><label for="lTurno">Turno</label><select id="lTurno" required></select></div>
+        <div id="wOper"><label for="lOper">Cliente</label><select id="lOper"></select></div>
+      </div>
+      <div class="add3">
+        <div class="ac"><label for="lNome">Diarista do cadastro</label><input id="lNome" placeholder="Digite parte do nome" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lSug"><ul class="sug" id="lSug" role="listbox" hidden></ul></div>
+        <div><label for="lFunc">Função</label><select id="lFunc"></select></div>
+        <button type="button" id="bAdd">Adicionar</button>
+      </div>
+      <div class="btns" style="margin-top:6px"><button type="button" class="link" id="bNovoDia">Cadastrar diarista novo</button><button type="button" class="link" id="bLoteAbre" aria-expanded="false" aria-controls="pLote">Colar vários nomes</button></div>
+      <div id="pLote" hidden style="margin:8px 0 4px">
+        <label for="lLote">Um nome por linha (pode colar de uma planilha ou do WhatsApp)</label>
+        <textarea id="lLote" rows="5" placeholder="Wesley Andrade&#10;Carla Menezes&#10;Diego Farias"></textarea>
+        <div class="btns" style="margin-top:8px"><button type="button" id="bLote">Adicionar todos</button></div>
+      </div>
+      <p class="note kbd" style="margin:6px 0 0">No computador: digite parte do nome, use as setas para escolher e Enter para adicionar. O cursor volta para o nome. Ctrl+Enter envia para aprovação.</p>
+      <p class="note" id="lAtraso" hidden></p>
+      <ul class="items" id="lItens"></ul>
+      <div class="tot"><span id="lQtd">Nenhum diarista</span><b id="lTot">R$ 0,00</b></div>
+      <label for="lObs">Observação (opcional)</label>
+      <textarea id="lObs" maxlength="300" placeholder="Ex.: reforço para a carga de Natal"></textarea>
+      <div class="btns" style="margin-top:16px">
+        <button type="submit" class="pri" id="bSalvar">Enviar para aprovação</button>
+        <button type="button" id="bCancel" hidden>Cancelar edição</button>
+      </div>
+      <div class="msg" id="lMsg" role="status"></div>
+    </form>
+    <div class="panel">
+      <div class="hd" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0">Lançamentos recentes</h2>
+        <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="soMeus"> Só os meus</label>
+      </div>
+      <ul class="list" id="recent"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="t-diaristas" hidden>
+  <div class="grid">
+    <form class="panel" id="fDia" autocomplete="off">
+      <h2 id="dTitle">Cadastrar diarista</h2>
+      <div class="row"><div><label for="dNome">Nome completo</label><input id="dNome" maxlength="80"></div></div>
+      <div class="row">
+        <div><label for="dCpf">CPF</label><input id="dCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
+        <div><label for="dTel">Telefone com DDD</label><input id="dTel" type="tel" inputmode="tel" maxlength="16" placeholder="(11) 91234-5678"></div>
+      </div>
+      <div class="row"><div><label for="dFunc">Função</label><select id="dFunc"></select></div></div>
+      <div class="row">
+        <div><label for="dPixT">Tipo da chave PIX</label><select id="dPixT"><option value="">Selecione</option><option>CPF</option><option>Celular</option><option>E-mail</option><option>Aleatória</option></select></div>
+        <div><label for="dPix">Chave PIX</label><input id="dPix" maxlength="80"></div>
+      </div>
+      <p class="note" id="dLock" hidden></p>
+      <div class="btns"><button type="submit" class="pri" id="bDiaSalvar">Cadastrar</button><button type="button" id="bDiaCancel" hidden>Cancelar</button></div>
+      <div class="msg" id="dMsg" role="status"></div>
+      <p class="note">CPF e chave PIX aparecem completos só para quem cadastrou e para a diretoria. Os outros gestores veem esses dados mascarados. Só quem cadastrou ou a diretoria altera um cadastro. O gestor pede o bloqueio e ele só vale depois que a diretoria confirma.</p>
+    </form>
+    <div class="panel">
+      <h2>Diaristas cadastrados</h2>
+      <div class="toolbar">
+        <div><label for="dBusca">Buscar</label><input id="dBusca" placeholder="Nome ou final do CPF"></div>
+        <div><label for="dFiltro">Mostrar</label><select id="dFiltro"><option value="">Todos</option><option value="ativo">Liberados</option><option value="pend">Bloqueio pendente</option><option value="bloq">Bloqueados</option></select></div>
+      </div>
+      <p class="note" id="dCount" style="margin:0"></p>
+      <ul class="list" id="dList"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="t-aprovar" hidden>
+  <div class="toolbar">
+    <div><label for="aFilial">Operação</label><select id="aFilial"></select></div>
+    <div style="flex:2 1 300px" class="btns" id="aBulk"></div>
+  </div>
+  <div id="aBloq"></div>
+  <div id="aList"></div>
+</section>
+
+<section id="t-relatorio" hidden>
+  <div class="panel" style="margin-bottom:24px">
+    <div class="toolbar">
+      <div><label for="rIni">De</label><input type="date" id="rIni"></div>
+      <div><label for="rFim">Até</label><input type="date" id="rFim"></div>
+      <div><label for="rFilial">Operação</label><select id="rFilial"></select></div>
+      <div id="wROper"><label for="rOper">Cliente</label><select id="rOper"></select></div>
+      <div><label for="rTurno">Turno</label><select id="rTurno"></select></div>
+    </div>
+    <div class="btns">
+      <button class="pri" id="bGerar">Gerar relatório</button>
+      <button id="bXlsx" disabled>Exportar para Excel</button>
+      <button id="bCopy" disabled>Copiar tabela</button>
+    </div>
+    <div class="msg" id="rMsg" role="status"></div>
+  </div>
+  <div id="rOut"></div>
+</section>
+
+<section id="t-config" hidden>
+  <form class="panel" id="fCfg">
+    <h2>Configuração</h2>
+    <p class="note" style="margin-top:0">Só a diretoria altera. Uma opção por linha.</p>
+    <div class="row">
+      <div><label for="cFiliais">Operações</label><textarea id="cFiliais" rows="6"></textarea></div>
+      <div id="wCOpers"><label for="cOpers">Clientes</label><textarea id="cOpers" rows="6"></textarea></div>
+      <div><label for="cTurnos">Turnos</label><textarea id="cTurnos" rows="6"></textarea></div>
+    </div>
+    <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="cUsaCli" style="width:auto"> Pedir também o cliente em cada lançamento</label>
+    <h3 style="margin:20px 0 6px">Valor da diária por função</h3>
+    <p class="note" style="margin-top:0">O gestor pode lançar um valor diferente, mas precisa explicar o motivo, e a diretoria vê isso na aprovação.</p>
+    <div class="scroll"><table class="cfgv"><thead><tr><th>Função</th><th class="n">Valor da diária (R$)</th><th></th></tr></thead><tbody id="cVals"></tbody></table></div>
+    <div class="btns" style="margin-top:12px"><button type="button" id="bAddVal">Adicionar função</button></div>
+    <div class="row" style="margin-top:16px">
+      <div><label for="cAlerta">Alerta de frequência: diárias em 30 dias</label><input id="cAlerta" type="number" min="1" max="30" step="1"></div>
+      <div><label for="cAtraso">Lançamento atrasado: dias depois da diária</label><input id="cAtraso" type="number" min="0" max="30" step="1"></div>
+      <div><label for="cAtrasoModo">Acima desse prazo</label><select id="cAtrasoModo"><option value="alertar">Só alertar a diretoria</option><option value="bloquear">Não deixar o gestor lançar</option></select></div>
+    </div>
+    <div class="btns" style="margin-top:20px"><button type="submit" class="pri" id="bSalvarCfg">Salvar configuração</button><button type="button" id="bDescCfg">Descartar mudanças</button></div>
+    <div class="msg" id="cMsg" role="status"></div>
+  </form>
+  <div class="panel" id="pTeste" hidden style="margin-top:16px">
+    <h2>Dados de teste</h2>
+    <p class="note" style="margin-top:0" id="tInfo"></p>
+    <div class="btns"><button type="button" class="bad" id="bApagaTeste">Apagar dados de teste</button></div>
+    <div class="msg" id="tMsg" role="status"></div>
+  </div>
+</section>
+<p class="note" style="margin-top:40px">Os dados ficam salvos neste app e só aparecem para quem tem acesso a ele. CPF e chave PIX servem só para identificar e pagar o diarista. O motivo de um bloqueio deve descrever fatos, porque pode ser usado numa disputa.</p>
+</main>
+
+<script>
+// Gerador mínimo de .xlsx (zip sem compressão), sem bibliotecas externas.
+// sheets: [{name, cols:[largura], rows:[[cell]]}], cell = string | number | {v, t:'money'|'date'|'bold'|'int'}
+function buildXlsx(sheets){
+  const enc=new TextEncoder();
+  const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const colName=i=>{let s='';i++;while(i){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
+  const serial=iso=>{const [y,m,d]=iso.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)};
+  const st={bold:1,money:2,date:3,int:4,moneybold:5};
+  const sheetXml=sh=>{
+    let out='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+    if(sh.freeze)out+='<sheetViews><sheetView workbookViewId="0"><pane ySplit="'+sh.freeze+'" topLeftCell="A'+(sh.freeze+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+    if(sh.cols&&sh.cols.length)out+='<cols>'+sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';
+    out+='<sheetData>';
+    sh.rows.forEach((row,r)=>{
+      out+=`<row r="${r+1}">`;
+      row.forEach((c,ci)=>{
+        if(c===null||c===undefined||c==='')return;
+        const ref=colName(ci)+(r+1);
+        let v=c,t=null;
+        if(typeof c==='object'){v=c.v;t=c.t}
+        if(t==='date'&&typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)){out+=`<c r="${ref}" s="3"><v>${serial(v)}</v></c>`;return}
+        if(typeof v==='number'&&isFinite(v)){out+=`<c r="${ref}"${t&&st[t]?` s="${st[t]}"`:''}><v>${v}</v></c>`;return}
+        out+=`<c r="${ref}" t="inlineStr"${t==='bold'?' s="1"':''}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+      });
+      out+='</row>';
+    });
+    out+='</sheetData>';
+    if(sh.filter&&sh.rows.length)out+=`<autoFilter ref="A${sh.filter}:${colName(sh.rows[sh.filter-1].length-1)}${sh.rows.length}"/>`;
+    return out+'</worksheet>';
+  };
+  const safeName=(n,i)=>x(String(n).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||('Planilha'+(i+1)));
+  const files=[];
+  files.push(['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>']);
+  files.push(['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+  files.push(['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>`<sheet name="${safeName(s.name,i)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>']);
+  files.push(['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`]);
+  files.push(['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;R$&quot; #,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']);
+  sheets.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,sheetXml(s)]));
+  // zip (store)
+  const crcT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const parts=[],central=[];let off=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  for(const [name,txt] of files){
+    const nb=enc.encode(name),db=enc.encode(txt),c=crc(db);
+    const lh=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,db);
+    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+db.length;
+  }
+  const csize=central.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(csize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pad=n=>String(n).padStart(2,'0');
+const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>isoOf(new Date());
+const addDays=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number);return isoOf(new Date(y,m-1,d+n))};
+const fmtD=iso=>iso?iso.split('-').reverse().join('/'):'';
+const monthAdd=(m,n)=>{const [y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const monthsBetween=(a,b)=>{const out=[];let m=a;while(m<=b&&out.length<36){out.push(m);m=monthAdd(m,1)}return out};
+const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const SMALL=new Set(['de','da','do','das','dos','e']);
+const nice=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase().split(' ').map((w,i)=>i&&SMALL.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const hash=str=>{let h=5381;for(const c of str)h=((h<<5)+h+c.codePointAt(0))|0;return (h>>>0).toString(36)};
+const sig=f=>hash(JSON.stringify([f.data,f.filial,f.operacao,f.turno,(f.itens||[]).map(i=>{const r=[i.nome,Number(i.valor),i.funcao||'',i.motivo||''];if(i.did)r.push(i.did);return r})]));
+const lines=t=>[...new Set(String(t||'').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean))];
+const STATUS_TXT={pendente:'Pendente',aprovada:'Aprovada',reprovada:'Reprovada',parcial:'Aprovada em parte',alterada:'Alterada após aprovação'};
+const pill=s=>`<span class="pill p-${s}">${STATUS_TXT[s]||esc(s)}</span>`;
+
+const S={db:null,user:null,dl:null,me:null,isDir:false,canWrite:true,cfg:null,cfgReady:false,lanc:{},aprov:{},subs:new Set(),names:{},tab:'lancar',
+  form:{id:null,mesOrig:null,data:today(),filial:'',operacao:'',turno:'',itens:[],obs:''},apUi:{},cfgDirty:false,rep:null,busy:false,
+  diaDocs:new Map(),dia:new Map(),diaDup:new Set(),sens:new Map(),bloq:new Map(),bdec:new Map(),diaLabel:new Map(),
+  dform:{did:null,dono:null,nome:'',cpf:'',tel:'',funcao:'',pixT:'',pix:''},dUi:{did:null,mode:'',motivo:'',filial:''},voltarLanc:false,dBusy:false};
+
+/* ---------- cadastro: documentos, máscaras, bloqueio ---------- */
+const onlyD=x=>String(x||'').replace(/\D/g,'');
+function cpfOk(c){c=onlyD(c);if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;for(const t of [9,10]){let s=0;for(let i=0;i<t;i++)s+=+c[i]*(t+1-i);if((s*10)%11%10!==+c[t])return false}return true}
+const fmtCpf=c=>{c=onlyD(c);return c.length===11?`${c.slice(0,3)}.${c.slice(3,6)}.${c.slice(6,9)}-${c.slice(9)}`:c};
+const fmtTel=t=>{t=onlyD(t);return t.length===11?`(${t.slice(0,2)}) ${t.slice(2,7)}-${t.slice(7)}`:t.length===10?`(${t.slice(0,2)}) ${t.slice(2,6)}-${t.slice(6)}`:t};
+const cpfMask=c=>{c=onlyD(c);return `***.***.*${c.slice(7,9)}-${c.slice(9,11)}`};
+function pixNorm(t,v){
+  v=String(v||'').trim();
+  if(t==='CPF'){if(!cpfOk(v))return {err:'A chave PIX do tipo CPF não é um CPF válido.'};return {v:onlyD(v)}}
+  if(t==='Celular'){let d=onlyD(v);if((d.length===12||d.length===13)&&d.startsWith('55'))d=d.slice(2);if(d.length<10||d.length>11)return {err:'A chave PIX do tipo celular precisa do DDD e do número.'};return {v:d}}
+  if(t==='E-mail'){v=v.toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return {err:'A chave PIX do tipo e-mail não parece um e-mail válido.'};return {v}}
+  if(t==='Aleatória'){v=v.toLowerCase();if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v))return {err:'A chave aleatória tem 32 letras e números separados por hífens, como aparece no app do banco.'};return {v}}
+  return {err:'Escolha o tipo da chave PIX.'};
+}
+const pixFmt=(t,v)=>t==='CPF'?fmtCpf(v):t==='Celular'?fmtTel(v):v;
+function pixMask(t,v){v=String(v||'');if(t==='CPF')return cpfMask(v);if(t==='Celular')return '(**) *****-'+onlyD(v).slice(-4);if(t==='E-mail'){const [a,b]=v.split('@');return (a||'').slice(0,1)+'***@'+(b||'')}return v.slice(0,4)+'…'+v.slice(-4)}
+async function didOf(cpf){
+  const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(onlyD(cpf)),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('controle-diaristas-v1'),iterations:150000,hash:'SHA-256'},k,128);
+  return 'd'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);
+}
+function rebuildDia(){
+  const m=new Map(),dup=new Set();
+  for(const [uid,doc] of S.diaDocs)for(const [did,p] of Object.entries((doc&&doc.itens)||{})){
+    if(m.has(did)){dup.add(did);if((m.get(did).criadoEm||'')<=(p.criadoEm||''))continue}
+    m.set(did,{...p,did,dono:uid});
+  }
+  S.dia=m;S.diaDup=dup;
+}
+const sensOf=d=>d?((S.sens.get(d.dono)||{})[d.did]||null):null;
+const canEditDia=d=>!!d&&S.canWrite&&(S.isDir||d.dono===S.me);
+function blockOf(did){ // bloqueio confirmado pela diretoria
+  const dec=S.bdec.get(did);
+  if(!dec||dec.status!=='bloqueado')return null;
+  return {em:dec.em,por:dec.pedido?dec.pedido.por:dec.por,conf:dec.por,filial:dec.filial||'',motivo:dec.motivo||''};
+}
+function pendOf(did){ // pedido de gestor ainda sem decisão
+  let best=null;
+  for(const [uid,its] of S.bloq){const e=its&&its[did];if(e&&e.em&&(!best||e.em>best.em))best={...e,por:uid}}
+  const dec=S.bdec.get(did);
+  if(best&&dec&&dec.em>=best.em)return null;
+  return best;
+}
+const DEC_TXT={confirmado:'Bloqueio confirmado',direto:'Bloqueado pela diretoria',recusado:'Pedido de bloqueio recusado',desbloqueado:'Desbloqueado'};
+function histOf(did){
+  const ev=[];
+  for(const [uid,its] of S.bloq){const e=its&&its[did];if(!e)continue;for(const x of [...(e.ant||[]),e])ev.push({t:'Pedido de bloqueio',em:x.em,por:uid,filial:x.filial,motivo:x.motivo})}
+  const u=S.bdec.get(did);if(u)for(const x of [...(u.hist||[]),u])ev.push({t:DEC_TXT[x.tipo]||'Decisão',em:x.em,por:x.por,filial:x.tipo==='direto'?x.filial:'',motivo:x.tipo==='confirmado'?'':x.motivo});
+  return ev.filter(x=>x.em).sort((a,b)=>b.em.localeCompare(a.em));
+}
+const nPedidos=()=>[...S.dia.keys()].filter(did=>pendOf(did)).length;
+const diffDias=(a,b)=>{const [y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return Math.round((Date.UTC(y2,m2-1,d2)-Date.UTC(y1,m1-1,d1))/864e5)};
+const fmtDH=ts=>{const d=new Date(ts);return isNaN(d)?'':`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const lancEmDe=(it,f)=>{const t=it.lancEm||f.criadoEm;return t&&!isNaN(new Date(t))?t:null};
+const atrasoDe=(it,f)=>{const t=lancEmDe(it,f);return t&&f.data?Math.max(0,diffDias(f.data,isoOf(new Date(t)))):0};
+const atrasoLim=()=>{const v=cfg().atrasoDias;return v==null||v===''?1:Math.max(0,Number(v)||0)};
+const atrasoBloq=()=>cfg().atrasoModo==='bloquear';
+const atrasoTxt=n=>n===1?'1 dia depois da diária':`${n} dias depois da diária`;
+const pk=it=>it.did||('n:'+key(it.nome));
+const diaNome=it=>(it.did&&S.dia.get(it.did)?.nome)||it.nome;
+
+/* ---------- status ---------- */
+function statusOf(f,a){
+  if(!a)return 'pendente';
+  if(a.assin!==sig(f))return a.decisao==='reprovada'?'pendente':'alterada';
+  return a.decisao;
+}
+function itemOk(f,a,i){ // true aprovado, false reprovado, null pendente
+  const st=statusOf(f,a);
+  if(st==='pendente'||st==='alterada')return null;
+  if(st==='reprovada')return false;
+  if(st==='aprovada')return true;
+  return !!(a.itens&&a.itens[i]&&a.itens[i].ok);
+}
+function allFolhas(){const out=[];for(const m in S.lanc)for(const [id,f] of S.lanc[m])out.push({id,m,f,a:S.aprov[m]?.get(id)});return out}
+
+/* ---------- config / valor ---------- */
+const usaCli=()=>!!(S.cfg&&S.cfg.usarCliente===true);
+const tituloF=f=>`${fmtD(f.data)} · ${esc(f.filial)} · ${esc(f.turno)}`;
+function cfg(){return S.cfg||{filiais:[],operacoes:[],turnos:[],funcoes:[],alertaDias:8}}
+function valorFuncao(fn){const r=(cfg().funcoes||[]).find(x=>x.nome===fn);return r?Number(r.valor)||0:0}
+const efetivo=it=>it.valor!=null&&it.valor!==''?Number(it.valor)||0:valorFuncao(it.funcao);
+const acima=it=>Number(it.valor)>Number(it.valorPadrao||0)?Number(it.valor)-Number(it.valorPadrao||0):0;
+
+/* ---------- frequency / duplicates ---------- */
+function diasDe(k,fim,excl){ // distinct dates in [fim-29,fim] in loaded data, not reproved
+  const ini=addDays(fim,-29),set=new Set();
+  for(const {id,f,a} of allFolhas()){
+    if(id===excl||!f.data||f.data<ini||f.data>fim)continue;
+    (f.itens||[]).forEach((it,i)=>{if(pk(it)===k&&itemOk(f,a,i)!==false)set.add(f.data)});
+  }
+  return set;
+}
+function outrosNoDia(k,data,excl){
+  const out=[];
+  for(const {id,f,a} of allFolhas()){
+    if(id===excl||f.data!==data)continue;
+    (f.itens||[]).forEach((it,i)=>{if(pk(it)===k&&itemOk(f,a,i)!==false)out.push(`${f.filial} · ${f.turno}${f.operacao&&usaCli()?' · '+f.operacao:''}`)});
+  }
+  return out;
+}
+
+/* ---------- names ---------- */
+async function resolveNames(){
+  if(!S.user)return;
+  const ids=new Set();
+  for(const {f,a} of allFolhas()){if(f.autor)ids.add(f.autor);if(a&&a.por)ids.add(a.por)}
+  if(S.rep)for(const r of S.rep.rows){if(r.autor)ids.add(r.autor);if(r.por)ids.add(r.por)}
+  for(const uid of S.diaDocs.keys())ids.add(uid);for(const uid of S.bloq.keys())ids.add(uid);for(const u of S.bdec.values()){if(u.por)ids.add(u.por);for(const h of u.hist||[])if(h.por)ids.add(h.por)}
+  const need=[...ids].filter(i=>!(i in S.names)&&!String(i).startsWith('teste-'));
+  if(!need.length)return;
+  need.forEach(i=>S.names[i]='');
+  try{const ps=await S.user.profiles(need);for(const i of need)S.names[i]=(ps&&ps[i]&&ps[i].name)||''}catch(e){}
+  render();
+}
+const pname=id=>id&&id===S.me?'você':(S.names[id]||'Gestor');
+
+/* ---------- subscriptions ---------- */
+let loadTimer=null;
+function subscribeMonth(m){
+  if(!S.db||S.subs.has(m)||!/^\d{4}-\d{2}$/.test(m))return;
+  S.subs.add(m);
+  S.db.collection(`lanc/${m}/f`).onSnapshot(s=>{clearTimeout(loadTimer);hideBanner('load');S.lanc[m]=new Map(s.docs.map(d=>[d.id,d.data()]));render();resolveNames()},e=>showBanner('load','Não consegui carregar os lançamentos de '+m+'. Recarregue a página mais tarde.'));
+  S.db.collection(`aprov/${m}/f`).onSnapshot(s=>{S.aprov[m]=new Map(s.docs.map(d=>[d.id,d.data()]));render();resolveNames()},e=>{});
+}
+const banners={};
+function showBanner(k,t){banners[k]=t;paintBanner()}
+function hideBanner(k){delete banners[k];paintBanner()}
+function paintBanner(){const v=Object.values(banners);$('#banner').hidden=!v.length;$('#banner').textContent=v.join(' ')}
+
+/* ---------- tabs ---------- */
+function setTab(t){
+  if(t==='aprovar'&&!S.isDir)t='lancar';
+  if(t==='config'&&!S.isDir)t='lancar';
+  if(!['lancar','diaristas','aprovar','relatorio','config'].includes(t))t='lancar';
+  S.tab=t;
+  for(const s of ['lancar','diaristas','aprovar','relatorio','config'])$('#t-'+s).hidden=s!==t;
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.t===t)||a.dataset.t===t&&a.setAttribute('aria-current','page'));
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(t==='config'&&!S.cfgDirty)fillCfgForm();
+  render();
+}
+addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
+
+/* ---------- selects ---------- */
+function fillSelect(el,opts,val,placeholder){
+  const cur=val??el.value;
+  const html=(placeholder!=null?`<option value="">${esc(placeholder)}</option>`:'')+opts.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('');
+  if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html}
+  if(opts.includes(cur)||cur==='')el.value=cur;
+}
+function paintSelects(){
+  const c=cfg(),F=S.form;
+  fillSelect($('#lFilial'),c.filiais,F.filial,'Selecione');
+  fillSelect($('#lOper'),c.operacoes,F.operacao,'Selecione');$('#wOper').hidden=!usaCli();$('#lOper').required=usaCli();
+  fillSelect($('#lTurno'),c.turnos,F.turno,'Selecione');
+  fillSelect($('#lFunc'),(c.funcoes||[]).map(x=>x.nome),S.lastFunc||null,'Selecione');
+  {const fs=(c.funcoes||[]).map(x=>x.nome);if(S.dform.funcao&&!fs.includes(S.dform.funcao))fs.push(S.dform.funcao);fillSelect($('#dFunc'),fs,S.dform.funcao||'','Selecione')}
+  fillSelect($('#aFilial'),c.filiais,null,'Todas');
+  fillSelect($('#rFilial'),c.filiais,null,'Todas');
+  fillSelect($('#rOper'),c.operacoes,null,'Todos');$('#wROper').hidden=!usaCli();if(!usaCli())$('#rOper').value='';
+  fillSelect($('#rTurno'),c.turnos,null,'Todos');
+}
+
+/* ---------- lançamento ---------- */
+function readForm(){const F=S.form;F.data=$('#lData').value;F.filial=$('#lFilial').value;F.operacao=$('#lOper').value;F.turno=$('#lTurno').value;F.obs=$('#lObs').value}
+function writeForm(){const F=S.form;$('#lData').value=F.data||'';$('#lObs').value=F.obs||'';paintSelects()}
+function findDia(raw){
+  raw=String(raw||'').trim();if(!raw)return {};
+  if(S.diaLabel.has(raw))return {d:S.dia.get(S.diaLabel.get(raw))};
+  const ms=[...S.dia.values()].filter(x=>key(x.nome)===key(raw));
+  if(ms.length===1)return {d:ms[0]};
+  if(ms.length>1)return {err:`Há ${ms.length} pessoas com o nome ${ms[0].nome} no cadastro. Escolha pela lista, que mostra o final do CPF.`};
+  return {none:true};
+}
+function addNome(){
+  const inp=$('#lNome'),raw=inp.value.trim();
+  setMsg('#lMsg','');
+  if(!raw)return;
+  const r=findDia(raw);
+  if(r.err){setMsg('#lMsg',r.err,'err');return}
+  if(r.none){S.novoNome=raw;setMsg('#lMsg',`Não encontrei ${raw} no cadastro. Use "Cadastrar diarista novo" antes de lançar.`,'err');return}
+  const D=r.d,b=blockOf(D.did);
+  if(b){setMsg('#lMsg',`${D.nome} está bloqueado desde ${fmtD(b.em.slice(0,10))}${b.filial?' ('+b.filial+')':''} e não pode ser lançado em nenhuma operação. Só a diretoria desbloqueia.`,'err');return}
+  if(S.form.itens.some(i=>i.did===D.did)){setMsg('#lMsg',D.nome+' já está nesta lista.','err');return}
+  const fn=$('#lFunc').value||D.funcao;
+  if(!fn){setMsg('#lMsg','Escolha a função de '+D.nome+'.','err');$('#lFunc').focus();return}
+  readForm();S.lastFunc=fn;
+  S.form.itens.push({did:D.did,nome:D.nome,funcao:fn,valor:null,motivo:''});
+  inp.value='';inp.focus();snap();paintItens();
+  const pd=pendOf(D.did);if(pd)setMsg('#lMsg',`Atenção: ${D.nome} tem um pedido de bloqueio aguardando a diretoria desde ${fmtD(pd.em.slice(0,10))}. Pode lançar, mas a diretoria vai ver o alerta na aprovação.`,'err');
+}
+function candidatos(raw){
+  const q=key(raw);if(!q)return [];
+  const ex=[...S.dia.values()].filter(D=>(D.k||key(D.nome))===q);if(ex.length)return ex;
+  const ws=q.split(' ');
+  return [...S.dia.values()].filter(D=>{const k=D.k||key(D.nome);return ws.every(w=>k.split(' ').some(p=>p.startsWith(w)))});
+}
+function addLote(){
+  readForm();setMsg('#lMsg','');
+  const linhas=$('#lLote').value.split(/[\n;\t]+/).map(x=>x.replace(/^\s*(\d+[.)-]?|[-•*])\s*/,'').trim()).filter(Boolean);
+  if(!linhas.length){setMsg('#lMsg','Cole pelo menos um nome.','err');return}
+  const fns=(cfg().funcoes||[]).map(x=>x.nome);
+  const ok=[],sobra=[],nao=[],amb=[],blq=[],dup=[],pend=[];
+  for(const l of linhas){
+    const c=candidatos(l);
+    if(!c.length){nao.push(l);sobra.push(l);continue}
+    if(c.length>1){amb.push(`${l} (${c.length} pessoas)`);sobra.push(l);continue}
+    const D=c[0];
+    if(blockOf(D.did)){blq.push(D.nome);continue}
+    if(S.form.itens.some(i=>i.did===D.did)){dup.push(D.nome);continue}
+    const fn=fns.includes(D.funcao)?D.funcao:($('#lFunc').value||S.lastFunc||'');
+    if(!fn){nao.push(l+' (sem função)');sobra.push(l);continue}
+    S.form.itens.push({did:D.did,nome:D.nome,funcao:fn,valor:null,motivo:''});ok.push(D.nome);
+    if(pendOf(D.did))pend.push(D.nome);
+  }
+  $('#lLote').value=sobra.join('\n');snap();paintItens();
+  const partes=[`${ok.length} adicionado${ok.length===1?'':'s'}.`];
+  if(nao.length)partes.push(`Não encontrei no cadastro: ${nao.join(', ')}.`);
+  if(amb.length)partes.push(`Mais de uma pessoa com esse nome, escolha pelo campo de nome: ${amb.join(', ')}.`);
+  if(blq.length)partes.push(`Bloqueados, não entram: ${blq.join(', ')}.`);
+  if(dup.length)partes.push(`Já estavam na lista: ${dup.join(', ')}.`);
+  if(pend.length)partes.push(`Com pedido de bloqueio aguardando a diretoria: ${pend.join(', ')}.`);
+  setMsg('#lMsg',partes.join(' '),nao.length||amb.length||blq.length||pend.length?'err':'ok');
+  if(!sobra.length){$('#pLote').hidden=true;$('#bLoteAbre').setAttribute('aria-expanded','false');$('#lNome').focus()}else $('#lLote').focus();
+}
+function syncFuncFromNome(){const r=findDia($('#lNome').value);if(r.d&&r.d.funcao&&(cfg().funcoes||[]).some(x=>x.nome===r.d.funcao)){S.lastFunc=r.d.funcao;$('#lFunc').value=r.d.funcao}}
+function paintItens(){
+  const F=S.form,c=cfg(),lim=Number(c.alertaDias)||8;
+  $('#lItens').innerHTML=F.itens.map((it,i)=>{
+    const k=pk(it),w=[];
+    if(it.did){const bl=blockOf(it.did),pd=pendOf(it.did);if(bl)w.push('Bloqueado desde '+fmtD(bl.em.slice(0,10))+': remova da lista');else if(pd)w.push('Pedido de bloqueio aguardando a diretoria')}else w.push('Sem cadastro: lançado antes do cadastro de diaristas');
+    if(F.data){
+      const dias=diasDe(k,F.data,F.id);dias.add(F.data);
+      if(dias.size>=lim)w.push(`${dias.size} diárias nos últimos 30 dias`);
+      const o=outrosNoDia(k,F.data,F.id);if(o.length)w.push('Também lançado neste dia: '+o.join('; '));
+    }
+    const pd=valorFuncao(it.funcao),ef=efetivo(it),dif=ef!==pd;
+    return `<li><span class="nm">${esc(it.nome)}<span class="fn">${esc(it.funcao||'Sem função')} · tabela ${brl(pd)}</span>${w.map(x=>`<span class="sub">${esc(x)}</span>`).join('')}</span><input class="v" type="number" min="0" step="0.01" inputmode="decimal" id="iv-${i}" data-iv="${i}" value="${esc(it.valor!=null&&it.valor!==''?it.valor:pd||'')}" aria-label="Valor da diária de ${esc(it.nome)}"><button type="button" class="link" data-rm="${i}" aria-label="Remover ${esc(it.nome)}">Remover</button><div class="mot" id="im-${i}" ${dif?'':'hidden'}><input id="imt-${i}" data-im="${i}" maxlength="200" placeholder="Motivo do valor diferente da tabela (obrigatório)" value="${esc(it.motivo||'')}" aria-label="Motivo do valor de ${esc(it.nome)}"></div></li>`;
+  }).join('');
+  {const n=F.data?Math.max(0,diffDias(F.data,today())):0,lim=atrasoLim(),el=$('#lAtraso');
+   el.hidden=!(n>lim);
+   el.className='note'+(n>lim?' late':'');
+   el.textContent=n>lim?(atrasoBloq()&&!S.isDir?`Diária de ${atrasoTxt(n).replace(' depois da diária',' atrás')}. O prazo é de ${lim} dia${lim===1?'':'s'}: só a diretoria lança fora dele.`:`Diária de ${atrasoTxt(n).replace(' depois da diária',' atrás')}. Novos nomes vão aparecer como lançamento atrasado para a diretoria.`):''}
+  const tot=F.itens.reduce((a,b)=>a+efetivo(b),0);
+  $('#lQtd').textContent=F.itens.length?`${F.itens.length} diarista${F.itens.length>1?'s':''}`:'Nenhum diarista';
+  $('#lTot').textContent=brl(tot);
+  $('#fTitle').textContent=F.id?'Editando lançamento':'Lançamento do dia';
+  $('#bCancel').hidden=!F.id;
+  $('#bSalvar').textContent=F.id?'Salvar e reenviar para aprovação':'Enviar para aprovação';
+  $('#bSalvar').disabled=!S.canWrite||S.busy;
+}
+function setMsg(sel,t,cls){const e=$(sel);e.textContent=t;e.className='msg'+(cls?' '+cls:'')}
+async function salvar(ev){
+  ev.preventDefault();readForm();
+  const F=S.form;
+  if(!S.db){setMsg('#lMsg','Sem conexão com o banco de dados.','err');return}
+  if(!S.cfg){setMsg('#lMsg','A diretoria ainda não configurou operações, turnos e valores.','err');return}
+  if(!F.data||!F.filial||!F.turno||(usaCli()&&!F.operacao)){setMsg('#lMsg',usaCli()?'Preencha data, operação, cliente e turno.':'Preencha data, operação e turno.','err');return}
+  if(!usaCli())F.operacao='';
+  if(F.data>today()){setMsg('#lMsg','A data não pode ser futura.','err');return}
+  if($('#lNome').value.trim())addNome();
+  if(!F.itens.length){setMsg('#lMsg','Adicione pelo menos um diarista.','err');return}
+  for(const it of F.itens){if(it.did&&blockOf(it.did)){setMsg('#lMsg',`${it.nome} está bloqueado. Remova da lista para enviar.`,'err');return}}
+  {const n=Math.max(0,diffDias(F.data,today())),lim=atrasoLim();
+   if(n>lim&&atrasoBloq()&&!S.isDir&&F.itens.some(i=>!i.lancEm)){setMsg('#lMsg',`A diária é de ${fmtD(F.data)}, ${n} dias atrás. O prazo para lançar é de ${lim} dia${lim===1?'':'s'}. Peça para a diretoria lançar.`,'err');return}}
+  for(const it of F.itens){
+    const pd=valorFuncao(it.funcao),ef=efetivo(it);
+    if(!(ef>0)){setMsg('#lMsg',`Sem valor para ${it.nome}: a função ${it.funcao||'(sem função)'} não tem valor na tabela. Peça à diretoria para configurar.`,'err');return}
+    if(ef!==pd&&!String(it.motivo||'').trim()){setMsg('#lMsg',`Explique o motivo do valor de ${it.nome} (tabela ${brl(pd)}, lançado ${brl(ef)}).`,'err');const k=F.itens.indexOf(it);document.getElementById('imt-'+k)?.focus();return}
+  }
+  const m=F.data.slice(0,7),now=new Date().toISOString();
+  let orig=null;
+  if(F.id&&F.mesOrig){orig=S.lanc[F.mesOrig]?.get(F.id)||null;
+    const st=orig?statusOf(orig,S.aprov[F.mesOrig]?.get(F.id)):'pendente';
+    if(st==='aprovada'||st==='parcial'){setMsg('#lMsg','Este lançamento já foi aprovado e não pode mais ser editado.','err');return}}
+  const body={data:F.data,mes:m,filial:F.filial,operacao:F.operacao,turno:F.turno,itens:F.itens.map(i=>{const pd=valorFuncao(i.funcao),ef=efetivo(i);const o={nome:i.nome,funcao:i.funcao||'',valorPadrao:pd,valor:ef,motivo:ef!==pd?String(i.motivo||'').trim().slice(0,200):'',lancEm:i.lancEm||now,lancPor:i.lancPor||S.me};if(i.did)o.did=i.did;return o}),obs:(F.obs||'').trim().slice(0,300),
+    autor:orig?orig.autor:S.me,criadoEm:orig?orig.criadoEm:now,atualizadoEm:now,editadoPor:S.me};
+  S.busy=true;paintItens();setMsg('#lMsg','Salvando…');
+  try{
+    subscribeMonth(m);
+    const id=F.id||S.db.collection(`lanc/${m}/f`).doc().id;
+    await S.db.doc(`lanc/${m}/f/${id}`).set(body);
+    if(F.id&&F.mesOrig&&F.mesOrig!==m)await S.db.doc(`lanc/${F.mesOrig}/f/${F.id}`).delete();
+    const tot=body.itens.reduce((a,b)=>a+b.valor,0);
+    S.form={id:null,mesOrig:null,data:F.data,filial:F.filial,operacao:F.operacao,turno:F.turno,itens:[],obs:''};
+    writeForm();setMsg('#lMsg',`Enviado: ${body.itens.length} diarista${body.itens.length>1?'s':''}, ${brl(tot)}. Aguarda aprovação da diretoria.`,'ok');
+  }catch(e){
+    if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){S.canWrite=false;setMsg('#lMsg','Seu perfil não permite gravar este lançamento. Peça a liberação à diretoria.','err')}
+    else if(e&&e.code==='quota_exceeded')setMsg('#lMsg','O banco de dados do app está cheio. Avise o administrador.','err');
+    else setMsg('#lMsg','Não consegui salvar agora. Tente de novo em alguns segundos.','err');
+  }finally{S.busy=false;snap();paintItens()}
+}
+function editar(m,id){
+  const f=S.lanc[m]?.get(id);if(!f)return;
+  S.form={id,mesOrig:m,data:f.data,filial:f.filial,operacao:f.operacao,turno:f.turno,itens:(f.itens||[]).map(i=>{const o={nome:i.nome,funcao:i.funcao||'',valor:i.valor,motivo:i.motivo||''};if(i.did)o.did=i.did;const t=lancEmDe(i,f);if(t){o.lancEm=t;o.lancPor=i.lancPor||f.autor||''}return o}),obs:f.obs||''};
+  writeForm();paintItens();setMsg('#lMsg','');location.hash='lancar';$('#fLanc').scrollIntoView({behavior:'smooth',block:'start'});snap();
+}
+async function excluir(m,id,btn){
+  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar exclusão';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent='Excluir'}},5000);return}
+  try{await S.db.doc(`lanc/${m}/f/${id}`).delete();if(S.form.id===id){S.form.id=null;S.form.mesOrig=null;paintItens()}}catch(e){alertMsg('Não consegui excluir.')}
+}
+async function reabrir(m,id,btn){
+  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar reabertura';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent='Reabrir'}},5000);return}
+  try{await S.db.doc(`aprov/${m}/f/${id}`).delete()}catch(e){alertMsg('Não consegui reabrir.')}
+}
+function alertMsg(t){showBanner('op',t);setTimeout(()=>hideBanner('op'),6000)}
+
+function paintRecent(){
+  const so=$('#soMeus').checked;
+  let rows=allFolhas().filter(x=>!so||x.f.autor===S.me).sort((a,b)=>(b.f.data||'').localeCompare(a.f.data||'')||(b.f.atualizadoEm||'').localeCompare(a.f.atualizadoEm||'')).slice(0,40);
+  if(!rows.length){$('#recent').innerHTML=`<li class="empty">${S.db?'Nenhum lançamento ainda neste mês e no anterior.':'Carregando…'}</li>`;return}
+  $('#recent').innerHTML=rows.map(({id,m,f,a})=>{
+    const st=statusOf(f,a),tot=(f.itens||[]).reduce((x,y)=>x+(Number(y.valor)||0),0);
+    const up=(f.itens||[]).reduce((x,y)=>x+acima(y),0);
+    const mine=f.autor===S.me;
+    const canEdit=(S.canWrite)&&(st==='pendente'||st==='reprovada'||st==='alterada')&&(mine||S.isDir);
+    const btns=[canEdit?`<button class="link" data-ed="${esc(m)}|${esc(id)}">Editar</button>`:'',canEdit?`<button class="link" data-del="${esc(m)}|${esc(id)}">Excluir</button>`:'',S.isDir&&a?`<button class="link" data-reab="${esc(m)}|${esc(id)}">Reabrir</button>`:''].join('');
+    const motivo=a&&a.motivo&&(st==='reprovada'||st==='parcial')?`<div class="warnline">Motivo: ${esc(a.motivo)}</div>`:'';
+    return `<li><div class="hd"><strong>${tituloF(f)}</strong>${pill(st)}</div>
+      <div class="meta">${f.operacao&&usaCli()?esc(f.operacao)+' · ':''}${f.teste?'Teste · ':''}${(f.itens||[]).length} diarista${(f.itens||[]).length>1?'s':''} · ${brl(tot)}${up?` · <span class="up">${brl(up)} acima da tabela</span>`:''} · por ${esc(pname(f.autor))}</div>
+      <div class="note">Lançado em ${esc(fmtDH(f.criadoEm))}${(()=>{const n=Math.max(0,...(f.itens||[]).map(i=>atrasoDe(i,f)));return n>atrasoLim()?` · <span class="late">${atrasoTxt(n)}</span>`:''})()}</div>${motivo}
+      ${btns?`<div class="btns">${btns}</div>`:''}</li>`;
+  }).join('');
+}
+
+/* ---------- aprovação ---------- */
+function paintAprov(){
+  const fil=$('#aFilial').value,lim=Number(cfg().alertaDias)||8;
+  const rows=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&(!fil||x.f.filial===fil)}).sort((a,b)=>(a.f.data||'').localeCompare(b.f.data||''));
+  const allP=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return st==='pendente'||st==='alterada'}).length+nPedidos();
+  paintPedidos();
+  $('#nPend').hidden=!allP;$('#nPend').textContent=allP;
+  const ab=$('#aBulk');
+  const bulkHtml=rows.length>1?`<button class="pri" id="bAprovTodos">Aprovar os ${rows.length} lançamentos listados</button><span class="note" id="bulkNote"></span>`:'';
+  if(ab.dataset.h!==bulkHtml){ab.innerHTML=bulkHtml;ab.dataset.h=bulkHtml}
+  if(!rows.length){$('#aList').innerHTML=`<p class="empty">Nenhum lançamento aguardando aprovação${fil?' nesta operação':''}.</p>`;return}
+  const act=document.activeElement,actId=act&&act.id,selS=act&&act.selectionStart,selE=act&&act.selectionEnd;
+  $('#aList').innerHTML=rows.map(({id,m,f,a})=>{
+    const ui=S.apUi[id]||(S.apUi[id]={off:[],motivo:''});
+    const st=statusOf(f,a);
+    const tot=(f.itens||[]).reduce((x,y,i)=>x+(ui.off.includes(i)?0:Number(y.valor)||0),0);
+    const nUp=(f.itens||[]).filter(y=>acima(y)>0).length;
+    const names=(f.itens||[]).map((it,i)=>{
+      const k=pk(it),d=diasDe(k,f.data,null).size,o=outrosNoDia(k,f.data,id),w=[];
+      if(it.did){const bl=blockOf(it.did),pd=pendOf(it.did);if(bl)w.push(`Bloqueado em ${fmtD(bl.em.slice(0,10))}: ${bl.motivo}`);else if(pd)w.push(`Pedido de bloqueio de ${pname(pd.por)} em ${fmtD(pd.em.slice(0,10))}, ainda sem decisão: ${pd.motivo}`);if(!S.dia.has(it.did))w.push('Cadastro excluído')}else w.push('Sem cadastro');
+      if(d>=lim)w.push(`${d} diárias em 30 dias`);if(o.length)w.push('Também em: '+o.join('; '));
+      {const n=atrasoDe(it,f);if(n>atrasoLim())w.push(`Lançado ${atrasoTxt(n)} (${fmtDH(lancEmDe(it,f))})`)}
+      const off=ui.off.includes(i);
+      const pd=Number(it.valorPadrao)||0,v=Number(it.valor)||0,dif=it.valorPadrao!=null&&v!==pd;
+      const valTxt=dif?`<span class="${v>pd?'up':''}">${brl(v)}</span><span class="note" style="display:block;text-align:right">tabela ${brl(pd)}</span>`:brl(v);
+      return `<li class="${off?'off':''}"><input type="checkbox" id="ck-${esc(id)}-${i}" data-ck="${esc(id)}|${i}" ${off?'':'checked'} aria-label="Aprovar ${esc(it.nome)}"><label for="ck-${esc(id)}-${i}" style="margin:0;color:inherit"><span class="nm">${esc(it.nome)}</span>${it.funcao?`<span class="note" style="display:block">${esc(it.funcao)}</span>`:''}${dif?`<span class="warnline" style="display:block">${v>pd?'Aumento de '+brl(v-pd):'Redução de '+brl(pd-v)}: ${esc(it.motivo||'sem motivo')}</span>`:''}${w.map(x=>`<span class="warnline" style="display:block">${esc(x)}</span>`).join('')}</label><span style="text-align:right">${valTxt}</span></li>`;
+    }).join('');
+    return `<article class="card" data-card="${esc(id)}">
+      <div class="hd" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>${tituloF(f)}</h3>${pill(st)}</div>
+      <div class="meta note">${f.operacao&&usaCli()?esc(f.operacao)+' · ':''}${f.teste?'Teste · ':''}lançado por ${esc(pname(f.autor))} em ${esc(fmtDH(f.criadoEm))}${f.obs?' · '+esc(f.obs):''}</div>
+      ${st==='alterada'?`<div class="warnline">Foi alterado depois de aprovado por ${esc(pname(a.por))}. Confira de novo.</div>`:''}
+      ${nUp?`<div class="warnline">${nUp} diarista${nUp>1?'s':''} com valor acima da tabela. Veja o motivo de cada um.</div>`:''}
+      <ul class="names">${names}</ul>
+      <div class="tot"><span>Total a aprovar</span><b>${brl(tot)}</b></div>
+      <label for="mt-${esc(id)}">Motivo (obrigatório se reprovar alguém)</label>
+      <input id="mt-${esc(id)}" data-mt="${esc(id)}" maxlength="200" value="${esc(ui.motivo)}">
+      <div class="btns" style="margin-top:12px"><button class="pri" data-ok="${esc(m)}|${esc(id)}">${ui.off.length?'Aprovar marcados':'Aprovar'}</button><button class="bad" data-no="${esc(m)}|${esc(id)}">Reprovar tudo</button></div>
+      <div class="msg" id="am-${esc(id)}"></div>
+    </article>`;
+  }).join('');
+  if(actId&&document.getElementById(actId)){const e=document.getElementById(actId);e.focus();try{if(selS!=null)e.setSelectionRange(selS,selE)}catch(x){}}
+}
+async function decidir(m,id,rejectAll){
+  const f=S.lanc[m]?.get(id);if(!f)return;
+  const ui=S.apUi[id]||{off:[],motivo:''};
+  const itens=(f.itens||[]).map((it,i)=>{const o={nome:it.nome,funcao:it.funcao||'',valorPadrao:Number(it.valorPadrao)||0,valor:Number(it.valor)||0,motivo:it.motivo||'',ok:rejectAll?false:!ui.off.includes(i)};if(it.did)o.did=it.did;return o});
+  const nOk=itens.filter(i=>i.ok).length;
+  const decisao=nOk===0?'reprovada':nOk===itens.length?'aprovada':'parcial';
+  const out=document.getElementById('am-'+id);
+  if(decisao!=='aprovada'&&!ui.motivo.trim()){if(out){out.textContent='Escreva o motivo antes de reprovar.';out.className='msg err'}document.getElementById('mt-'+id)?.focus();return}
+  const body={folha:id,mes:m,data:f.data,filial:f.filial,operacao:f.operacao,turno:f.turno,autor:f.autor||null,assin:sig(f),itens,total:itens.filter(i=>i.ok).reduce((a,b)=>a+b.valor,0),decisao,motivo:ui.motivo.trim().slice(0,200),por:S.me,em:new Date().toISOString()};
+  try{await S.db.doc(`aprov/${m}/f/${id}`).set(body);delete S.apUi[id]}
+  catch(e){if(out){out.textContent=e&&e.code==='invalid_argument'?'Só a diretoria pode aprovar.':'Não consegui salvar a decisão. Tente de novo.';out.className='msg err'}}
+}
+async function aprovarTodos(btn){
+  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar: aprovar todos';$('#bulkNote').textContent='Nomes desmarcados nos cards serão reprovados e precisam de motivo.';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';paintAprov()}},6000);return}
+  btn.disabled=true;
+  const fil=$('#aFilial').value;
+  const rows=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&(!fil||x.f.filial===fil)});
+  for(const r of rows){await decidir(r.m,r.id,false)}
+}
+
+/* ---------- relatório ---------- */
+async function gerar(){
+  const ini=$('#rIni').value,fim=$('#rFim').value;
+  if(!S.db){setMsg('#rMsg','Sem conexão com o banco de dados.','err');return}
+  if(!ini||!fim||ini>fim){setMsg('#rMsg','Escolha um período válido.','err');return}
+  const start=[ini,addDays(fim,-29)].sort()[0];
+  const ms=monthsBetween(start.slice(0,7),fim.slice(0,7));
+  if(ms.length>=36){setMsg('#rMsg','Escolha um período de até 3 anos.','err');return}
+  setMsg('#rMsg','Gerando…');$('#bGerar').disabled=true;
+  try{
+    const all=[];
+    for(const m of ms){
+      const [ls,as]=await Promise.all([S.db.collection(`lanc/${m}/f`).get(),S.db.collection(`aprov/${m}/f`).get()]);
+      const L=new Map(ls.docs.map(d=>[d.id,d.data()])),A=new Map(as.docs.map(d=>[d.id,d.data()]));
+      for(const [id,f] of L){
+        const a=A.get(id),st=statusOf(f,a);
+        (f.itens||[]).forEach((it,i)=>{
+          const ok=itemOk(f,a,i);
+          const s=ok===true?'aprovada':ok===false?'reprovada':st==='alterada'?'alterada':'pendente';
+          all.push({id,data:f.data,filial:f.filial,operacao:f.operacao,turno:f.turno,nome:diaNome(it),did:it.did||null,k:pk(it),funcao:it.funcao||'',padrao:it.valorPadrao!=null?Number(it.valorPadrao)||0:Number(it.valor)||0,mv:it.motivo||'',valor:Number(it.valor)||0,lancEm:lancEmDe(it,f),atraso:atrasoDe(it,f),st:s,autor:f.autor,por:a&&(s==='aprovada'||s==='reprovada')?a.por:null,motivo:a&&s==='reprovada'?a.motivo||'':'',obs:''});
+        });
+      }
+      for(const [id,a] of A){ // aprovações cujo lançamento foi excluído
+        if(L.has(id))continue;
+        (a.itens||[]).forEach(it=>all.push({id,data:a.data,filial:a.filial,operacao:a.operacao,turno:a.turno,nome:diaNome(it),did:it.did||null,k:pk(it),funcao:it.funcao||'',padrao:it.valorPadrao!=null?Number(it.valorPadrao)||0:Number(it.valor)||0,mv:it.motivo||'',valor:Number(it.valor)||0,lancEm:it.lancEm||null,atraso:it.lancEm?atrasoDe(it,a):0,st:it.ok?'aprovada':'reprovada',autor:a.autor,por:a.por,motivo:it.ok?'':a.motivo||'',obs:'Lançamento excluído depois da decisão'}));
+      }
+    }
+    const fF=$('#rFilial').value,fO=$('#rOper').value,fT=$('#rTurno').value;
+    const rows=all.filter(r=>r.data>=ini&&r.data<=fim&&(!fF||r.filial===fF)&&(!fO||r.operacao===fO)&&(!fT||r.turno===fT)).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome));
+    // frequência: últimos 30 dias até o fim, todas as operações, exceto reprovados
+    const w0=addDays(fim,-29),freq={};
+    for(const r of all)if(r.st!=='reprovada'&&r.data>=w0&&r.data<=fim)(freq[r.k]||(freq[r.k]=new Set())).add(r.data);
+    const por={};
+    for(const r of rows){
+      const p=por[r.k]||(por[r.k]={nome:r.nome,did:r.did,dias:new Set(),qa:0,va:0,qp:0,vp:0,qr:0,up:0,filiais:new Set(),funcoes:new Set()});
+      p.filiais.add(r.filial);if(r.funcao)p.funcoes.add(r.funcao);
+      if(r.st==='aprovada'){p.qa++;p.va+=r.valor;p.up+=Math.max(0,r.valor-r.padrao);p.dias.add(r.data)}
+      else if(r.st==='reprovada'){p.qr++}
+      else{p.qp++;p.vp+=r.valor;p.dias.add(r.data)}
+    }
+    const lim=Number(cfg().alertaDias)||8;
+    const pessoas=Object.entries(por).map(([k,p])=>({...p,k,f30:(freq[k]||new Set()).size,alerta:(freq[k]||new Set()).size>=lim,...dadosPessoa(p.did)})).sort((a,b)=>b.va-a.va||a.nome.localeCompare(b.nome));
+    const sum=st=>rows.filter(r=>st.includes(r.st)).reduce((a,b)=>a+b.valor,0);
+    const byFil={};for(const r of rows)if(r.st==='aprovada')byFil[r.filial]=(byFil[r.filial]||0)+r.valor;
+    const byOp={};for(const r of rows)if(r.st==='aprovada'&&usaCli()&&r.operacao)byOp[r.operacao]=(byOp[r.operacao]||0)+r.valor;
+    const byFn={};for(const r of rows)if(r.st==='aprovada'&&r.funcao)byFn[r.funcao]=(byFn[r.funcao]||0)+r.valor;
+    const atLim=atrasoLim(),late=rows.filter(r=>r.atraso>atLim);
+    const ordem=cfg().filiais||[],mOp=new Map();
+    for(const r of rows){const k=r.filial||'Sem operação';let o=mOp.get(k);if(!o){o={op:k,rows:[],qa:0,va:0,up:0,qp:0,vp:0,qr:0,late:0,pes:new Map()};mOp.set(k,o)}o.rows.push(r);
+      if(r.st==='aprovada'){o.qa++;o.va+=r.valor;o.up+=Math.max(0,r.valor-r.padrao)}else if(r.st==='reprovada')o.qr++;else{o.qp++;o.vp+=r.valor}
+      if(r.atraso>atLim)o.late++;
+      let q=o.pes.get(r.k);if(!q){q={nome:r.nome,did:r.did,qa:0,va:0,qp:0,vp:0,qr:0};o.pes.set(r.k,q)}if(r.st==='aprovada'){q.qa++;q.va+=r.valor}else if(r.st==='reprovada')q.qr++;else{q.qp++;q.vp+=r.valor}}
+    const porOp=[...mOp.values()].sort((a,b)=>{const ia=ordem.indexOf(a.op),ib=ordem.indexOf(b.op);return (ia<0?999:ia)-(ib<0?999:ib)||a.op.localeCompare(b.op)});
+    porOp.forEach(o=>{o.pessoas=[...o.pes.values()].map(q=>({...q,...dadosPessoa(q.did)})).sort((a,b)=>b.va-a.va||a.nome.localeCompare(b.nome));o.nPes=o.pes.size;delete o.pes});
+    const upAp=rows.filter(r=>r.st==='aprovada').reduce((a,r)=>a+Math.max(0,r.valor-r.padrao),0),qUp=rows.filter(r=>r.st==='aprovada'&&r.valor>r.padrao).length;
+    S.rep={ini,fim,fF,fO,fT,rows,pessoas,lim,tot:{ap:sum(['aprovada']),pe:sum(['pendente','alterada']),re:sum(['reprovada'])},qAp:rows.filter(r=>r.st==='aprovada').length,byFil,byOp,byFn,porOp,upAp,qUp,atLim,qLate:late.length,lateGest:Object.entries(late.reduce((o,r)=>{const k=r.autor||'';o[k]=(o[k]||0)+1;return o},{})).sort((a,b)=>b[1]-a[1])};
+    setMsg('#rMsg','');paintRep();resolveNames();
+    $('#bXlsx').disabled=!rows.length;$('#bCopy').disabled=!rows.length;
+  }catch(e){setMsg('#rMsg','Não consegui gerar o relatório agora. Tente de novo.','err')}
+  finally{$('#bGerar').disabled=false}
+}
+function telOf(D){const sv=sensOf(D);return sv&&sv.tel?fmtTel(sv.tel):D.telM||fmtTel(D.tel)}
+function dadosPessoa(did){
+  const D=did&&S.dia.get(did);if(!D)return {cpf:'',tel:'',pix:'',bloq:did&&blockOf(did)?'Sim':did&&pendOf(did)?'Pedido pendente':''};
+  const sv=sensOf(D);
+  return {cpf:sv?fmtCpf(sv.cpf):D.cpfM||'',tel:telOf(D),pix:sv?`${D.pixT}: ${pixFmt(D.pixT,sv.pix)}`:(D.pixT?`${D.pixT}: ${D.pixM||''}`:''),bloq:blockOf(did)?'Sim':pendOf(did)?'Pedido pendente':''};
+}
+const slugOp=o=>key(o).replace(/ /g,'-')||'x';
+function barsHtml(obj){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return e.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span>${brl(v)}</span></div>`).join('')}
+function paintRep(){
+  const R=S.rep;if(!R){$('#rOut').innerHTML='';return}
+  if(!R.rows.length){$('#rOut').innerHTML='<p class="empty">Nenhum lançamento no período com esses filtros.</p>';return}
+  const alertas=R.pessoas.filter(p=>p.alerta);
+  $('#rOut').innerHTML=`
+  <h2>${fmtD(R.ini)} a ${fmtD(R.fim)}: ${brl(R.tot.ap)} aprovados para pagamento</h2>
+  <div class="figs">
+    <div class="fig a"><span>Aprovado</span><b>${brl(R.tot.ap)}</b><span>${R.qAp} diária${R.qAp===1?'':'s'}</span></div>
+    <div class="fig"><span>Aguardando aprovação</span><b>${brl(R.tot.pe)}</b></div>
+    <div class="fig"><span>Aprovado acima da tabela</span><b>${brl(R.upAp)}</b><span>${R.qUp} diária${R.qUp===1?'':'s'} com motivo</span></div>
+    <div class="fig"><span>Lançados com atraso</span><b>${R.qLate}</b><span>${R.qLate?`mais de ${R.atLim} dia${R.atLim===1?'':'s'} depois da diária`:'todos no prazo'}</span></div>
+    <div class="fig"><span>Diaristas no período</span><b>${R.pessoas.length}</b><span>${alertas.length?`${alertas.length} com ${R.lim}+ diárias em 30 dias`:'nenhum alerta de frequência'}</span></div>
+  </div>
+  <h3 style="margin-bottom:8px">Por operação</h3>
+  <table class="stack opsum"><thead><tr><th>Operação</th><th class="n">Diárias aprovadas</th><th class="n">Valor aprovado</th><th class="n">Acima da tabela</th><th class="n">Aguardando</th><th class="n">Reprovadas</th><th class="n">Diaristas</th><th class="n">Lançados com atraso</th></tr></thead><tbody>
+  ${R.porOp.map(o=>`<tr><td><a href="#op-${esc(slugOp(o.op))}" data-opgo="${esc(slugOp(o.op))}">${esc(o.op)}</a></td><td class="n">${o.qa}</td><td class="n">${brl(o.va)}</td><td class="n">${brl(o.up)}</td><td class="n">${brl(o.vp)}</td><td class="n">${o.qr}</td><td class="n">${o.nPes}</td><td class="n">${o.late}</td></tr>`).join('')}
+  <tr class="totrow"><td>Total geral</td><td class="n">${R.qAp}</td><td class="n">${brl(R.tot.ap)}</td><td class="n">${brl(R.upAp)}</td><td class="n">${brl(R.tot.pe)}</td><td class="n">${R.rows.filter(r=>r.st==='reprovada').length}</td><td class="n">${R.pessoas.length}</td><td class="n">${R.qLate}</td></tr>
+  </tbody></table>
+  <div style="height:20px"></div>
+  ${Object.keys(R.byOp).length>1?`<h3 style="margin-bottom:8px">Aprovado por cliente</h3><div class="bars">${barsHtml(R.byOp)}</div>`:''}
+  ${Object.keys(R.byFn).length>1?`<h3 style="margin-bottom:8px">Aprovado por função</h3><div class="bars">${barsHtml(R.byFn)}</div>`:''}
+  ${R.qLate?`<h3 style="margin-bottom:8px">Lançamentos atrasados por gestor</h3><p class="note" style="margin-top:0">${R.lateGest.map(([g,n])=>`${esc(g?(S.names[g]||'Gestor'):'Sem autor')}: ${n}`).join(' · ')}</p>`:''}
+  <h3 style="margin:8px 0">Por diarista</h3>
+  ${alertas.length?`<p class="warnline">Linhas destacadas: ${R.lim} ou mais diárias nos 30 dias até ${fmtD(R.fim)}, em qualquer operação. Frequência alta pode caracterizar vínculo empregatício.</p>`:''}
+  <table class="stack"><thead><tr><th>Diarista</th><th class="n">Diárias aprovadas</th><th class="n">Valor aprovado</th><th class="n">Acima da tabela</th><th class="n">Pendente</th><th class="n">Diárias em 30 dias</th></tr></thead><tbody>
+  ${R.pessoas.map(p=>`<tr class="${p.alerta?'alert':''}"><td>${esc(p.nome)}${p.bloq?` <span class="pill ${p.bloq==='Sim'?'p-bloq':'p-pendente'}">${p.bloq==='Sim'?'Bloqueado':'Bloqueio pendente'}</span>`:''}${p.funcoes.size?`<div class="note">${esc([...p.funcoes].join(', '))}</div>`:''}${p.cpf?`<div class="note">CPF ${esc(p.cpf)}${p.pix?' · PIX '+esc(p.pix):''}</div>`:''}</td><td class="n">${p.qa}</td><td class="n">${brl(p.va)}</td><td class="n">${p.up?brl(p.up):''}</td><td class="n">${p.qp?brl(p.vp):''}</td><td class="n">${p.f30}</td></tr>`).join('')}
+  </tbody></table>
+  <h3 style="margin:24px 0 8px">Detalhe por operação</h3>
+  <p class="note" style="margin-top:0">Clique na operação para ver quem trabalhou, quanto pagar a cada um e os lançamentos.</p>
+  ${R.porOp.map(o=>`<details class="opblk" id="op-${esc(slugOp(o.op))}"><summary><b>${esc(o.op)}</b>: ${brl(o.va)} aprovados em ${o.qa} diária${o.qa===1?'':'s'}${o.vp?`, ${brl(o.vp)} aguardando`:''}${o.late?`, ${o.late} lançado${o.late===1?'':'s'} com atraso`:''}</summary>
+  <table class="stack"><thead><tr><th>Diarista</th><th class="n">Diárias aprovadas</th><th class="n">Valor aprovado</th><th class="n">Pendente</th></tr></thead><tbody>
+  ${o.pessoas.map(p=>`<tr><td>${esc(p.nome)}${p.bloq?` <span class="pill ${p.bloq==='Sim'?'p-bloq':'p-pendente'}">${p.bloq==='Sim'?'Bloqueado':'Bloqueio pendente'}</span>`:''}${p.pix?`<div class="note">PIX ${esc(p.pix)}</div>`:''}</td><td class="n">${p.qa}</td><td class="n">${brl(p.va)}</td><td class="n">${brl(p.vp)}</td></tr>`).join('')}
+  <tr class="totrow"><td>Subtotal ${esc(o.op)}</td><td class="n">${o.qa}</td><td class="n">${brl(o.va)}</td><td class="n">${brl(o.vp)}</td></tr>
+  </tbody></table>
+  <table class="stack" style="margin-top:12px"><thead><tr><th>Diária</th><th>Lançado em</th><th>Diarista</th><th>Função</th>${usaCli()?'<th>Cliente</th>':''}<th>Turno</th><th class="n">Valor</th><th>Situação</th></tr></thead><tbody>
+${o.rows.map(r=>`<tr><td>${fmtD(r.data)}</td><td>${esc(r.lancEm?fmtDH(r.lancEm):'')}${r.atraso>R.atLim?`<div class="late">${atrasoTxt(r.atraso)}</div>`:''}</td><td>${esc(r.nome)}</td><td>${esc(r.funcao)}</td>${usaCli()?`<td>${esc(r.operacao)}</td>`:''}<td>${esc(r.turno)}</td><td class="n">${brl(r.valor)}${r.valor!==r.padrao?`<div class="note">tabela ${brl(r.padrao)}: ${esc(r.mv)}</div>`:''}</td><td>${pill(r.st)}${r.motivo?`<div class="note">${esc(r.motivo)}</div>`:''}</td></tr>`).join('')}
+  </tbody></table></details>`).join('')}
+  <p class="tot" style="margin-top:16px"><span>Total geral, todas as operações</span><b>${brl(R.tot.ap)}</b></p>`;
+}
+function stTxt(s){return STATUS_TXT[s]||s}
+function sheetsFor(R){
+  const filt=[R.fF||'Todas as operações',...(usaCli()?[R.fO||'Todos os clientes']:[]),R.fT||'Todos os turnos'].join(' · ');
+  const resumo=[[{v:'Controle de diaristas',t:'bold'}],['Período',{v:R.ini,t:'date'},{v:R.fim,t:'date'}],['Filtros',filt],['Gerado em',{v:today(),t:'date'}],[],
+    [{v:'Situação',t:'bold'},{v:'Diárias',t:'bold'},{v:'Valor',t:'bold'}],
+    ['Aprovado',{v:R.rows.filter(r=>r.st==='aprovada').length,t:'int'},{v:R.tot.ap,t:'money'}],
+    ['Aguardando aprovação',{v:R.rows.filter(r=>r.st==='pendente'||r.st==='alterada').length,t:'int'},{v:R.tot.pe,t:'money'}],
+    ['Reprovado',{v:R.rows.filter(r=>r.st==='reprovada').length,t:'int'},{v:R.tot.re,t:'money'}],
+    ['Aprovado acima da tabela',{v:R.qUp,t:'int'},{v:R.upAp,t:'money'}],
+    [`Lançados mais de ${R.atLim} dia(s) depois da diária`,{v:R.qLate,t:'int'}],[],
+    [{v:'Por operação',t:'bold'},{v:'Diárias aprovadas',t:'bold'},{v:'Valor aprovado',t:'bold'},{v:'Acima da tabela',t:'bold'},{v:'Diárias aguardando',t:'bold'},{v:'Valor aguardando',t:'bold'},{v:'Reprovadas',t:'bold'},{v:'Diaristas',t:'bold'},{v:'Lançados com atraso',t:'bold'}],
+    ...R.porOp.map(o=>[o.op,{v:o.qa,t:'int'},{v:o.va,t:'money'},{v:o.up,t:'money'},{v:o.qp,t:'int'},{v:o.vp,t:'money'},{v:o.qr,t:'int'},{v:o.nPes,t:'int'},{v:o.late,t:'int'}]),
+    [{v:'Total geral',t:'bold'},{v:R.qAp,t:'int'},{v:R.tot.ap,t:'moneybold'},{v:R.upAp,t:'moneybold'},{v:R.rows.filter(r=>r.st==='pendente'||r.st==='alterada').length,t:'int'},{v:R.tot.pe,t:'moneybold'},{v:R.rows.filter(r=>r.st==='reprovada').length,t:'int'},{v:R.pessoas.length,t:'int'},{v:R.qLate,t:'int'}],[],
+    ...(usaCli()?[[{v:'Aprovado por cliente',t:'bold'},'',{v:'Valor',t:'bold'}],...Object.entries(R.byOp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,'',{v,t:'money'}]),[]]:[]),
+    [{v:'Aprovado por função',t:'bold'},'',{v:'Valor',t:'bold'}],...Object.entries(R.byFn).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,'',{v,t:'money'}])];
+  const pessoas=[[{v:'Diarista',t:'bold'},{v:'CPF',t:'bold'},{v:'Telefone',t:'bold'},{v:'Chave PIX',t:'bold'},{v:'Bloqueado',t:'bold'},{v:'Funções',t:'bold'},{v:'Diárias aprovadas',t:'bold'},{v:'Valor aprovado',t:'bold'},{v:'Aprovado acima da tabela',t:'bold'},{v:'Diárias pendentes',t:'bold'},{v:'Valor pendente',t:'bold'},{v:'Diárias reprovadas',t:'bold'},{v:'Diárias nos 30 dias até o fim',t:'bold'},{v:'Alerta de frequência',t:'bold'},{v:'Operações',t:'bold'}],
+    ...R.pessoas.map(p=>[p.nome,p.cpf,p.tel,p.pix,p.bloq,[...p.funcoes].join(', '),{v:p.qa,t:'int'},{v:p.va,t:'money'},{v:p.up,t:'money'},{v:p.qp,t:'int'},{v:p.vp,t:'money'},{v:p.qr,t:'int'},{v:p.f30,t:'int'},p.alerta?`Sim (${R.lim}+ em 30 dias)`:'',[...p.filiais].join(', ')]),
+    [{v:'Total',t:'bold'},'','','','','',{v:R.pessoas.reduce((a,p)=>a+p.qa,0),t:'int'},{v:R.tot.ap,t:'moneybold'},{v:R.upAp,t:'moneybold'},{v:R.pessoas.reduce((a,p)=>a+p.qp,0),t:'int'},{v:R.tot.pe,t:'moneybold'}]];
+  const det=[[{v:'Data da diária',t:'bold'},{v:'Lançado em',t:'bold'},{v:'Dias de atraso',t:'bold'},{v:'Diarista',t:'bold'},{v:'Função',t:'bold'},{v:'Operação',t:'bold'},...(usaCli()?[{v:'Cliente',t:'bold'}]:[]),{v:'Turno',t:'bold'},{v:'Valor da tabela',t:'bold'},{v:'Valor lançado',t:'bold'},{v:'Diferença',t:'bold'},{v:'Motivo do valor',t:'bold'},{v:'Situação',t:'bold'},{v:'Lançado por',t:'bold'},{v:'Decidido por',t:'bold'},{v:'Motivo / observação',t:'bold'}],
+    ...R.rows.map(r=>[{v:r.data,t:'date'},r.lancEm?fmtDH(r.lancEm):'',{v:r.atraso||0,t:'int'},r.nome,r.funcao,r.filial,...(usaCli()?[r.operacao]:[]),r.turno,{v:r.padrao,t:'money'},{v:r.valor,t:'money'},{v:r.valor-r.padrao,t:'money'},r.valor!==r.padrao?r.mv:'',stTxt(r.st),r.autor?(S.names[r.autor]||'Gestor'):'',r.por?(S.names[r.por]||'Diretoria'):'',[r.motivo,r.obs].filter(Boolean).join(' · ')])];
+  const usados=new Set(['resumo','por diarista','lançamentos']);
+  const abas=R.porOp.map(o=>{
+    let nm=String(o.op).replace(/[\\\/?*\[\]:]/g,'-').slice(0,31)||'Operação';let b=nm,n=2;while(usados.has(nm.toLowerCase())){nm=b.slice(0,28)+' '+n++}usados.add(nm.toLowerCase());
+    const rows=[[{v:'Operação '+o.op,t:'bold'}],['Período',{v:R.ini,t:'date'},{v:R.fim,t:'date'}],[],
+      [{v:'Diarista',t:'bold'},{v:'CPF',t:'bold'},{v:'Chave PIX',t:'bold'},{v:'Diárias aprovadas',t:'bold'},{v:'Valor aprovado',t:'bold'},{v:'Diárias pendentes',t:'bold'},{v:'Valor pendente',t:'bold'},{v:'Diárias reprovadas',t:'bold'}],
+      ...o.pessoas.map(p=>[p.nome,p.cpf,p.pix,{v:p.qa,t:'int'},{v:p.va,t:'money'},{v:p.qp,t:'int'},{v:p.vp,t:'money'},{v:p.qr,t:'int'}]),
+      [{v:'Subtotal',t:'bold'},'','',{v:o.qa,t:'int'},{v:o.va,t:'moneybold'},{v:o.qp,t:'int'},{v:o.vp,t:'moneybold'},{v:o.qr,t:'int'}],[],
+      [{v:'Data da diária',t:'bold'},{v:'Lançado em',t:'bold'},{v:'Dias de atraso',t:'bold'},{v:'Diarista',t:'bold'},{v:'Função',t:'bold'},...(usaCli()?[{v:'Cliente',t:'bold'}]:[]),{v:'Turno',t:'bold'},{v:'Valor da tabela',t:'bold'},{v:'Valor lançado',t:'bold'},{v:'Motivo do valor',t:'bold'},{v:'Situação',t:'bold'},{v:'Lançado por',t:'bold'}],
+      ...o.rows.map(r=>[{v:r.data,t:'date'},r.lancEm?fmtDH(r.lancEm):'',{v:r.atraso||0,t:'int'},r.nome,r.funcao,...(usaCli()?[r.operacao]:[]),r.turno,{v:r.padrao,t:'money'},{v:r.valor,t:'money'},r.valor!==r.padrao?r.mv:'',stTxt(r.st),r.autor?(S.names[r.autor]||'Gestor'):''])];
+    return {name:nm,cols:[30,16,30,12,16,12,16,12,14,36,24,22],rows};
+  });
+  return [{name:'Resumo',cols:[30,14,16,16,14,16,12,12,14],rows:resumo},...abas,{name:'Por diarista',cols:[34,16,16,34,11,24,12,16,16,12,16,12,14,22,30],rows:pessoas,freeze:1,filter:1},{name:'Lançamentos',cols:[12,17,10,34,20,24,20,12,14,14,12,36,24,22,22,40],rows:det,freeze:1,filter:1}];
+}
+async function exportar(){
+  const R=S.rep;if(!R)return;
+  if(!S.dl){setMsg('#rMsg','Este visualizador não permite baixar arquivos. Use "Copiar tabela" e cole no Excel.','err');return}
+  try{
+    const blob=buildXlsx(sheetsFor(R));
+    const r=await S.dl.save({filename:`diaristas_${R.ini}_a_${R.fim}.xlsx`,data:blob});
+    setMsg('#rMsg',r&&r.status==='delivered'?'Arquivo enviado.':'Arquivo do Excel salvo.','ok');
+  }catch(e){
+    const c=e&&e.code;
+    setMsg('#rMsg',c==='declined'?'Download cancelado.':c==='rate_limited'?'Aguarde um instante e tente de novo.':c==='host_unavailable'?'Este app não salva arquivos aqui. Abra no navegador ou no computador.':'Não consegui gerar o arquivo. Use "Copiar tabela".','err');
+  }
+}
+async function copiar(){
+  const R=S.rep;if(!R)return;
+  const t=[['Data da diária','Lançado em','Diarista','Função','Operação',...(usaCli()?['Cliente']:[]),'Turno','Valor da tabela','Valor lançado','Motivo do valor','Situação'],...R.rows.map(r=>[fmtD(r.data),r.lancEm?fmtDH(r.lancEm):'',r.nome,r.funcao,r.filial,...(usaCli()?[r.operacao]:[]),r.turno,r.padrao.toFixed(2).replace('.',','),r.valor.toFixed(2).replace('.',','),r.valor!==r.padrao?r.mv:'',stTxt(r.st)])].map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t);setMsg('#rMsg','Tabela copiada. Cole no Excel.','ok')}catch(e){setMsg('#rMsg','Não consegui copiar.','err')}
+}
+
+/* ---------- configuração ---------- */
+function fillCfgForm(keepMsg){
+  const c=cfg();
+  $('#cFiliais').value=(c.filiais||[]).join('\n');$('#cOpers').value=(c.operacoes||[]).join('\n');$('#cTurnos').value=(c.turnos||[]).join('\n');
+  $('#cUsaCli').checked=c.usarCliente===true;$('#wCOpers').hidden=!$('#cUsaCli').checked;$('#cAlerta').value=c.alertaDias||8;$('#cAtraso').value=atrasoLim();$('#cAtrasoModo').value=c.atrasoModo==='bloquear'?'bloquear':'alertar';
+  S.cfgRows=(c.funcoes||[]).map(r=>({nome:r.nome,valor:r.valor||''}));paintCfgRows();S.cfgDirty=false;if(keepMsg!==true)setMsg('#cMsg','');
+}
+function paintCfgRows(){
+  $('#cVals').innerHTML=(S.cfgRows||[]).map((r,i)=>`<tr><td><input data-cv="${i}" data-f="nome" value="${esc(r.nome)}" maxlength="60" aria-label="Função" placeholder="Ex.: Separador"></td><td class="n"><input type="number" min="0" step="0.01" inputmode="decimal" data-cv="${i}" data-f="valor" value="${esc(r.valor)}" aria-label="Valor da diária" style="max-width:150px"></td><td><button type="button" class="link" data-cvrm="${i}">Remover</button></td></tr>`).join('')||'<tr><td colspan="3" class="note">Nenhuma função cadastrada.</td></tr>';
+}
+async function salvarCfg(ev){
+  ev.preventDefault();
+  const fs=(S.cfgRows||[]).map(r=>({nome:String(r.nome||'').replace(/\s+/g,' ').trim(),valor:Math.round((Number(r.valor)||0)*100)/100})).filter(r=>r.nome);
+  const body={filiais:lines($('#cFiliais').value),operacoes:lines($('#cOpers').value),turnos:lines($('#cTurnos').value),alertaDias:Math.min(30,Math.max(1,parseInt($('#cAlerta').value)||8)),atrasoDias:Math.min(30,Math.max(0,parseInt($('#cAtraso').value)||0)),atrasoModo:$('#cAtrasoModo').value==='bloquear'?'bloquear':'alertar',usarCliente:$('#cUsaCli').checked,
+    funcoes:fs,atualizadoEm:new Date().toISOString(),atualizadoPor:S.me};
+  if(!body.filiais.length||!body.turnos.length||(body.usarCliente&&!body.operacoes.length)){setMsg('#cMsg',body.usarCliente?'Informe pelo menos uma operação, um cliente e um turno.':'Informe pelo menos uma operação e um turno.','err');return}
+  if(!fs.length){setMsg('#cMsg','Cadastre pelo menos uma função com valor.','err');return}
+  if(new Set(fs.map(f=>key(f.nome))).size!==fs.length){setMsg('#cMsg','Há funções repetidas.','err');return}
+  const semValor=fs.filter(f=>!(f.valor>0)).map(f=>f.nome);if(semValor.length){setMsg('#cMsg','Falta o valor de: '+semValor.join(', ')+'.','err');return}
+  try{await S.db.doc('cfg/main').set(body);S.cfgDirty=false;setMsg('#cMsg','Configuração salva. Vale para os próximos lançamentos; os já enviados mantêm o valor da época.','ok')}
+  catch(e){setMsg('#cMsg',e&&e.code==='invalid_argument'?'Só a diretoria pode alterar a configuração.':'Não consegui salvar. Tente de novo.','err')}
+}
+
+/* ---------- cadastro de diaristas ---------- */
+function readDForm(){const F=S.dform;F.nome=$('#dNome').value;F.cpf=$('#dCpf').value;F.tel=$('#dTel').value;F.funcao=$('#dFunc').value;F.pixT=$('#dPixT').value;F.pix=$('#dPix').value}
+function writeDForm(){
+  const F=S.dform,D=F.did&&S.dia.get(F.did),lock=!!(F.did&&D&&!canEditDia(D));
+  $('#dNome').value=F.nome||'';$('#dCpf').value=F.cpf||'';$('#dTel').value=F.tel||'';$('#dPixT').value=F.pixT||'';$('#dPix').value=F.pix||'';paintSelects();
+  for(const id of ['#dNome','#dTel','#dFunc','#dPixT','#dPix'])$(id).disabled=lock||!S.canWrite;
+  $('#dCpf').disabled=!!F.did||!S.canWrite;
+  $('#dLock').hidden=!F.did;
+  $('#dLock').textContent=!F.did?'':lock?`Cadastrado por ${pname(D.dono)}. Só quem cadastrou ou a diretoria altera.`:'O CPF não muda depois do cadastro. Se estiver errado, a diretoria exclui e cadastra de novo.';
+  $('#dTitle').textContent=F.did?'Editar diarista':'Cadastrar diarista';
+  $('#bDiaSalvar').textContent=F.did?'Salvar alterações':S.voltarLanc?'Cadastrar e voltar ao lançamento':'Cadastrar';
+  $('#bDiaSalvar').disabled=lock||!S.canWrite||S.dBusy;
+  $('#bDiaCancel').hidden=!F.did&&!S.voltarLanc;
+}
+function novoDia(nome){S.dform={did:null,dono:null,nome:nome||'',cpf:'',tel:'',funcao:'',pixT:'',pix:''};writeDForm();setMsg('#dMsg','')}
+function editarDia(did){
+  const D=S.dia.get(did);if(!D)return;const sv=sensOf(D);
+  S.voltarLanc=false;
+  S.dform={did,dono:D.dono,nome:D.nome,cpf:sv?fmtCpf(sv.cpf):D.cpfM,tel:telOf(D),funcao:D.funcao,pixT:D.pixT,pix:sv?pixFmt(D.pixT,sv.pix):D.pixM||''};
+  writeDForm();setMsg('#dMsg','');$('#fDia').scrollIntoView({behavior:'smooth',block:'start'});$('#dNome').focus();snap();
+}
+async function getItens(path){const s=await S.db.doc(path).get();return (s.exists&&s.data().itens)||{}}
+async function salvarDia(ev){
+  ev.preventDefault();readDForm();
+  const F=S.dform,editing=!!F.did,D=editing?S.dia.get(F.did):null;
+  if(!S.db){setMsg('#dMsg','Sem conexão com o banco de dados.','err');return}
+  if(editing&&!canEditDia(D)){setMsg('#dMsg','Só quem cadastrou ou a diretoria altera este cadastro.','err');return}
+  const nome=nice(F.nome),tel=onlyD(F.tel),cpf=onlyD(F.cpf);
+  if(nome.split(' ').length<2){setMsg('#dMsg','Informe nome e sobrenome.','err');$('#dNome').focus();return}
+  if(!editing&&!cpfOk(cpf)){setMsg('#dMsg','CPF inválido. Confira os números.','err');$('#dCpf').focus();return}
+  if(tel.length<10||tel.length>11){setMsg('#dMsg','Informe o telefone com DDD.','err');$('#dTel').focus();return}
+  if(!F.funcao){setMsg('#dMsg','Escolha a função.','err');$('#dFunc').focus();return}
+  const sv=editing?sensOf(D):null;
+  let pixIn=F.pix;
+  if(editing&&!sv){setMsg('#dMsg','Não consegui ler o CPF e a chave PIX deste cadastro. Recarregue a página.','err');return}
+  const px=pixNorm(F.pixT,pixIn);if(px.err){setMsg('#dMsg',px.err,'err');$('#dPix').focus();return}
+  S.dBusy=true;writeDForm();setMsg('#dMsg','Salvando…');
+  try{
+    let did=F.did,dono=F.dono,cpfFull=editing?sv.cpf:cpf;
+    if(!editing){
+      did=await didOf(cpf);dono=S.me;
+      const ex=S.dia.get(did);
+      if(ex){const b=blockOf(did);setMsg('#dMsg',`Este CPF já está cadastrado como ${ex.nome}${b?', e está bloqueado':''}.`,'err');return}
+    }
+    const now=new Date().toISOString();
+    const pub={nome,k:key(nome),funcao:F.funcao,telM:'(**) *****-'+tel.slice(-4),cpfM:cpfMask(cpfFull),pixT:F.pixT,pixM:pixMask(F.pixT,px.v),criadoEm:D?D.criadoEm:now,criadoPor:D?(D.criadoPor||D.dono):S.me,atualizadoEm:now,atualizadoPor:S.me};
+    const sens=await getItens('sens/'+dono);sens[did]={cpf:cpfFull,pix:px.v,tel,em:now};
+    await S.db.doc('sens/'+dono).set({itens:sens});
+    const dia=await getItens('dia/'+dono);dia[did]=pub;
+    await S.db.doc('dia/'+dono).set({itens:dia});
+    S.diaDocs.set(dono,{itens:dia});rebuildDia();
+    const voltar=S.voltarLanc&&!editing;S.voltarLanc=false;
+    novoDia('');
+    setMsg('#dMsg',editing?`Cadastro de ${nome} atualizado.`:`${nome} cadastrado.`,'ok');
+    if(voltar){location.hash='lancar';$('#lNome').value='';S.lastFunc=pub.funcao;paintSelects();$('#lFunc').value=pub.funcao;
+      if(!S.form.itens.some(i=>i.did===did)){readForm();S.form.itens.push({did,nome,funcao:pub.funcao,valor:null,motivo:''});paintItens()}
+      setMsg('#lMsg',`${nome} cadastrado e incluído na lista.`,'ok')}
+  }catch(e){
+    if(e&&e.code==='invalid_argument'){setMsg('#dMsg','Seu acesso não permite salvar este cadastro.','err')}
+    else if(e&&e.name==='TypeError'&&!(window.crypto&&crypto.subtle))setMsg('#dMsg','Este navegador não consegue proteger o CPF. Abra o app em outro navegador.','err');
+    else setMsg('#dMsg','Não consegui salvar agora. Tente de novo em alguns segundos.','err');
+  }finally{S.dBusy=false;writeDForm();snap()}
+}
+async function excluirDia(did,btn){
+  const D=S.dia.get(did);if(!D||!S.isDir)return;
+  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar exclusão';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent='Excluir cadastro'}},5000);return}
+  try{
+    const sens=await getItens('sens/'+D.dono);delete sens[did];await S.db.doc('sens/'+D.dono).set({itens:sens});
+    const dia=await getItens('dia/'+D.dono);delete dia[did];await S.db.doc('dia/'+D.dono).set({itens:dia});
+    if(S.dform.did===did)novoDia('');
+  }catch(e){alertMsg('Não consegui excluir o cadastro.')}
+}
+async function writeDec(did,body){
+  const s0=await S.db.doc('bdec/'+did).get(),prev=s0.exists?s0.data():null;
+  const full={...body,em:new Date().toISOString(),por:S.me,hist:prev?[...(prev.hist||[]),{status:prev.status,tipo:prev.tipo,motivo:prev.motivo||'',filial:prev.filial||'',em:prev.em,por:prev.por}].slice(-20):[]};
+  await S.db.doc('bdec/'+did).set(full);S.bdec.set(did,full);
+}
+async function confirmarBloq(did){
+  const D=S.dia.get(did),U=S.dUi,out=document.getElementById('bm-'+did);
+  const err=t=>{if(out){out.textContent=t;out.className='msg err'}};
+  const motivo=String(U.motivo||'').replace(/\s+/g,' ').trim().slice(0,400);
+  if(!D)return;
+  const fim=()=>{S.dUi={did:null,mode:'',motivo:'',filial:''};paintDiaList(true);if(S.isDir)paintAprov()};
+  try{
+    if(U.mode==='bloq'){
+      if(!U.filial){err('Escolha a operação onde aconteceu.');return}
+      if(motivo.length<20){err('Descreva o que aconteceu, com data e local. Pelo menos 20 caracteres.');return}
+      if(S.isDir){await writeDec(did,{status:'bloqueado',tipo:'direto',nome:D.nome,filial:U.filial,motivo});fim();return}
+      const its=await getItens('bloq/'+S.me),prev=its[did],now=new Date().toISOString();
+      its[did]={nome:D.nome,filial:U.filial,motivo,em:now,ant:prev?[...(prev.ant||[]),{filial:prev.filial,motivo:prev.motivo,em:prev.em}].slice(-10):[]};
+      await S.db.doc('bloq/'+S.me).set({itens:its});
+      S.bloq.set(S.me,its);fim();alertMsg(`Pedido de bloqueio de ${D.nome} enviado. Vale depois que a diretoria confirmar.`);
+    }else if(U.mode==='desb'||U.mode==='recusa'){
+      if(!S.isDir){err('Só a diretoria decide.');return}
+      if(motivo.length<10){err(U.mode==='desb'?'Escreva o motivo do desbloqueio.':'Escreva o motivo da recusa. O gestor que pediu vai ver.');return}
+      const pd=pendOf(did);
+      await writeDec(did,{status:'liberado',tipo:U.mode==='desb'?'desbloqueado':'recusado',nome:D.nome,motivo,pedido:U.mode==='recusa'&&pd?{por:pd.por,em:pd.em,filial:pd.filial,motivo:pd.motivo}:null});
+      fim();
+    }
+  }catch(e){err(e&&e.code==='invalid_argument'?'Seu acesso não permite esta ação.':'Não consegui salvar. Tente de novo.')}
+}
+function paintTeste(){
+  const t=S.teste;
+  if(t)showBanner('teste','Este app tem dados de teste (diaristas, gestores e lançamentos fictícios, marcados como Teste). Antes de usar de verdade, a diretoria apaga tudo em Configurar.');else hideBanner('teste');
+  const p=$('#pTeste');if(!p)return;p.hidden=!(t&&S.isDir);
+  if(t)$('#tInfo').textContent=`Criados em ${fmtDH(t.criadoEm)}: ${t.nDia||0} diaristas e ${t.nLanc||0} lançamentos fictícios, entre ${fmtD(t.ini)} e ${fmtD(t.fim)}. Apagar remove só o que está marcado como teste; os seus lançamentos e cadastros ficam.`;
+}
+async function apagarTeste(btn){
+  const t=S.teste;if(!t||!S.isDir)return;
+  if(btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='Confirmar: apagar todos os dados de teste';setTimeout(()=>{if(btn.isConnected){btn.dataset.arm='';btn.textContent='Apagar dados de teste'}},6000);return}
+  btn.disabled=true;setMsg('#tMsg','Apagando...');let n=0;
+  try{
+    for(const m of t.meses||[])for(const col of ['lanc','aprov']){const q=await S.db.collection(`${col}/${m}/f`).get();for(const d of q.docs){const x=d.data();if(x&&x.teste===true){await S.db.doc(`${col}/${m}/f/${d.id}`).delete();n++}}}
+    for(const uid of (t.uids||[]).filter(u=>String(u).startsWith('teste-')))for(const col of ['dia','sens','bloq']){const r=await S.db.doc(`${col}/${uid}`).get();if(r.exists){await S.db.doc(`${col}/${uid}`).delete();n++}}
+    for(const did of t.dids||[]){const r=await S.db.doc(`bdec/${did}`).get();if(r.exists&&r.data().teste===true){await S.db.doc(`bdec/${did}`).delete();n++}}
+    await S.db.doc('teste/info').delete();
+    setMsg('#tMsg',`Pronto: ${n} registros de teste apagados.`,'ok');
+  }catch(e){setMsg('#tMsg','Não consegui apagar tudo. Tente de novo; o que já foi apagado não volta.','err');btn.disabled=false;btn.dataset.arm='';btn.textContent='Apagar dados de teste'}
+}
+async function confirmarPedido(did,btn){
+  const D=S.dia.get(did),pd=pendOf(did);if(!D||!pd||!S.isDir)return;
+  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar: bloquear em todas as operações';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent='Confirmar bloqueio'}},6000);return}
+  btn.disabled=true;
+  try{await writeDec(did,{status:'bloqueado',tipo:'confirmado',nome:D.nome,filial:pd.filial||'',motivo:pd.motivo||'',pedido:{por:pd.por,em:pd.em,filial:pd.filial||'',motivo:pd.motivo||''}});paintDiaList(true);paintAprov()}
+  catch(e){alertMsg('Não consegui confirmar o bloqueio. Tente de novo.');btn.disabled=false}
+}
+function paintPedidos(){
+  const box=$('#aBloq');if(!box)return;
+  const ps=[...S.dia.values()].map(D=>({D,p:pendOf(D.did)})).filter(x=>x.p).sort((a,b)=>a.p.em.localeCompare(b.p.em));
+  const h=ps.length?`<h2>Pedidos de bloqueio (${ps.length})</h2>`+ps.map(({D,p})=>`<article class="card"><div class="hd" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>${esc(D.nome)}</h3><span class="pill p-pendente">Aguarda decisão</span></div>
+    <div class="meta note">${esc(D.funcao)} · pedido por ${esc(pname(p.por))} em ${fmtD(p.em.slice(0,10))}${p.filial?' · '+esc(p.filial):''}</div>
+    <p style="margin:10px 0">${esc(p.motivo)}</p>
+    <div class="btns"><button class="bad" data-dcf="${esc(D.did)}">Confirmar bloqueio</button><button data-drc="${esc(D.did)}">Recusar pedido</button></div></article>`).join('')+'<h2 style="margin-top:24px">Lançamentos</h2>':'';
+  if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}
+}
+function paintDiaList(force){
+  const ul=$('#dList'),act=document.activeElement;
+  if(!force&&act&&act.closest&&act.closest('#dList [data-keep]'))return;
+  const q=key($('#dBusca').value),qd=onlyD($('#dBusca').value),fl=$('#dFiltro').value;
+  let rows=[...S.dia.values()].map(D=>({D,b:blockOf(D.did),p:pendOf(D.did),sv:sensOf(D)}));
+  // bloqueios de cadastros excluídos continuam valendo, mas não aparecem aqui
+  const nB=rows.filter(r=>r.b).length;
+  const nP=rows.filter(r=>r.p).length;
+  rows=rows.filter(({D,b,p,sv})=>(!fl||(fl==='bloq'?!!b:fl==='pend'?!!p:!b))&&(!q||key(D.nome).includes(q)||(qd&&(onlyD(D.cpfM).endsWith(qd)||(sv&&onlyD(sv.cpf).includes(qd)))))).sort((a,b)=>a.D.nome.localeCompare(b.D.nome));
+  $('#dCount').textContent=S.dia.size?`${S.dia.size} cadastrado${S.dia.size>1?'s':''}${nB?`, ${nB} bloqueado${nB>1?'s':''}`:''}${nP?`, ${nP} com pedido de bloqueio pendente`:''}.`:'';
+  if(!rows.length){ul.innerHTML=`<li class="empty">${S.dia.size?'Ninguém encontrado com esse filtro.':'Nenhum diarista cadastrado ainda.'}</li>`;return}
+  const fils=cfg().filiais||[];
+  ul.innerHTML=rows.slice(0,300).map(({D,b,p,sv})=>{
+    const did=D.did,U=S.dUi.did===did?S.dUi:null,hist=histOf(did);
+    const cpfS=sv?fmtCpf(sv.cpf):D.cpfM,pixS=sv?pixFmt(D.pixT,sv.pix):D.pixM;
+    const btns=[canEditDia(D)?`<button class="link" data-ded="${esc(did)}">Editar</button>`:'',
+      !b&&!p&&S.canWrite?`<button class="link" data-dbl="${esc(did)}">${S.isDir?'Bloquear':'Pedir bloqueio'}</button>`:'',
+      !b&&p&&S.isDir?`<button class="link" data-dcf="${esc(did)}">Confirmar bloqueio</button><button class="link" data-drc="${esc(did)}">Recusar pedido</button>`:'',
+      b&&S.isDir?`<button class="link" data-ddb="${esc(did)}">Desbloquear</button>`:'',
+      S.isDir?`<button class="link" data-dex="${esc(did)}">Excluir cadastro</button>`:''].join('');
+    let inl='';
+    if(U&&U.mode==='bloq')inl=`<div class="inl" data-keep>
+      <label for="bf-${esc(did)}">Operação onde aconteceu</label><select id="bf-${esc(did)}" data-bf="${esc(did)}"><option value="">Selecione</option>${fils.map(f=>`<option${f===U.filial?' selected':''}>${esc(f)}</option>`).join('')}</select>
+      <label for="bt-${esc(did)}" style="margin-top:10px">O que aconteceu</label><textarea id="bt-${esc(did)}" data-bt="${esc(did)}" maxlength="400" placeholder="Ex.: em 15/12, no turno da noite, saiu sem avisar no meio da carga">${esc(U.motivo)}</textarea>
+      <p class="note">Escreva só fatos: o que aconteceu, quando e onde. Evite opinião ou ofensa, porque o texto pode ser usado numa disputa. ${S.isDir?'O bloqueio vale na hora para todas as operações.':'O pedido vai para a diretoria. Até ela confirmar, a pessoa ainda pode ser lançada, com alerta.'}</p>
+      <div class="btns"><button class="bad" data-bok="${esc(did)}">${S.isDir?'Bloquear em todas as operações':'Enviar pedido de bloqueio'}</button><button data-bcx="1">Cancelar</button></div><div class="msg" id="bm-${esc(did)}"></div></div>`;
+    if(U&&(U.mode==='desb'||U.mode==='recusa'))inl=`<div class="inl" data-keep>
+      <label for="bt-${esc(did)}">${U.mode==='desb'?'Motivo do desbloqueio':'Motivo da recusa do pedido'}</label><textarea id="bt-${esc(did)}" data-bt="${esc(did)}" maxlength="400">${esc(U.motivo)}</textarea>
+      <div class="btns"><button class="pri" data-bok="${esc(did)}">${U.mode==='desb'?'Confirmar desbloqueio':'Recusar pedido'}</button><button data-bcx="1">Cancelar</button></div><div class="msg" id="bm-${esc(did)}"></div></div>`;
+    return `<li><div class="hd"><strong>${esc(D.nome)}</strong><span class="pill ${b?'p-bloq':p?'p-pendente':'p-ativo'}">${b?'Bloqueado':p?'Bloqueio pendente':'Liberado'}</span></div>
+      <div class="meta">${esc(D.funcao)} · ${esc(telOf(D))}</div>
+      <div class="meta">CPF ${esc(cpfS)} · PIX ${esc(D.pixT)}: ${esc(pixS)}</div>
+      <div class="note">Cadastrado por ${esc(pname(D.dono))} em ${fmtD((D.criadoEm||'').slice(0,10))}</div>
+      ${S.isDir&&S.diaDup.has(did)?'<div class="warnline">Este CPF foi cadastrado por mais de um gestor. Confira a chave PIX antes de pagar.</div>':''}
+      ${b?`<div class="warnline">Bloqueado em ${fmtD(b.em.slice(0,10))}${b.por!==b.conf?`, pedido de ${esc(pname(b.por))} confirmado por ${esc(pname(b.conf))}`:` por ${esc(pname(b.conf))}`}${b.filial?' · '+esc(b.filial):''}: ${esc(b.motivo)}</div>`:''}
+      ${!b&&p?`<div class="warnline">Pedido de bloqueio de ${esc(pname(p.por))} em ${fmtD(p.em.slice(0,10))}${p.filial?' · '+esc(p.filial):''}, aguardando a diretoria: ${esc(p.motivo)}</div>`:''}
+      ${btns?`<div class="btns">${btns}</div>`:''}${inl}
+      ${hist.length?`<details><summary>Histórico de bloqueios (${hist.length})</summary><ul class="list">${hist.map(h=>`<li class="note">${fmtD(h.em.slice(0,10))} · ${h.t} por ${esc(pname(h.por))}${h.filial?' · '+esc(h.filial):''}: ${esc(h.motivo)}</li>`).join('')}</ul></details>`:''}
+    </li>`;
+  }).join('');
+  if(U_focus){const e=document.getElementById(U_focus);U_focus=null;if(e)e.focus()}
+}
+let U_focus=null;
+function paintDiaLabels(){
+  const m=new Map();
+  for(const D of S.dia.values())m.set(`${D.nome} · CPF ${D.cpfM}`,D.did);
+  S.diaLabel=m;
+}
+const AC={items:[],sel:-1};
+function sugest(){
+  const inp=$('#lNome'),ul=$('#lSug'),q=key(inp.value);
+  if(!q||document.activeElement!==inp){fecharSug();return}
+  const ws=q.split(' ');
+  const items=[...S.dia.values()].filter(D=>{const k=D.k||key(D.nome);return ws.every(w=>k.split(' ').some(p=>p.startsWith(w)))||k.includes(q)})
+    .map(D=>({D,b:blockOf(D.did),p:pendOf(D.did)})).sort((a,b)=>(!!a.b-!!b.b)||(key(a.D.nome).startsWith(q)?0:1)-(key(b.D.nome).startsWith(q)?0:1)||a.D.nome.localeCompare(b.D.nome)).slice(0,8);
+  AC.items=items;AC.sel=items.length?0:-1;
+  if(!items.length){ul.innerHTML=`<li role="option" aria-disabled="true" data-novo="1">Ninguém com esse nome no cadastro.<small>Toque para cadastrar ${esc(nice(inp.value))}</small></li>`;ul.hidden=false;inp.setAttribute('aria-expanded','true');return}
+  ul.innerHTML=items.map((x,i)=>`<li role="option" id="sg-${i}" data-sg="${i}" aria-selected="${i===AC.sel}" class="${x.b?'blk':''}">${esc(x.D.nome)}<small>${esc(x.D.funcao)} · CPF ${esc(x.D.cpfM)}${x.b?' · Bloqueado':x.p?' · Bloqueio pendente':''}</small></li>`).join('');
+  ul.hidden=false;inp.setAttribute('aria-expanded','true');
+}
+function fecharSug(){const ul=$('#lSug');ul.hidden=true;ul.innerHTML='';AC.items=[];AC.sel=-1;$('#lNome').setAttribute('aria-expanded','false')}
+function escolherSug(i){
+  const x=AC.items[i];if(!x)return;
+  $('#lNome').value=`${x.D.nome} · CPF ${x.D.cpfM}`;fecharSug();syncFuncFromNome();addNome();
+}
+function moverSug(d){if(!AC.items.length)return;AC.sel=(AC.sel+d+AC.items.length)%AC.items.length;document.querySelectorAll('#lSug [data-sg]').forEach(li=>li.setAttribute('aria-selected',String(+li.dataset.sg===AC.sel)));document.getElementById('sg-'+AC.sel)?.scrollIntoView({block:'nearest'})}
+
+/* ---------- render ---------- */
+function render(){paintTeste();
+  paintSelects();
+  if(S.tab==='lancar'){if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('#lItens'))paintItens();paintRecent()}
+  if(S.isDir)paintAprov();
+  paintDiaLabels();
+  if(S.tab==='diaristas'){paintDiaList();if(S.dform.did&&!S.dia.has(S.dform.did))novoDia('')}
+  if(S.cfgReady&&!S.cfg)showBanner('cfg',S.isDir?'Antes do primeiro lançamento, preencha a aba Configurar com operações, turnos e o valor da diária.':'A diretoria ainda não configurou operações, turnos e valores. Os lançamentos ficam liberados depois disso.');
+  else hideBanner('cfg');
+}
+
+/* ---------- eventos ---------- */
+$('#fLanc').addEventListener('submit',salvar);
+$('#bAdd').addEventListener('click',addNome);
+$('#bLoteAbre').addEventListener('click',()=>{const p=$('#pLote');p.hidden=!p.hidden;$('#bLoteAbre').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)$('#lLote').focus()});
+$('#bLote').addEventListener('click',addLote);
+$('#rOut').addEventListener('click',e=>{const a=e.target.closest('[data-opgo]');if(!a)return;e.preventDefault();const d=document.getElementById('op-'+a.dataset.opgo);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
+$('#fLanc').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();fecharSug();if(document.activeElement===$('#lLote')){addLote();return}$('#bSalvar').click()}});
+$('#lNome').addEventListener('keydown',e=>{
+  const open=!$('#lSug').hidden&&AC.items.length;
+  if(e.key==='ArrowDown'&&open){e.preventDefault();moverSug(1)}
+  else if(e.key==='ArrowUp'&&open){e.preventDefault();moverSug(-1)}
+  else if(e.key==='Escape'){fecharSug()}
+  else if(e.key==='Enter'){e.preventDefault();if(open&&AC.sel>=0)escolherSug(AC.sel);else{fecharSug();addNome()}}
+});
+$('#lNome').addEventListener('input',sugest);
+$('#lNome').addEventListener('focus',sugest);
+$('#lNome').addEventListener('blur',()=>setTimeout(fecharSug,200));
+$('#lSug').addEventListener('mousedown',e=>e.preventDefault());
+$('#lSug').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.sg!=null)escolherSug(+li.dataset.sg);else if(li.dataset.novo){fecharSug();$('#bNovoDia').click()}});
+$('#lNome').addEventListener('change',syncFuncFromNome);
+$('#bNovoDia').addEventListener('click',()=>{const raw=$('#lNome').value.trim();const r=raw?findDia(raw):{};S.voltarLanc=true;novoDia(r.none?nice(raw):'');location.hash='diaristas';setTimeout(()=>{writeDForm();$('#dNome').focus()},0)});
+$('#fDia').addEventListener('submit',salvarDia);
+$('#fDia').addEventListener('input',()=>{readDForm();snap()});
+$('#dPixT').addEventListener('change',()=>{readDForm();if(S.dform.pixT==='CPF'&&!S.dform.pix&&!S.dform.did&&cpfOk(S.dform.cpf)){S.dform.pix=fmtCpf(S.dform.cpf);$('#dPix').value=S.dform.pix}if(S.dform.pixT==='Celular'&&!S.dform.pix&&S.dform.tel){S.dform.pix=S.dform.tel;$('#dPix').value=S.dform.pix}});
+$('#dCpf').addEventListener('blur',()=>{const c=onlyD($('#dCpf').value);if(c.length===11){$('#dCpf').value=fmtCpf(c);readDForm()}});
+$('#dTel').addEventListener('blur',()=>{$('#dTel').value=fmtTel($('#dTel').value);readDForm()});
+$('#bDiaCancel').addEventListener('click',()=>{const v=S.voltarLanc;S.voltarLanc=false;novoDia('');if(v)location.hash='lancar'});
+$('#dBusca').addEventListener('input',()=>paintDiaList(true));
+$('#dFiltro').addEventListener('change',()=>paintDiaList(true));
+$('#aBloq').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dcf)confirmarPedido(b.dataset.dcf,b);
+  else if(b.dataset.drc){const did=b.dataset.drc;S.dUi={did,mode:'recusa',motivo:'',filial:''};U_focus='bt-'+did;$('#dBusca').value='';$('#dFiltro').value='pend';location.hash='diaristas';setTimeout(()=>{paintDiaList(true);document.getElementById('bt-'+did)?.scrollIntoView({block:'center'})},0)}
+});
+$('#dList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dcf){confirmarPedido(b.dataset.dcf,b);return}
+  if(b.dataset.drc){S.dUi={did:b.dataset.drc,mode:'recusa',motivo:'',filial:''};U_focus='bt-'+b.dataset.drc;paintDiaList(true);return}
+  if(b.dataset.ded)editarDia(b.dataset.ded);
+  else if(b.dataset.dbl){S.dUi={did:b.dataset.dbl,mode:'bloq',motivo:'',filial:S.form.filial||''};U_focus='bf-'+b.dataset.dbl;paintDiaList(true)}
+  else if(b.dataset.ddb){S.dUi={did:b.dataset.ddb,mode:'desb',motivo:'',filial:''};U_focus='bt-'+b.dataset.ddb;paintDiaList(true)}
+  else if(b.dataset.dex)excluirDia(b.dataset.dex,b);
+  else if(b.dataset.bcx){S.dUi={did:null,mode:'',motivo:'',filial:''};paintDiaList(true)}
+  else if(b.dataset.bok){b.disabled=true;confirmarBloq(b.dataset.bok).finally(()=>{if(b.isConnected)b.disabled=false})}
+});
+$('#dList').addEventListener('input',e=>{const t=e.target;if(t.dataset.bt)S.dUi.motivo=t.value});
+$('#dList').addEventListener('change',e=>{const t=e.target;if(t.dataset.bf)S.dUi.filial=t.value});
+for(const id of ['#lData','#lFilial','#lOper','#lTurno'])$(id).addEventListener('change',()=>{readForm();if(S.form.data){subscribeMonth(S.form.data.slice(0,7));subscribeMonth(monthAdd(S.form.data.slice(0,7),-1))}paintItens();snap()});
+$('#lFunc').addEventListener('change',()=>{S.lastFunc=$('#lFunc').value});
+$('#lObs').addEventListener('input',()=>{readForm();snap()});
+$('#lItens').addEventListener('input',e=>{
+  const v=e.target.closest('[data-iv]'),m=e.target.closest('[data-im]');
+  if(v){const i=+v.dataset.iv,it=S.form.itens[i];if(!it)return;it.valor=v.value===''?null:Number(v.value);const dif=efetivo(it)!==valorFuncao(it.funcao);const box=document.getElementById('im-'+i);if(box)box.hidden=!dif;$('#lTot').textContent=brl(S.form.itens.reduce((a,b)=>a+efetivo(b),0));snap()}
+  if(m){const it=S.form.itens[+m.dataset.im];if(it){it.motivo=m.value;snap()}}
+});
+$('#lItens').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.form.itens.splice(+b.dataset.rm,1);paintItens();snap()}});
+$('#bCancel').addEventListener('click',()=>{S.form={id:null,mesOrig:null,data:today(),filial:S.form.filial,operacao:S.form.operacao,turno:S.form.turno,itens:[],obs:''};writeForm();paintItens();setMsg('#lMsg','');snap()});
+$('#soMeus').addEventListener('change',paintRecent);
+$('#recent').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const [m,id]=(b.dataset.ed||b.dataset.del||b.dataset.reab||'').split('|');
+  if(b.dataset.ed)editar(m,id);else if(b.dataset.del)excluir(m,id,b);else if(b.dataset.reab)reabrir(m,id,b);
+});
+$('#aFilial').addEventListener('change',paintAprov);
+$('#aBulk').addEventListener('click',e=>{const b=e.target.closest('#bAprovTodos');if(b)aprovarTodos(b)});
+$('#aList').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;const [id,i]=c.dataset.ck.split('|');const ui=S.apUi[id]||(S.apUi[id]={off:[],motivo:''});const n=+i;ui.off=c.checked?ui.off.filter(x=>x!==n):[...ui.off,n];paintAprov()});
+$('#aList').addEventListener('input',e=>{const c=e.target.closest('[data-mt]');if(!c)return;const ui=S.apUi[c.dataset.mt]||(S.apUi[c.dataset.mt]={off:[],motivo:''});ui.motivo=c.value});
+$('#aList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.ok||b.dataset.no;if(!v)return;const [m,id]=v.split('|');b.disabled=true;decidir(m,id,!!b.dataset.no).finally(()=>{if(b.isConnected)b.disabled=false})});
+$('#bGerar').addEventListener('click',gerar);
+$('#bXlsx').addEventListener('click',exportar);
+$('#bCopy').addEventListener('click',copiar);
+$('#fCfg').addEventListener('submit',salvarCfg);
+$('#cUsaCli').addEventListener('change',()=>{S.cfgDirty=true;$('#wCOpers').hidden=!$('#cUsaCli').checked});
+$('#bApagaTeste').addEventListener('click',e=>apagarTeste(e.currentTarget));
+$('#fCfg').addEventListener('input',e=>{S.cfgDirty=true;const c=e.target;if(c.dataset.cv!=null){S.cfgRows[+c.dataset.cv][c.dataset.f]=c.value}else if(c.tagName==='TEXTAREA'){}});
+
+$('#cVals').addEventListener('click',e=>{const b=e.target.closest('[data-cvrm]');if(b){S.cfgRows.splice(+b.dataset.cvrm,1);S.cfgDirty=true;paintCfgRows()}});
+$('#bAddVal').addEventListener('click',()=>{(S.cfgRows||(S.cfgRows=[])).push({nome:'',valor:''});S.cfgDirty=true;paintCfgRows();document.querySelector(`#cVals [data-cv="${S.cfgRows.length-1}"]`)?.focus()});
+$('#bDescCfg').addEventListener('click',()=>fillCfgForm());
+
+/* ---------- hot reload state ---------- */
+function snap(){}
+const hot=window.claude&&window.claude.hot;
+if(hot)hot.snapshot(()=>({form:S.form,tab:S.tab,dform:S.dform,voltarLanc:S.voltarLanc}));
+
+/* ---------- boot ---------- */
+function boot(d){
+  if(d&&d.form&&Array.isArray(d.form.itens))S.form={...S.form,...d.form};
+  if(d&&d.dform)S.dform={...S.dform,...d.dform};if(d&&d.voltarLanc)S.voltarLanc=true;
+  $('#rIni').value=today().slice(0,8)+'01';$('#rFim').value=today();
+  writeForm();writeDForm();setTab(location.hash.slice(1)||(d&&d.tab)||'lancar');
+  start();
+}
+async function start(){
+  if(!window.claude||!window.claude.use){$('#who').textContent='Não consegui carregar. Recarregue a página.';return}
+  loadTimer=setTimeout(()=>showBanner('load','Os dados ainda não carregaram. Verifique a conexão.'),10000);
+  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  S.db=db;S.user=user;
+  if(!db){clearTimeout(loadTimer);$('#who').textContent='Entre pelo portal para usar.';showBanner('load','Sem acesso ao banco de dados nesta visualização.');return}
+  try{S.me=user?await user.id():null}catch(e){}
+  try{S.isDir=user?!!(await user.canEdit()):false}catch(e){}
+  try{const w=user?await user.can('data.write'):null;S.canWrite=w!==false}catch(e){}
+  $('#navAprov').hidden=!S.isDir;$('#navCfg').hidden=!S.isDir;
+  try{const me=user?await user.me():null;$('#who').innerHTML=`${esc(me&&me.name||'Você')} · <b>${S.isDir?'Diretoria':S.canWrite?'Gestor':'Somente leitura'}</b>`}catch(e){$('#who').textContent=S.isDir?'Diretoria':'Gestor'}
+  db.doc('teste/info').onSnapshot(s=>{S.teste=s.exists?s.data():null;if(S.teste)for(const [k,v] of Object.entries(S.teste.nomes||{}))if(k.startsWith('teste-'))S.names[k]=String(v);paintTeste();render()},e=>{});
+  db.doc('cfg/main').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;S.cfg=s.exists?s.data():null;S.cfgReady=true;if(S.tab==='config'&&!S.cfgDirty)fillCfgForm(true);render()},e=>{S.cfgReady=true;render()});
+  db.collection('dia').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;S.diaDocs=new Map(s.docs.map(d=>[d.id,d.data()]));rebuildDia();render();resolveNames();if(S.dform.did)writeDForm()},e=>showBanner('dia','Não consegui carregar o cadastro de diaristas.'));
+  if(S.isDir)db.collection('sens').onSnapshot(s=>{S.sens=new Map(s.docs.map(d=>[d.id,d.data().itens||{}]));render()},e=>{});
+  else if(S.me)db.doc('sens/'+S.me).onSnapshot(s=>{S.sens=new Map(s.exists?[[S.me,s.data().itens||{}]]:[]);render()},e=>{});
+  db.collection('bloq').onSnapshot(s=>{S.bloq=new Map(s.docs.map(d=>[d.id,d.data().itens||{}]));render();resolveNames()},e=>{});
+  db.collection('bdec').onSnapshot(s=>{S.bdec=new Map(s.docs.map(d=>[d.id,d.data()]));render();resolveNames()},e=>{});
+  const m0=today().slice(0,7);subscribeMonth(m0);subscribeMonth(monthAdd(m0,-1));
+  if(S.form.data){subscribeMonth(S.form.data.slice(0,7))}
+  setTab(S.tab);
+  window.claude.use('downloads').then(dl=>{S.dl=dl}).catch(()=>{});
+}
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
