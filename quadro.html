@@ -191,12 +191,12 @@ const aberto = new Set(); // nós abertos na árvore
 let vista = "destino", ordem = {c: "dias", asc: true};
 
 const FILTROS = [
-  ["reg", "Região"], ["cid", "Cidade destino"], ["st", "Status"], ["rota", "Rota"],
+  ["reg", "Região"], ["cid", "Cidade destino"], ["rota", "Rota"],
 ];
 const valFiltro = {};
 // filtros de múltipla escolha (vazio = todos)
-const MULTI = [["prod", "Produto", "produtos"], ["uf", "UF destino", "UFs"], ["dep", "Local atual", "locais"]];
-const valMulti = {prod: new Set(), uf: new Set(), dep: new Set()};
+const MULTI = [["prod", "Produto", "produtos"], ["st", "Status", "status"], ["uf", "UF destino", "UFs"], ["dep", "Local atual", "locais"]];
+const valMulti = {prod: new Set(), st: new Set(), uf: new Set(), dep: new Set()};
 // Produto da Cacau Show pela tabela de preço do CT-e (tabela quadro_produto, gravada pelo robô): Ovo ou Panetone; o resto é Linha
 const PROD = new Map();
 async function carregarProdutos() {
@@ -267,7 +267,8 @@ function info() {
   if (!D) { $("info").innerHTML = "Ainda não há dados. Clique em <b>Atualizar</b> para buscar."; return; }
   const g = new Date(D.gerado_em);
   $("info").innerHTML = `Atualizado em <b>${g.toLocaleDateString("pt-BR")} ${g.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})}</b>` +
-    ` por ${esc(D.por || "")} · clientes IBAC, LINDT e Harald (destino SP), sem MG · fretes Pendente + Standby com data do frete de ${dBR(D.periodo.ini)} a ${dBR(D.periodo.fim)}` +
+    ` por ${esc(D.por || "")} · clientes IBAC, LINDT e Harald (destino SP), sem MG · fretes Pendente, Standby e Tratativa com data do frete de ${dBR(D.periodo.ini)} a ${dBR(D.periodo.fim)}`
+    + (D.sem_tratativa ? ` · <b style="color:#c62828">sem Tratativa nesta atualização (ESL lento): clique em Atualizar de novo</b>` : "") +
     ` · ${f0(F.length)} fretes`;
 }
 
@@ -636,7 +637,7 @@ async function atualizar() {
       for (const x of lista) if (x && x.chave) { const k = String(x.chave).trim(); m3.set(k, (m3.get(k) || 0) + (Number(x.m3) || 0)); }
       const {data: {session}} = await sb.auth.getSession();
       d = {gerado_em: new Date().toISOString(), por: session.user.email, periodo: {ini: r.ini, fim: r.fim},
-        segundos: Math.round((Date.now() - t0) / 1000), linhas_esl: linhas.length, nfs_sis: m3.size, cols: COLS,
+        segundos: Math.round((Date.now() - t0) / 1000), sem_tratativa: !!r.parcial, linhas_esl: linhas.length, nfs_sis: m3.size, cols: COLS,
         rows: montar(linhas, m3).filter(r => entraNoQuadro(r[COLS.indexOf("cnpj")], r[COLS.indexOf("ufn")]))};
       etapa = "Guardando";
       const s = await fetch(`${CFG.url}/functions/v1/${FUNCAO}?acao=salvar`, {method: "POST",
