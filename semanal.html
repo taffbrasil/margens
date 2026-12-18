@@ -15,6 +15,7 @@
 .mock select{background:#1b2740;color:#fff;border:0;border-radius:8px;padding:5px 8px}
 h1{font-size:20px;margin:18px 0 2px}h2{font-size:15px;margin:22px 0 10px;color:var(--az2);text-transform:uppercase;letter-spacing:.04em}
 .sub{color:var(--mut);font-size:13px}
+.fotonota{background:#eef4fb;border:1px solid #b9d3ee;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px;color:#1d3d5c}
 .aviso{background:#fff7e0;border:1px solid #f5d27a;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .k{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;border-left:5px solid var(--ne)}
@@ -73,9 +74,10 @@ ul.reg{margin:6px 0 0;padding-left:18px;font-size:13px}ul.reg li{margin:3px 0}
 <h1 id="tit"></h1>
 <div class="sub" id="subt"></div>
 <div class="aviso" id="aviso" hidden></div>
+<div class="fotonota" id="foto" hidden></div>
 
 <h2>Indicadores</h2>
-<h3 class="posh">Posição hoje</h3><div class="kpis pos" id="pos"></div>
+<h3 class="posh" id="posh">Posição hoje</h3><div class="kpis pos" id="pos"></div>
 <h3 class="posh">Semana</h3><div class="kpis" id="kpis"></div>
 
 <h2>Por filial / galpão</h2>
@@ -86,7 +88,7 @@ ul.reg{margin:6px 0 0;padding-left:18px;font-size:13px}ul.reg li{margin:3px 0}
 <h2>Pontos de ação da semana</h2>
 <div class="dois">
   <div class="box"><h3>Viagens no maior prejuízo</h3><div style="overflow-x:auto"><table id="neg"></table></div></div>
-  <div class="box"><h3>Clientes com mais NFs atrasadas em aberto (posição hoje)</h3><div style="overflow-x:auto"><table id="atr"></table></div></div>
+  <div class="box"><h3>Clientes com mais NFs atrasadas em aberto <span id="atrq">(posição hoje)</span></h3><div style="overflow-x:auto"><table id="atr"></table></div></div>
 </div>
 
 <h2>Regras</h2>
@@ -95,7 +97,7 @@ ul.reg{margin:6px 0 0;padding-left:18px;font-size:13px}ul.reg li{margin:3px 0}
 <li><b>Unidades</b>: as mesmas do painel de performance. Longo percurso separado do Galpão 1 (destino fora de SP e das filiais). Viagem emitida por filial fica na filial emissora do manifesto. Dedicado com origem SP: Cacau Show no Galpão 3; SP para SP no galpão do cliente; outras UFs no Longo percurso.</li>
 <li><b>Finalização D+1</b>: NF com ocorrência finalizadora até o dia seguinte à previsão.</li>
 <li><b>Margem</b>: margem das viagens (receita líquida alocada menos custo do carro), sem coletas.</li>
-<li><b>Atualização</b>: números da carga da madrugada. Semanas já fechadas ainda podem mudar quando baixas e custos são lançados depois no ESL.</li>
+<li><b>Atualização</b>: a semana aberta usa a carga da madrugada. A semana fechada fica congelada na foto tirada na segunda às 3h, logo depois da carga; baixas e custos lançados depois no ESL não mudam mais o número dela (aparecem só nas semanas seguintes).</li>
 <li><b>Metas</b>: SLA 95%, finalização D+1 100%, margem 30%, ocupação 50%, faturamento acima da semana anterior, viagens no prejuízo abaixo da semana anterior. NFs em aberto e carros liberados sem meta (farol cinza).</li>
 </ul></div>
 </div>
@@ -105,7 +107,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UN0={"SP · GALPÃO 1":"Galpão 1","LONGO PERCURSO":"Longo percurso","SP · GALPÃO 2":"Galpão 2","SP · GALPÃO 3":"Galpão 3","FILIAL MG":"Filial MG","FILIAL RJ":"Filial RJ","FILIAL BA":"Filial BA","FILIAL MT":"Filial MT","FILIAL PE":"Filial PE"};
 const UNL=u=>UN0[u]||String(u||"(vazio)").toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase());
-let D=null,SEM=[],R={},NEG=[],ATR=[],POS={},CARGA="";
+let D=null,SEM=[],R={},NEG=[],ATR=[],POS={},CARGA="",FOTO="";
 const dm=s=>s.slice(8,10)+"/"+s.slice(5,7);
 const SEMC=i=>dm(SEM[i]);
 const fimSem=s=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+6);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")};
@@ -169,13 +171,13 @@ function posicao(sel){
   let p=0,s=0,t=0;
   Object.entries(POS).forEach(([u,v])=>{if(sel&&u!==sel)return;p+=v[0];s+=v[1];t+=v[2]});
   $("pos").innerHTML=`
-   <div class="k"><div class="t">NFs Pendentes e Stand-by<span class="pill">hoje</span></div><div class="v">${int(p+s)}</div>
+   <div class="k"><div class="t">NFs Pendentes e Stand-by<span class="pill">${FOTO?"na foto":"hoje"}</span></div><div class="v">${int(p+s)}</div>
     <div class="l"><span>Pendentes <b>${int(p)}</b></span><span>Stand-by <b>${int(s)}</b></span></div>
     <div class="bar2" style="height:8px;border-radius:4px;background:#f0b42955;margin-top:8px;overflow:hidden"><i style="display:block;height:100%;background:#2670ab;width:${p+s?p/(p+s)*100:0}%"></i></div></div>
-   <div class="k"><div class="t">NFs em tratativa<span class="pill">hoje</span></div><div class="v">${int(t)}</div>
+   <div class="k"><div class="t">NFs em tratativa<span class="pill">${FOTO?"na foto":"hoje"}</span></div><div class="v">${int(t)}</div>
     <div class="l"><span>${p+s+t?pc(t/(p+s+t)):"n/d"} das NFs paradas</span></div>
     <div class="l"><span>ocorrência aberta, sem previsão de embarque</span></div></div>
-   <p class="posnota">Posição do status no ESL na carga de ${esc(CARGA)}. Não depende da semana escolhida.</p>`;
+   <p class="posnota">${FOTO?`Posição do status no ESL no momento da foto (${esc(FOTO)}).`:`Posição do status no ESL na carga de ${esc(CARGA)}. Não depende da semana escolhida.`}</p>`;
 }
 function render(){
   const sel=$("fUn").value,cl=$("fCl").value,uns=sel?[sel]:Object.keys(R),s=agrega(uns),a=s[7],b=s[6],m4=s.slice(3,7);
@@ -184,6 +186,9 @@ function render(){
   const hoje=new Date(),seg=new Date(hoje);seg.setDate(hoje.getDate()-((hoje.getDay()+6)%7));
   const aberta=new Date(SEM[7]+"T12:00:00")>=new Date(seg.toDateString());
   $("aviso").hidden=!aberta;
+  $("atrq").textContent=FOTO?"(posição na foto)":"(posição hoje)";
+  $("posh").textContent=FOTO?"Posição na foto da semana":"Posição hoje";
+  $("foto").hidden=!FOTO;$("foto").textContent=FOTO?"Semana fechada: números congelados na foto de "+FOTO+".":"";
   $("aviso").innerHTML="Atenção: a semana ainda está aberta. NFs sem baixa e custos ainda não lançados no ESL distorcem SLA e margem. Cobre a média de 4 semanas junto com a semana.";
   posicao(sel);
   $("kpis").innerHTML=IND.map(ind=>{
@@ -226,6 +231,7 @@ async function carrega(){
   $("conteudo").removeAttribute("aria-busy");
   if(error||!data){$("conteudo").hidden=true;return msg("Não foi possível carregar a semana"+(error?": "+error.message:"."),true)}
   D=data;SEM=D.sem||[];R=D.r||{};NEG=D.neg||[];ATR=D.atr||[];POS=D.pos||{};
+  FOTO=D.foto?new Date(D.foto).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
   CARGA=D.carga?new Date(D.carga).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
   const fu=$("fUn"),atual=fu.value;
   fu.innerHTML='<option value="">Filial / galpão: todas</option>'+Object.keys(R).sort((x,y)=>UNL(x).localeCompare(UNL(y),"pt-BR")).map(u=>`<option value="${esc(u)}">${esc(UNL(u))}</option>`).join("");
