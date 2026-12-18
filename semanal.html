@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Acompanhamento semanal · Taff Brasil</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--tx:#0a1120;--mut:#5b6577;--ln:#e3e7ee;--az:#2670ab;--az2:#1e659f;--ok:#0aac23;--at:#f0b429;--rv:#e0483e;--ne:#9aa3b2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.mockX{background:#0a1120;color:#cfe0f3;border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
+.mock b{color:#fff}.tog{display:inline-flex;background:#1b2740;border-radius:20px;padding:3px}
+.tog span{padding:4px 14px;border-radius:16px;cursor:pointer}.tog .on{background:var(--az);color:#fff}
+.mock select{background:#1b2740;color:#fff;border:0;border-radius:8px;padding:5px 8px}
+h1{font-size:20px;margin:18px 0 2px}h2{font-size:15px;margin:22px 0 10px;color:var(--az2);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--mut);font-size:13px}
+.aviso{background:#fff7e0;border:1px solid #f5d27a;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.k{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;border-left:5px solid var(--ne)}
+.k.ok{border-left-color:var(--ok)}.k.at{border-left-color:var(--at)}.k.rv{border-left-color:var(--rv)}
+.k .t{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;display:flex;justify-content:space-between}
+.k .v{font-size:26px;font-weight:700;margin:2px 0}.k .v small{font-size:13px;color:var(--mut);font-weight:500}
+.k .l{display:flex;gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.up{color:var(--ok)}.dn{color:var(--rv)}.eq{color:var(--mut)}
+.pill{font-size:11px;padding:1px 8px;border-radius:10px;background:#eef2f7;color:var(--mut)}
+.pill.ok{background:#e3f6e6;color:#087a19}.pill.at{background:#fff3d1;color:#9a6a00}.pill.rv{background:#fde6e4;color:#b32b22}
+svg.sp{display:block;height:38px}.spa{position:relative;margin-top:6px}
+.spw{position:relative;outline:none;cursor:crosshair;touch-action:pan-y}.spw:focus-visible{outline:2px solid #2670ab;outline-offset:2px;border-radius:6px}
+.spw .spd,.spw .sph{position:absolute;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.spw .sph{width:10px;height:10px;background:#fff;border:2px solid #2670ab}
+.spw .spt{position:absolute;bottom:100%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;margin-bottom:2px}
+.spx{display:flex;justify-content:space-between;font-size:11px;color:#5b6577;margin-top:2px}
+.posh{margin:18px 0 8px;font-size:14px;color:#5b6577;font-weight:600}
+.kpis.pos .bar{height:8px;border-radius:4px;background:#f0b42955;margin-top:8px;overflow:hidden}.kpis.pos .bar i{display:block;height:100%;background:#2670ab}
+.posnota{grid-column:1/-1;margin:0;font-size:12.5px;color:#5b6577}
+*{min-width:0}.box{overflow-x:auto}.tb{max-width:100%;background:var(--card);border:1px solid var(--ln);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--ln)}
+th{background:#f7f9fc;color:var(--mut);font-weight:600;font-size:12px}th:first-child,td:first-child{text-align:left}
+tr.tot td{font-weight:700;background:#f7f9fc}
+td .d{font-size:11px;margin-left:4px}
+.c{display:inline-block;min-width:52px;padding:2px 6px;border-radius:6px}
+.c.ok{background:#e3f6e6}.c.at{background:#fff3d1}.c.rv{background:#fde6e4}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:820px){.dois{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.box h3{margin:0 0 8px;font-size:14px}
+.nota{font-size:12px;color:var(--mut);margin-top:6px}
+ul.reg{margin:6px 0 0;padding-left:18px;font-size:13px}ul.reg li{margin:3px 0}
+
+.bar{position:sticky;top:0;z-index:5;background:#0a1120;color:#cfe0f3;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;font-size:13px}
+.bar b{color:#fff;font-size:15px;margin-right:auto}
+.bar select,.bar button{font:inherit;font-size:13px;background:#1b2740;color:#fff;border:0;border-radius:8px;padding:6px 9px;max-width:100%}
+.bar button{cursor:pointer}.bar button:hover,.bar select:hover{background:#26375a}
+.bar select:focus-visible,.bar button:focus-visible{outline:2px solid #7fb3e6;outline-offset:1px}
+#fCl{max-width:260px}
+#msg{padding:40px 16px;text-align:center;color:var(--mut)}#msg.erro{color:var(--rv)}
+#tab tr[data-u]{cursor:pointer}#tab tr[data-u]:hover td{background:#f4f8fd}
+.cli{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.bar b{flex-basis:100%}#fCl{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Acompanhamento semanal</b>
+  <select id="fSem" aria-label="Semana"></select>
+  <select id="fUn" aria-label="Filial ou galpão"><option value="">Filial / galpão: todas</option></select>
+  <select id="fCl" aria-label="Cliente"><option value="">Cliente: todos</option></select>
+  <button id="bInicio" type="button">Início</button>
+  <button id="bSair" type="button">Sair</button>
+</div>
+<div id="msg">Carregando...</div>
+<div class="wrap" id="conteudo" hidden>
+<h1 id="tit"></h1>
+<div class="sub" id="subt"></div>
+<div class="aviso" id="aviso" hidden></div>
+
+<h2>Indicadores</h2>
+<h3 class="posh">Posição hoje</h3><div class="kpis pos" id="pos"></div>
+<h3 class="posh">Semana</h3><div class="kpis" id="kpis"></div>
+
+<h2>Por filial / galpão</h2>
+<div class="tb"><table id="tab"></table></div>
+<div class="aviso" id="notaCl" hidden>Visão por cliente: faturamento, SLA e NFs são só do cliente; viagens, margem, ocupação e prejuízo são dos carros que levaram carga do cliente (carro inteiro).</div>
+<div class="nota">Cor da célula = farol contra a meta. Seta = variação contra a semana anterior. Clique na linha para filtrar a página pela unidade.</div>
+
+<h2>Pontos de ação da semana</h2>
+<div class="dois">
+  <div class="box"><h3>Viagens no maior prejuízo</h3><div style="overflow-x:auto"><table id="neg"></table></div></div>
+  <div class="box"><h3>Clientes com mais NFs atrasadas em aberto (posição hoje)</h3><div style="overflow-x:auto"><table id="atr"></table></div></div>
+</div>
+
+<h2>Regras</h2>
+<div class="box"><ul class="reg">
+<li><b>Semana</b>: segunda a domingo. SLA, finalização D+1 e NFs em aberto pela <b>data de previsão</b>; faturamento pela emissão do CT-e; viagens pela saída do manifesto. Comparação com a semana anterior e com a média das 4 semanas anteriores.</li>
+<li><b>Unidades</b>: as mesmas do painel de performance. Longo percurso separado do Galpão 1 (destino fora de SP e das filiais). Viagem emitida por filial fica na filial emissora do manifesto. Dedicado com origem SP: Cacau Show no Galpão 3; SP para SP no galpão do cliente; outras UFs no Longo percurso.</li>
+<li><b>Finalização D+1</b>: NF com ocorrência finalizadora até o dia seguinte à previsão.</li>
+<li><b>Margem</b>: margem das viagens (receita líquida alocada menos custo do carro), sem coletas.</li>
+<li><b>Atualização</b>: números da carga da madrugada. Semanas já fechadas ainda podem mudar quando baixas e custos são lançados depois no ESL.</li>
+<li><b>Metas</b>: SLA 95%, finalização D+1 100%, margem 30%, ocupação 50%, faturamento acima da semana anterior, viagens no prejuízo abaixo da semana anterior. NFs em aberto e carros liberados sem meta (farol cinza).</li>
+</ul></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const UN0={"SP · GALPÃO 1":"Galpão 1","LONGO PERCURSO":"Longo percurso","SP · GALPÃO 2":"Galpão 2","SP · GALPÃO 3":"Galpão 3","FILIAL MG":"Filial MG","FILIAL RJ":"Filial RJ","FILIAL BA":"Filial BA","FILIAL MT":"Filial MT","FILIAL PE":"Filial PE"};
+const UNL=u=>UN0[u]||String(u||"(vazio)").toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase());
+let D=null,SEM=[],R={},NEG=[],ATR=[],POS={},CARGA="";
+const dm=s=>s.slice(8,10)+"/"+s.slice(5,7);
+const SEMC=i=>dm(SEM[i]);
+const fimSem=s=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+6);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")};
+const SEMF=i=>dm(SEM[i])+" a "+fimSem(SEM[i]);
+const ND=v=>v==null||!isFinite(v);
+const brl=v=>"R$ "+Math.round(v).toLocaleString("pt-BR"),
+ brk=v=>Math.abs(v)>=1e6?"R$ "+(v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2})+" mi":"R$ "+Math.round(v/1e3).toLocaleString("pt-BR")+" mil",
+ pc=v=>ND(v)?"n/d":(v*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%",
+ int=v=>Math.round(v).toLocaleString("pt-BR");
+
+
+function agrega(uns){
+  uns=uns.filter(u=>R[u]);
+  return SEM.map((_,i)=>{let s=[0,0,0,0,0,0,0,0,0,0,0],ocw=0,ocn=0;
+    uns.forEach(u=>{const r=R[u][i];r.forEach((x,j)=>{if(j!==6)s[j]+=x});if(r[6]>0){ocw+=r[6]*r[5];ocn+=r[5]}});
+    return {fat:s[0],sla:s[1]?s[2]/s[1]:NaN,d1:s[1]?s[3]/s[1]:NaN,ab:s[4],vg:s[5],oc:ocn?ocw/ocn:NaN,neg:s[7],negv:s[8],mg:s[9]?(s[9]-s[10])/s[9]:NaN,pneg:s[5]?s[7]/s[5]:NaN};});
+}
+// definição dos indicadores: chave, título, formato, meta, sentido (1 = maior melhor), tipo de delta
+const IND=[
+ {k:"sla",t:"SLA no prazo",f:pc,meta:.95,dir:1,pp:1},
+ {k:"d1",t:"Finalização até D+1",f:pc,meta:1,dir:1,pp:1},
+ {k:"ab",t:"NFs em aberto (sem baixa)",f:int,meta:null,dir:-1},
+ {k:"mg",t:"Margem das viagens",f:pc,meta:.30,dir:1,pp:1},
+ {k:"fat",t:"Faturamento",f:brk,rel:1,dir:1},
+ {k:"oc",t:"Ocupação média",f:pc,meta:.50,dir:1,pp:1},
+ {k:"vg",t:"Carros liberados",f:int,meta:null,dir:1,extra:s=>"viagens que saíram na semana"},
+ {k:"neg",t:"Viagens no prejuízo",f:int,rel:1,dir:-1,extra:s=>pc(s.pneg)+" das viagens · "+brl(s.negv)},
+];
+// meta fixa (meta) ou relativa à semana anterior (rel): faturamento acima, viagens no prejuízo abaixo
+function temMeta(ind){return ind.rel||ind.meta!=null}
+function farol(ind,v,ant){if(ND(v))return"";
+  if(ind.rel){if(ND(ant))return"";const bom=ind.dir>0?v>ant:v<ant;if(bom)return"ok";const r=ind.dir>0?(ant?v/ant:1):(v?ant/v:1);return r>=.93?"at":"rv";}
+  if(ind.meta==null)return"";const r=ind.dir>0?v/ind.meta:ind.meta/v;return r>=1?"ok":r>=.93?"at":"rv";}
+function metaTxt(ind){return ind.rel?(ind.dir>0?"meta > sem. ant.":"meta < sem. ant."):"meta "+ind.f(ind.meta)}
+function delta(ind,a,b){if(ND(a)||ND(b))return"";const d=ind.pp?(a-b)*100:(b?((a-b)/Math.abs(b))*100:0);
+  const bom=d*ind.dir>0,cls=Math.abs(d)<.05?"eq":bom?"up":"dn",seta=d>0?"▲":d<0?"▼":"■";
+  return `<span class="${cls}">${seta} ${Math.abs(d).toLocaleString("pt-BR",{maximumFractionDigits:1})}${ind.pp?" p.p.":"%"}</span>`;}
+function spark(raw,meta,cls,fmt){const vals=raw.map(v=>ND(v)?0:v);const w=240,h=38,min=Math.min(...vals,meta??Infinity),max=Math.max(...vals,meta??-Infinity),rg=max-min||1;
+  const x=i=>4+i*(w-8)/(vals.length-1),y=v=>h-4-(v-min)/rg*(h-8);
+  const p=vals.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
+  const cor=cls==="ok"?"#0aac23":cls==="at"?"#f0b429":cls==="rv"?"#e0483e":"#2670ab";
+  const pts=vals.map((v,i)=>[(x(i)/w*100).toFixed(2),(y(v)/h*100).toFixed(2),fmt?fmt(raw[i]):String(raw[i])]);
+  const last=pts.at(-1);
+  return `<div class="spw" data-p='${JSON.stringify(pts).replace(/'/g,"&#39;")}' tabindex="0" aria-label="Evolução das últimas ${vals.length} semanas: passe o mouse ou toque para ver cada semana">
+   <div class="spa"><svg class="sp" width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${meta!=null?`<line x1="0" x2="${w}" y1="${y(meta)}" y2="${y(meta)}" stroke="#9aa3b2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`:""}<path d="${p}" fill="none" stroke="#2670ab" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+   <i class="spd" style="left:${last[0]}%;top:${last[1]}%;background:${cor}"></i><i class="sph" hidden></i><span class="spt" hidden></span></div>
+   <div class="spx"><span>${SEMC(0)}</span><span>${SEMF(vals.length-1)}</span></div></div>`;}
+{const pos=(el,ev)=>{const P=JSON.parse(el.dataset.p),r=el.querySelector("svg").getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*100;
+  let i=0;P.forEach((q,j)=>{if(Math.abs(q[0]-fx)<Math.abs(P[i][0]-fx))i=j});show(el,P,i)};
+ const show=(el,P,i)=>{const q=P[i],d=el.querySelector(".sph"),t=el.querySelector(".spt");d.hidden=t.hidden=false;d.style.left=q[0]+"%";d.style.top=q[1]+"%";
+  t.textContent=SEMF(i)+": "+q[2];t.style.left=Math.min(Math.max(+q[0],18),82)+"%";el.dataset.i=i};
+ const hide=el=>{el.querySelector(".sph").hidden=el.querySelector(".spt").hidden=true};
+ document.addEventListener("pointermove",ev=>{const el=ev.target.closest&&ev.target.closest(".spw");document.querySelectorAll(".spw").forEach(o=>{if(o!==el)hide(o)});if(el)pos(el,ev)});
+ document.addEventListener("pointerdown",ev=>{const el=ev.target.closest&&ev.target.closest(".spw");if(el)pos(el,ev)});
+ document.addEventListener("keydown",ev=>{const el=document.activeElement;if(!el||!el.classList||!el.classList.contains("spw")||!["ArrowLeft","ArrowRight"].includes(ev.key))return;
+  ev.preventDefault();const P=JSON.parse(el.dataset.p);let i=el.dataset.i==null?P.length-1:+el.dataset.i;i=Math.max(0,Math.min(P.length-1,i+(ev.key==="ArrowRight"?1:-1)));show(el,P,i)});
+ document.addEventListener("focusout",ev=>{if(ev.target.classList&&ev.target.classList.contains("spw"))hide(ev.target)});}
+
+
+function posicao(sel){
+  let p=0,s=0,t=0;
+  Object.entries(POS).forEach(([u,v])=>{if(sel&&u!==sel)return;p+=v[0];s+=v[1];t+=v[2]});
+  $("pos").innerHTML=`
+   <div class="k"><div class="t">NFs Pendentes e Stand-by<span class="pill">hoje</span></div><div class="v">${int(p+s)}</div>
+    <div class="l"><span>Pendentes <b>${int(p)}</b></span><span>Stand-by <b>${int(s)}</b></span></div>
+    <div class="bar2" style="height:8px;border-radius:4px;background:#f0b42955;margin-top:8px;overflow:hidden"><i style="display:block;height:100%;background:#2670ab;width:${p+s?p/(p+s)*100:0}%"></i></div></div>
+   <div class="k"><div class="t">NFs em tratativa<span class="pill">hoje</span></div><div class="v">${int(t)}</div>
+    <div class="l"><span>${p+s+t?pc(t/(p+s+t)):"n/d"} das NFs paradas</span></div>
+    <div class="l"><span>ocorrência aberta, sem previsão de embarque</span></div></div>
+   <p class="posnota">Posição do status no ESL na carga de ${esc(CARGA)}. Não depende da semana escolhida.</p>`;
+}
+function render(){
+  const sel=$("fUn").value,cl=$("fCl").value,uns=sel?[sel]:Object.keys(R),s=agrega(uns),a=s[7],b=s[6],m4=s.slice(3,7);
+  $("tit").textContent="Semana em foco · "+SEMF(7)+(sel?" · "+UNL(sel):"");
+  $("subt").textContent="Comparação com a semana anterior ("+SEMF(6)+") e com a média das 4 semanas anteriores."+(cl?" Cliente: "+cl+".":"");
+  const hoje=new Date(),seg=new Date(hoje);seg.setDate(hoje.getDate()-((hoje.getDay()+6)%7));
+  const aberta=new Date(SEM[7]+"T12:00:00")>=new Date(seg.toDateString());
+  $("aviso").hidden=!aberta;
+  $("aviso").innerHTML="Atenção: a semana ainda está aberta. NFs sem baixa e custos ainda não lançados no ESL distorcem SLA e margem. Cobre a média de 4 semanas junto com a semana.";
+  posicao(sel);
+  $("kpis").innerHTML=IND.map(ind=>{
+    const v=a[ind.k],ms=m4.map(x=>x[ind.k]).filter(x=>!ND(x)),med=ms.length?ms.reduce((t,x)=>t+x,0)/ms.length:NaN,cls=farol(ind,v,b[ind.k]);
+    const st=!temMeta(ind)?`<span class="pill">sem meta</span>`:`<span class="pill ${cls}">${metaTxt(ind)}</span>`;
+    return `<div class="k ${cls}"><div class="t">${ind.t}${st}</div>
+     <div class="v">${ind.f(v)}${ind.k==="sla"?` <small>${int(a.ab)} NFs em aberto</small>`:""}</div>
+     <div class="l"><span>vs sem. ant. ${delta(ind,v,b[ind.k])}</span><span>média 4 sem. ${ind.f(med)}</span></div>
+     ${ind.extra?`<div class="l">${ind.extra(a)}</div>`:""}
+     ${spark(s.map(x=>x[ind.k]),ind.rel?null:ind.meta,cls,ind.f)}</div>`}).join("");
+  const cols=[IND[0],IND[1],IND[2],IND[3],IND[5],IND[6],IND[4]];
+  const linha=(u,nome,ser,tot)=>{const a=ser[7],b=ser[6];return `<tr class="${tot?"tot":""}"${u?` data-u="${esc(u)}"`:""}><td>${esc(nome)}</td>`+cols.map(ind=>{const cls=farol(ind,a[ind.k],b[ind.k]);
+    return `<td><span class="c ${cls}">${ind.f(a[ind.k])}</span><span class="d">${delta(ind,a[ind.k],b[ind.k])}</span></td>`}).join("")+"</tr>";};
+  const ordem=Object.keys(R).filter(u=>R[u].some(r=>r[0]+r[1]+r[5]>0)).sort((x,y)=>UNL(x).localeCompare(UNL(y),"pt-BR"));
+  $("tab").innerHTML="<tr><th>Unidade</th>"+cols.map(c=>`<th>${c.t}</th>`).join("")+"</tr>"+
+    ordem.map(u=>linha(u,UNL(u),agrega([u]))).join("")+linha("","Total",agrega(Object.keys(R)),1);
+  $("notaCl").hidden=!cl;
+  const ng=NEG.filter(r=>!sel||r[1]===sel).slice(0,8);
+  $("neg").innerHTML="<tr><th>Manifesto</th><th>Unidade</th><th>Operação</th><th>Saída</th><th>Resultado</th></tr>"+
+    (ng.length?ng.map(r=>`<tr><td>${esc(r[0])} <span class="pill">${esc(r[2])}</span></td><td>${esc(UNL(r[1]))}</td><td style="text-align:left">${esc(r[3])}</td><td>${esc(r[4])}</td><td class="dn">${brl(r[5])}</td></tr>`).join("")
+      :`<tr><td colspan="5" style="text-align:left;color:#5b6577">Nenhuma viagem no prejuízo na semana.</td></tr>`);
+  const at=ATR.filter(r=>!sel||r[1]===sel).slice(0,10);
+  $("atr").innerHTML="<tr><th>Cliente</th><th>Unidade</th><th>NFs em aberto</th></tr>"+
+    (at.length?at.map(r=>`<tr><td class="cli" title="${esc(r[0])}">${esc(r[0])}</td><td>${esc(UNL(r[1]))}</td><td>${int(r[2])}</td></tr>`).join("")
+      :`<tr><td colspan="3" style="text-align:left;color:#5b6577">Nenhuma NF atrasada em aberto.</td></tr>`);
+}
+$("tab").addEventListener("click",ev=>{const tr=ev.target.closest("tr[data-u]");if(!tr)return;
+  $("fUn").value=$("fUn").value===tr.dataset.u?"":tr.dataset.u;render();window.scrollTo({top:0,behavior:"smooth"})});
+
+const sb=window.supabase.createClient("https://hwgizanmlkenukanjqko.supabase.co","sb_publishable_RQ-t451IqEjBNbi_149xOw_bINtXKBc",
+  {auth:{persistSession:true,autoRefreshToken:true}});
+const msg=(t,erro)=>{$("msg").textContent=t;$("msg").className=erro?"erro":"";$("msg").hidden=!t};
+$("bSair").onclick=async()=>{await sb.auth.signOut();location.replace("./")};
+$("bInicio").onclick=()=>location.href="./";
+async function carrega(){
+  const w=$("fSem").value,cl=$("fCl").value;
+  msg("Carregando a semana de "+dm(w)+(cl?" ("+cl+")":"")+"...");
+  $("conteudo").setAttribute("aria-busy","true");
+  const {data,error}=await sb.rpc("semanal_dados",{p_semana:w,p_cliente:cl||null});
+  $("conteudo").removeAttribute("aria-busy");
+  if(error||!data){$("conteudo").hidden=true;return msg("Não foi possível carregar a semana"+(error?": "+error.message:"."),true)}
+  D=data;SEM=D.sem||[];R=D.r||{};NEG=D.neg||[];ATR=D.atr||[];POS=D.pos||{};
+  CARGA=D.carga?new Date(D.carga).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
+  const fu=$("fUn"),atual=fu.value;
+  fu.innerHTML='<option value="">Filial / galpão: todas</option>'+Object.keys(R).sort((x,y)=>UNL(x).localeCompare(UNL(y),"pt-BR")).map(u=>`<option value="${esc(u)}">${esc(UNL(u))}</option>`).join("");
+  fu.value=R[atual]?atual:"";
+  const q=new URLSearchParams();q.set("semana",w);if(cl)q.set("cliente",cl);history.replaceState(null,"","?"+q);
+  msg("");$("conteudo").hidden=false;render();
+}
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return location.replace("./");
+  const {data:op,error}=await sb.rpc("semanal_opcoes");
+  if(error||!op)return msg("Acompanhamento semanal indisponível para o seu acesso.",true);
+  const sems=op.semanas||[];
+  $("fSem").innerHTML=sems.map((w,i)=>`<option value="${w}">Sem. ${dm(w)} a ${fimSem(w)}${i===0?" (atual)":""}</option>`).join("");
+  $("fCl").insertAdjacentHTML("beforeend",(op.clientes||[]).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(""));
+  const p=new URLSearchParams(location.search);
+  $("fSem").value=p.get("semana")&&sems.includes(p.get("semana"))?p.get("semana"):(sems[1]||sems[0]);
+  if(p.get("cliente")&&(op.clientes||[]).includes(p.get("cliente")))$("fCl").value=p.get("cliente");
+  $("fSem").onchange=carrega;$("fCl").onchange=carrega;$("fUn").onchange=render;
+  carrega();
+})();
+</script>
+</body>
+</html>
