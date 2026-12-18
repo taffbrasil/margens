@@ -614,7 +614,13 @@ async function atualizar() {
   let peguei = false;
   try {
     const xl = carregaXlsx();
-    const r = await chamar("atualizar");
+    let r = await chamar("atualizar", {passos: 1});
+    // o servidor pede os arquivos ao ESL em passos curtos; enquanto não terminar, pede para continuar
+    while (r.continuar) {
+      peguei = true;
+      etapa = `Pedindo ao ESL (${r.feitos} de ${r.total} arquivos)`;
+      r = await chamar("continuar");
+    }
     let d;
     if (r.recente) d = await chamar("ultimo");
     else if (r.rodando) d = await esperarOutro();
