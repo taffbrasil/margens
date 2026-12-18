@@ -22,6 +22,7 @@ h1{font-size:20px;margin:18px 0 2px}h2{font-size:15px;margin:22px 0 10px;color:v
 .k.ok{border-left-color:var(--ok)}.k.at{border-left-color:var(--at)}.k.rv{border-left-color:var(--rv)}
 .k .t{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;display:flex;justify-content:space-between}
 .k .v{font-size:26px;font-weight:700;margin:2px 0}.k .v small{font-size:13px;color:var(--mut);font-weight:500}
+.k .rs{font-size:11.5px;color:var(--mut);margin-top:6px}
 .k .l{display:flex;gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap}
 .up{color:var(--ok)}.dn{color:var(--rv)}.eq{color:var(--mut)}
 .pill{font-size:11px;padding:1px 8px;border-radius:10px;background:#eef2f7;color:var(--mut)}
@@ -98,6 +99,7 @@ ul.reg{margin:6px 0 0;padding-left:18px;font-size:13px}ul.reg li{margin:3px 0}
 <li><b>Finalização D+1</b>: NF com ocorrência finalizadora até o dia seguinte à previsão.</li>
 <li><b>Margem</b>: margem das viagens (receita líquida alocada menos custo do carro), sem coletas.</li>
 <li><b>Atualização</b>: a semana aberta usa a carga da madrugada. A semana fechada fica congelada na foto tirada na segunda às 3h, logo depois da carga; baixas e custos lançados depois no ESL não mudam mais o número dela (aparecem só nas semanas seguintes).</li>
+<li><b>Responsável</b>: cada card mostra o setor que responde pelo indicador. SLA: Operação. D+1 e NFs em aberto: Controle de entregas. Margem, ocupação, carros liberados e viagens no prejuízo: Programação/Tráfego. Faturamento: Comercial.</li>
 <li><b>Metas</b>: SLA 95%, finalização D+1 100%, margem 30%, ocupação 50%, faturamento acima da semana anterior, viagens no prejuízo abaixo da semana anterior. NFs em aberto e carros liberados sem meta (farol cinza).</li>
 </ul></div>
 </div>
@@ -125,16 +127,16 @@ function agrega(uns){
     uns.forEach(u=>{const r=R[u][i];r.forEach((x,j)=>{if(j!==6)s[j]+=x});if(r[6]>0){ocw+=r[6]*r[5];ocn+=r[5]}});
     return {fat:s[0],sla:s[1]?s[2]/s[1]:NaN,d1:s[1]?s[3]/s[1]:NaN,ab:s[4],vg:s[5],oc:ocn?ocw/ocn:NaN,neg:s[7],negv:s[8],mg:s[9]?(s[9]-s[10])/s[9]:NaN,pneg:s[5]?s[7]/s[5]:NaN};});
 }
-// definição dos indicadores: chave, título, formato, meta, sentido (1 = maior melhor), tipo de delta
+// definição dos indicadores: chave, título, setor responsável (r), formato, meta, sentido (1 = maior melhor), tipo de delta
 const IND=[
- {k:"sla",t:"SLA no prazo",f:pc,meta:.95,dir:1,pp:1},
- {k:"d1",t:"Finalização até D+1",f:pc,meta:1,dir:1,pp:1},
- {k:"ab",t:"NFs em aberto (sem baixa)",f:int,meta:null,dir:-1},
- {k:"mg",t:"Margem das viagens",f:pc,meta:.30,dir:1,pp:1},
- {k:"fat",t:"Faturamento",f:brk,rel:1,dir:1},
- {k:"oc",t:"Ocupação média",f:pc,meta:.50,dir:1,pp:1},
- {k:"vg",t:"Carros liberados",f:int,meta:null,dir:1,extra:s=>"viagens que saíram na semana"},
- {k:"neg",t:"Viagens no prejuízo",f:int,rel:1,dir:-1,extra:s=>pc(s.pneg)+" das viagens · "+brl(s.negv)},
+ {k:"sla",t:"SLA no prazo",r:"Operação",f:pc,meta:.95,dir:1,pp:1},
+ {k:"d1",t:"Finalização até D+1",r:"Controle de entregas",f:pc,meta:1,dir:1,pp:1},
+ {k:"ab",t:"NFs em aberto (sem baixa)",r:"Controle de entregas",f:int,meta:null,dir:-1},
+ {k:"mg",t:"Margem das viagens",r:"Programação/Tráfego",f:pc,meta:.30,dir:1,pp:1},
+ {k:"fat",t:"Faturamento",r:"Comercial",f:brk,rel:1,dir:1},
+ {k:"oc",t:"Ocupação média",r:"Programação/Tráfego",f:pc,meta:.50,dir:1,pp:1},
+ {k:"vg",t:"Carros liberados",r:"Programação/Tráfego",f:int,meta:null,dir:1,extra:s=>"viagens que saíram na semana"},
+ {k:"neg",t:"Viagens no prejuízo",r:"Programação/Tráfego",f:int,rel:1,dir:-1,extra:s=>pc(s.pneg)+" das viagens · "+brl(s.negv)},
 ];
 // meta fixa (meta) ou relativa à semana anterior (rel): faturamento acima, viagens no prejuízo abaixo
 function temMeta(ind){return ind.rel||ind.meta!=null}
@@ -198,6 +200,7 @@ function render(){
      <div class="v">${ind.f(v)}${ind.k==="sla"?` <small>${int(a.ab)} NFs em aberto</small>`:""}</div>
      <div class="l"><span>vs sem. ant. ${delta(ind,v,b[ind.k])}</span><span>média 4 sem. ${ind.f(med)}</span></div>
      ${ind.extra?`<div class="l">${ind.extra(a)}</div>`:""}
+     <div class="rs">Responsável: <b>${esc(ind.r)}</b></div>
      ${spark(s.map(x=>x[ind.k]),ind.rel?null:ind.meta,cls,ind.f)}</div>`}).join("");
   const cols=[IND[0],IND[1],IND[2],IND[3],IND[5],IND[6],IND[4]];
   const linha=(u,nome,ser,tot)=>{const a=ser[7],b=ser[6];return `<tr class="${tot?"tot":""}"${u?` data-u="${esc(u)}"`:""}><td>${esc(nome)}</td>`+cols.map(ind=>{const cls=farol(ind,a[ind.k],b[ind.k]);
