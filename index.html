@@ -258,8 +258,9 @@ const ICO = {
   com: '<path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   semanal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M7 17l3-3 2 2 5-5"/>',
   dia: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2v4M15 2v4M4 10h16"/><path d="M9 15l2 2 4-4"/>',
+  prop: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
 };
-const COR = {painel: "--c1", semanal: "--c3", resumo: "--c2", quadro: "--c3", fin: "--c4", com: "--c5", dia: "--c6"};
+const COR = {painel: "--c1", semanal: "--c3", resumo: "--c2", quadro: "--c3", fin: "--c4", com: "--c5", dia: "--c6", prop: "--c5"};
 function opcao(chave, titulo, desc, meta, acao) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "opc";
@@ -307,6 +308,8 @@ async function abrirInicio() {
     "Atualizado todo dia pelo robô", () => location.href = "comercial.html"));
   if (a.quadro) F.push(() => opcao("quadro", "Quadro de embarque", "Fretes pendentes para montagem de carga.",
     a.quadro_atualizado ? "Última atualização: " + quando(a.quadro_atualizado) : "", () => location.href = "quadro.html"));
+  if (a.comercial) F.push(() => opcao("prop", "Proposta e simulador", "Proposta comercial em PDF a partir da tabela mãe e simulador de frete para o cliente.",
+    "Também como app no celular", () => location.href = "proposta.html"));
   if (a.diaristas) F.push(() => opcao("dia", "Controle de diaristas", "Lançamento diário dos gestores, aprovação da diretoria e relatório por operação.",
     "Lançamento e aprovação", () => location.href = "diaristas.html"));
   SECOES.paineis = P; SECOES.ferramentas = F;
