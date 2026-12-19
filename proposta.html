@@ -478,7 +478,7 @@ window.__appLogin=function(sb){
           </div>
           <div class="pinfo" id="pCliInfo"></div><div class="pinfo" id="pRf"></div>
         </div>
-        <div class="card"><h3>2. Origem e abrangência</h3><div class="sub">De onde sai a carga e para onde a proposta vale</div>
+        <div class="card"><h3>2. Origem e abrangência</h3><div class="sub">De onde sai a carga e para onde a proposta vale (a região Sul não entra na proposta)</div>
           <div class="pform">
             <label>Origem <select id="pOri"></select></label>
             <label>Abrangência <span class="recs" id="pModo"><label><input type="radio" name="pModo" value="br" checked>Brasil todo</label><label><input type="radio" name="pModo" value="raios">Escolher raios</label></span></label>
@@ -937,7 +937,10 @@ async function carregaMae(){
   if(e2)throw e2;
   const O={};for(const x of t){(O[x.origem]=O[x.origem]||{})[x.regiao]={min:+x.minimo||0,kg:+x.rs_kg||0,adv:+x.adv_pct||0,gris:+x.gris_pct||0,pf:+x.ped_fracao_valor||0,pp:+x.ped_fracao_peso||100,ent:+x.entrega||0,...raio(x.regiao)}}
   const CID={};for(const x of c)(CID[x.regiao]=CID[x.regiao]||[]).push(x.cidade+'/'+x.uf);
-  MAE={nome:mae,O,CID,val:t[0]&&t[0].valida_ate};return MAE}
+  MAE={nome:mae,O,CID,val:t[0]&&t[0].valida_ate};MAE.P=semSul(O);return MAE}
+// a Proposta não oferece a região Sul (PR, SC, RS) (decisão do Felipe, 19/12/2026); o Simulador continua com tudo
+const UF_FORA=new Set(['PR','SC','RS']);
+function semSul(O){const P={};for(const [o,R] of Object.entries(O)){const q={};for(const [r,m] of Object.entries(R))if(!UF_FORA.has(m.uf))q[r]=m;if(Object.keys(q).length)P[o]=q}return P}
 // ----- estilos do documento da proposta e do cartão da simulação (na tela e na impressão)
 const PDOC_CSS=`.pdoc{background:#fff;color:#1d2433;border-radius:10px;overflow:auto;padding:28px 32px;font-size:11.5px;line-height:1.4;box-shadow:0 18px 50px rgba(0,0,0,.3)}
 .pdoc h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#1f4fd1;margin:18px 0 6px;border-bottom:1px solid #d5dbe7;padding-bottom:4px}
@@ -1052,7 +1055,7 @@ function cent(x,cima){return cima?Math.ceil(x*100-1e-6)/100:Math.round(x*100)/10
 function abaixo(v,mae){return v<cent(mae*(1+LIM_FP),true)-0.001}
 // linhas da proposta: valores da mãe com ajuste geral e edições por raio
 function linhas(){
-  const O=MAE.O[PR.ori]||{},regs=PR.modo==='br'?Object.keys(O):PR.sel.filter(r=>O[r]);
+  const O=MAE.P[PR.ori]||{},regs=PR.modo==='br'?Object.keys(O):PR.sel.filter(r=>O[r]);
   const f=1+(num(PR.aj)||0)/100,g=(v,m)=>{const x=num(v);return x==null?m:x};
   return regs.map(r=>{const m=O[r],e=PR.ed[r]||{};
     const kg=e.kg!=null?e.kg:cent(m.kg*f,f<1),pm=e.pm!=null?e.pm:pmMae(m),min=minDe(pm,kg,cent(m.min*f,f<1));
@@ -1072,9 +1075,9 @@ async function abaPro(){
   proDesenha()}
 function proLiga(){
   $('#pMae').textContent=MAE.nome+(MAE.val?' · válida até '+MAE.val.split('-').reverse().join('/'):'');
-  const oris=Object.keys(MAE.O).sort((a,b)=>Object.keys(MAE.O[b]).length-Object.keys(MAE.O[a]).length);
-  if(!MAE.O[PR.ori])PR.ori=oris[0];
-  $('#pOri').innerHTML=oris.map(o=>`<option value="${esc(o)}">${esc(o)} · ${Object.keys(MAE.O[o]).length} raios</option>`).join('');
+  const oris=Object.keys(MAE.P).sort((a,b)=>Object.keys(MAE.P[b]).length-Object.keys(MAE.P[a]).length);
+  if(!MAE.P[PR.ori])PR.ori=oris[0];
+  $('#pOri').innerHTML=oris.map(o=>`<option value="${esc(o)}">${esc(o)} · ${Object.keys(MAE.P[o]).length} raios</option>`).join('');
   const liga=(id,k,fmt)=>{const i=$(id);i.value=PR[k]??'';i.oninput=()=>{if(fmt){const v=fmt(i.value);if(v!==i.value)i.value=v}PR[k]=i.value;prGrava();proDesenha(k)}};
   liga('#pCnpj','cnpj',cnpjFmt);liga('#pNome','nome');liga('#pCont','cont');liga('#pMail','mail');liga('#pFone','fone');liga('#pIe','ie');liga('#pEnd','end');liga('#pAj','aj');$('#pAj').addEventListener('input',()=>document.querySelectorAll('#t-pro .pqb button').forEach(b=>b.classList.toggle('on',num(b.dataset.aj)===(num(PR.aj)||0))));liga('#pAdv','adv');liga('#pGris','gris');liga('#pPed','ped');liga('#pEnt','ent');
   const vs=(CD.vendedores||[]).filter(v=>!/^(conta da casa|sem vendedor)$/i.test(v)).sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -1097,7 +1100,7 @@ function proLiga(){
   $('#pSalvar').onclick=proGravar}
 function proValida(){if(so(PR.cnpj)&&!cnpjOk(PR.cnpj))return'CNPJ inválido: corrija ou deixe em branco.';if(String(PR.nome).trim().length<3)return'Informe a razão social do cliente.';if(!PR.ven)return'Escolha o vendedor.';if(!String(window.__USU||'').trim())return'Não foi possível identificar o usuário pelo login. Saia e entre de novo.';if(!linhas().length)return'Escolha pelo menos um raio.';return''}
 function proBusca(){const q=nmz($('#pBusca').value);const out=$('#pBuscaRes');if(q.length<3){out.innerHTML='';return}
-  const O=MAE.O[PR.ori]||{},res=[];
+  const O=MAE.P[PR.ori]||{},res=[];
   for(const [r,cs] of Object.entries(MAE.CID)){if(!O[r])continue;for(const c of cs)if(nmz(c).includes(q))res.push([c,r])}
   res.sort((a,b)=>a[0].localeCompare(b[0])||O[a[1]].ini-O[b[1]].ini);
   out.innerHTML=res.length?res.slice(0,30).map(([c,r])=>`<div data-r="${esc(r)}"><span>${esc(c)}</span><span class="mu">${esc(O[r].uf+' · '+O[r].nome+(O[r].km?' · '+O[r].km:''))}${PR.sel.includes(r)?' ✓':''}</span></div>`).join(''):'<div>Nenhuma cidade dos raios desta origem.</div>';
@@ -1113,7 +1116,7 @@ function proDesenha(k){
   else{inf.className='pinfo';inf.textContent='';if(RF.cnpj){RF={};$('#pRf').textContent=''}}
   if(['cnpj','nome','cont','mail','fone','ie','end'].includes(k))return;
   // abrangência
-  const O=MAE.O[PR.ori]||{},rs=Object.keys(O);
+  const O=MAE.P[PR.ori]||{},rs=Object.keys(O);
   $('#pRaios').hidden=PR.modo!=='raios';
   if(PR.modo==='raios'){
     const porUf={};for(const r of rs)(porUf[O[r].uf]=porUf[O[r].uf]||[]).push(r);
