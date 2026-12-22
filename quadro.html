@@ -236,7 +236,11 @@ function grupoCliente(cnpj, ufn) { // grupo do cliente, ou "" se o frete fica fo
   }
   return "";
 }
-const entraNoQuadro = (cnpj, ufn) => !!grupoCliente(cnpj, ufn) && !UF_FORA.includes(ufn);
+const raizCnpj = c => String(c || "").padStart(14, "0").slice(0, 8);
+const RAIZES = new Set(CLIENTES.flatMap(r => r.cnpjs ? r.cnpjs.map(raizCnpj) : [r.raiz]));
+// Clientes da Filial BA: quem não está em CLIENTES entra quando o frete é da Filial BA no Sis (ver montar). Quem está segue só a regra de CLIENTES
+const GRUPO_BA = "FILIAL BA";
+const grupoFrete = (cnpj, ufn, sis) => RAIZES.has(raizCnpj(cnpj)) ? (UF_FORA.includes(ufn) ? "" : grupoCliente(cnpj, ufn)) : sis === "Filial BA" ? GRUPO_BA : "";
 const valCli = new Set(); // clientes marcados (vazio = todos)
 const CLI_PADRAO = "IBAC"; // ao abrir, já vêm marcados os clientes do grupo IBAC (IBAC e IBAE)
 let padraoFeito = false;
@@ -255,9 +259,10 @@ function marcarSisPadrao() { // só marca unidade que existe nos dados: sem o M�
   for (const v of tem) valMulti.sis.add(v);
   return tem.length > 0;
 }
+const abreComBa = () => sisPadrao.includes("Filial BA"); // quem abre na Filial BA já vê também os outros clientes dela
 function clientesPadrao() {
   valCli.clear();
-  for (const f of F) if (f.grp === CLI_PADRAO) valCli.add(f.cli);
+  for (const f of F) if (f.grp === CLI_PADRAO || (f.grp === GRUPO_BA && abreComBa())) valCli.add(f.cli);
 }
 
 // ------------------------------------------------------------ dados
@@ -274,12 +279,13 @@ async function chamar(acao, extra = {}) {
 function carregar(d) {
   if (!d || d.vazio || !d.rows) { D = null; F = []; return; }
   D = d;
+  const antes = new Set(F.map(f => f.cli));
   const ix = Object.fromEntries(d.cols.map((c, i) => [c, i]));
-  F = d.rows.filter(r => entraNoQuadro(r[ix.cnpj], r[ix.ufn])).map(r => {
+  F = d.rows.filter(r => grupoFrete(r[ix.cnpj], r[ix.ufn], r[ix.sis])).map(r => {
     const o = {}; for (const c in ix) o[c] = r[ix[c]];
     o.dias = diasAte(o.pz);
     o.ent = (o.ddoc || o.dest || "") + "";
-    o.grp = grupoCliente(o.cnpj, o.ufn);
+    o.grp = grupoFrete(o.cnpj, o.ufn, o.sis);
     o.prod = PROD.get(String(o.id)) || "Linha";
     if (!o.sis) o.sis = o.m3 === null || o.m3 === undefined ? "Fora do Sis" : "Galpão 3"; // quadro guardado antes da Filial BA
     if (o.uf === "SP") o.reg = "SP"; // como no BI: SP não separa capital e interior
@@ -287,6 +293,7 @@ function carregar(d) {
   });
   for (const id of [...sel]) if (!F.some(f => f.id === id)) sel.delete(id);
   if (!padraoFeito && F.length) { clientesPadrao(); padraoFeito = true; }
+  else if (valCli.size && abreComBa()) for (const f of F) if (f.grp === GRUPO_BA && !antes.has(f.cli)) valCli.add(f.cli); // cliente que chegou agora
   if (!sisFeito && sisPadrao.length && F.length) sisFeito = marcarSisPadrao();
 }
 
@@ -294,7 +301,7 @@ function info() {
   if (!D) { $("info").innerHTML = "Ainda não há dados. Clique em <b>Atualizar</b> para buscar."; return; }
   const g = new Date(D.gerado_em);
   $("info").innerHTML = `Atualizado em <b>${g.toLocaleDateString("pt-BR")} ${g.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})}</b>` +
-    ` por ${esc(D.por || "")} · clientes IBAC, LINDT e Harald (destino SP), sem MG · fretes Pendente, Standby e Tratativa com data do frete de ${dBR(D.periodo.ini)} a ${dBR(D.periodo.fim)}`
+    ` por ${esc(D.por || "")} · clientes IBAC, LINDT e Harald (destino SP), sem MG, e os demais clientes do Sis da Filial BA · fretes Pendente, Standby e Tratativa com data do frete de ${dBR(D.periodo.ini)} a ${dBR(D.periodo.fim)}`
     + (D.sem_tratativa ? ` · <b style="color:#c62828">sem Tratativa nesta atualização (ESL lento): clique em Atualizar de novo</b>` : "")
     + (D.sem_m3_ba ? ` · <b style="color:#c62828">sem o M³ da Filial BA nesta atualização (WMS da BA não respondeu): clique em Atualizar de novo</b>` : "") +
     ` · ${f0(F.length)} fretes`;
@@ -610,8 +617,12 @@ async function buscarM3Ba() {
   finally { clearTimeout(tm); }
 }
 
+// Emitentes das notas que o Sis da Filial BA conhece (raiz do CNPJ, posições 7 a 14 da chave), fora os que já têm regra em CLIENTES
+const clientesDoSis = m3ba => [...new Set([...m3ba.keys()].filter(c => c.length === 44).map(c => c.slice(6, 14)))].filter(r => Number(r) && !RAIZES.has(r)); // há chave zerada no Sis
+
 // m3 = unidade principal; m3ba = Filial BA. Nota nas duas unidades nunca soma: destino BA usa a da BA, os demais a principal
-function montar(linhas, m3, m3ba) {
+function montar(linhas, m3, m3ba, clientesBa) {
+  const daBa = new Set(clientesBa);
   const fretes = new Map();
   for (const l of linhas) {
     const id = inteiro(l["Id_Movimento"]) || `${inteiro(l["CT-e/Número"])}|${txt(l["NF"])}`;
@@ -654,6 +665,8 @@ function montar(linhas, m3, m3ba) {
   const rows = [];
   for (const f of fretes.values()) {
     f.qnf = Math.max(f._ch.size, f.nfs ? f.nfs.split(/\s*,\s*/).filter(Boolean).length : 0, 1);
+    // cliente do Sis da Filial BA com destino BA é carga da filial mesmo quando a nota não está no Sis (fica sem M³ e entra no alerta)
+    if (f.sis === "Fora do Sis" && f.uf === "BA" && daBa.has(raizCnpj(f.cnpj))) f.sis = "Filial BA";
     if (f.m3 !== null) f.m3 = Math.round(f.m3 * 10000) / 10000;
     rows.push(COLS.map(c => f[c]));
   }
@@ -716,10 +729,11 @@ async function atualizar() {
         linhas.push(...XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval: null}));
       }
       const m3 = mapaM3(sis), m3ba = sisBa || new Map();
+      const clientesBa = sisBa ? clientesDoSis(m3ba) : (D && D.clientes_ba) || []; // Sis da BA fora do ar: usa os clientes da última vez
       const {data: {session}} = await sb.auth.getSession();
       d = {gerado_em: new Date().toISOString(), por: session.user.email, periodo: {ini: r.ini, fim: r.fim},
-        segundos: Math.round((Date.now() - t0) / 1000), sem_tratativa: !!r.parcial, sem_m3_ba: !sisBa, linhas_esl: linhas.length, nfs_sis: m3.size, nfs_sis_ba: m3ba.size, cols: COLS,
-        rows: montar(linhas, m3, m3ba).filter(r => entraNoQuadro(r[COLS.indexOf("cnpj")], r[COLS.indexOf("ufn")]))};
+        segundos: Math.round((Date.now() - t0) / 1000), sem_tratativa: !!r.parcial, sem_m3_ba: !sisBa, linhas_esl: linhas.length, nfs_sis: m3.size, nfs_sis_ba: m3ba.size, clientes_ba: clientesBa, cols: COLS,
+        rows: montar(linhas, m3, m3ba, clientesBa).filter(r => grupoFrete(r[COLS.indexOf("cnpj")], r[COLS.indexOf("ufn")], r[COLS.indexOf("sis")]))};
       etapa = "Guardando";
       const s = await fetch(`${CFG.url}/functions/v1/${FUNCAO}?acao=salvar`, {method: "POST",
         headers: {Authorization: "Bearer " + session.access_token, apikey: CFG.chave, "Content-Type": "application/json"},
