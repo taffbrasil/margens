@@ -201,6 +201,10 @@ tr.click{cursor:pointer}
 .finbar label.chk{flex-direction:row;align-items:center;gap:6px;align-self:end;height:34px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
 .finbar label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
 .fin-hm td{white-space:nowrap}
+.basebar{align-items:center}
+.basebar .sub{flex:1 1 260px;color:var(--ink2);font-size:12px}
+.fin-hm tfoot td{position:static;border-top:0}
+.fin-hm tfoot tr:first-child td{border-top:2px solid var(--axis)}
 tfoot td{position:sticky;bottom:0;background:var(--surface2)!important;font-weight:700;border-top:2px solid var(--axis);border-bottom:0;z-index:1}
 .neg{color:var(--badtxt)}
 .lnk{color:inherit;text-decoration:underline;text-decoration-color:var(--ink2);text-underline-offset:2px}
@@ -345,9 +349,10 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     <nav id="cNav"><button data-t="ven" class="on">Vendedores</button><button data-t="car">Carteira</button><button data-t="nov">Novos clientes</button><button data-t="fil">UF destino</button><button data-t="tab">Tabelas x mãe</button></nav>
     <p class="note" id="cNota" style="margin-top:12px"></p>
     <section class="tab on" id="t-ven">
+      <div class="finbar basebar"><div class="recs" id="cBase" role="radiogroup" aria-label="Base do % dos vendedores"><label title="% de cada vendedor sobre o faturamento só dos vendedores: a soma dá 100%"><input type="radio" name="base" value="ven" checked>% entre vendedores</label><label title="% de cada vendedor sobre todo o faturamento da empresa, com conta da casa e sem vendedor"><input type="radio" name="base" value="emp">% do total da empresa</label></div><span class="sub" id="sBase"></span></div>
       <div class="kpis" id="kVen"></div>
-      <div class="card"><h3>Clientes por vendedor, mês a mês</h3><div class="sub">Quantidade de clientes com faturamento no mês · na legenda, % de cada vendedor no faturamento do período · passe o mouse para ver o % de cada mês</div><div class="legend" id="lgVen"></div><div class="chart" id="gVen"></div></div>
-      <div class="card"><h3>Quem vendeu mais em cada mês</h3><div class="sub">% de cada vendedor no faturamento dos vendedores no mês (sem conta da casa e sem vendedor) · a cor mais forte é o líder do mês · clique num vendedor para abrir a carteira dele</div><div class="tbl-wrap" id="tVenM"></div></div>
+      <div class="card"><h3>Clientes por vendedor, mês a mês</h3><div class="sub">Quantidade de clientes com faturamento no mês · na legenda, % do faturamento do período na base escolhida acima · passe o mouse para ver o % de cada mês</div><div class="legend" id="lgVen"></div><div class="chart" id="gVen"></div></div>
+      <div class="card"><h3>Quem vendeu mais em cada mês</h3><div class="sub"><span id="sVenM"></span> · a cor mais forte é o líder do mês · clique num vendedor para abrir a carteira dele</div><div class="tbl-wrap" id="tVenM"></div></div>
       <div class="card"><h3>Ranking de vendedores no período</h3><div class="sub" id="sVen"></div><div class="tbl-wrap" id="tVen"></div></div>
     </section>
     <section class="tab" id="t-car">
@@ -529,6 +534,7 @@ function prepara(){
   op($('#cCarV'),vs.filter(x=>x[1]!=='Casa').concat(vs.filter(x=>x[1]==='Casa')));
   {const tf=new Map();for(const r of CD.R)if(!isC(r.v))tf.set(r.v,(tf.get(r.v)||0)+r.fat);const tp=[...tf].sort((a,b)=>b[1]-a[1])[0];if(tp)$('#cCarV').value=tp[0]}
   ['#cDe','#cAte','#cFil','#cVen','#cCasa','#cCarV','#cCarP','#cCarA'].forEach(s=>$(s).onchange=()=>com());
+  $('#cBase').onchange=()=>com();
   $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();$('#cTabV').onchange=()=>com();$('#cTabP').onchange=()=>com();
   $('#cNav').querySelectorAll('button').forEach(b=>b.onclick=()=>{ABA=b.dataset.t;$('#cNav').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+ABA));com()});
@@ -552,7 +558,15 @@ function com(){
   else abaTab(F)}
 var F_=null;
 function porVend(rows){const g=new Map();for(const r of rows){let o=g.get(r.v);if(!o){o={v:r.v,nome:CD.vendedores[r.v],fat:0,ctes:0,com:0,fp:0,cli:new Set(),nov:new Set()};g.set(r.v,o)}o.fat+=r.fat;o.ctes+=r.ctes;o.com+=r.com;o.fp+=r.fp;o.cli.add(r.c);if(r.novo)o.nov.add(r.c+'|'+r.m)}return g}
+// base do % dos vendedores: 'ven' = só o faturamento dos vendedores; 'emp' = toda a empresa (com conta da casa e sem vendedor).
+// Segue período e filial, mas não o filtro de vendedor nem a caixa da conta da casa: eles mudam o que aparece, não o tamanho da base
+function baseVend(F){
+  const emp=$('#cBase input:checked').value==='emp',vend={},total={};let tv=0,te=0;
+  for(const r of CD.R){if(r.m<F.de||r.m>F.ate||(F.f!=null&&r.f!==F.f))continue;
+    total[r.m]=(total[r.m]||0)+r.fat;te+=r.fat;if(!isC(r.v)){vend[r.m]=(vend[r.m]||0)+r.fat;tv+=r.fat}}
+  return{emp,vend,total,tv,te,mes:emp?total:vend,per:emp?te:tv}}
 function abaVen(F,rows,T,TP,ms,vs){
+  const B=baseVend(F),div=(a,b)=>b?a/b:null;
   const casa=rows.filter(r=>r.v===CD.CASA).reduce((a,r)=>a+r.fat,0),cc=rows.filter(r=>r.v===CD.CC).reduce((a,r)=>a+r.fat,0);
   // sem R$ no Comercial: com o total e a % daria para calcular o valor de cada vendedor
   const vfat=TP&&TP.fat?T.fat/TP.fat-1:null;
@@ -568,25 +582,31 @@ function abaVen(F,rows,T,TP,ms,vs){
   if(temCasa)ser.push({name:'Sem vendedor',color:'--axis',k:x=>x===CD.CASA});
   const val=(m,s)=>rows.reduce((a,r)=>a+(r.m===m&&s.k(r.v)?r.fat:0),0);
   const ncli=(m,s)=>{const c=new Set();for(const r of rows)if(r.m===m&&s.k(r.v))c.add(r.c);return c.size};
-  const fatM=ms.map(m=>rows.reduce((a,r)=>a+(r.m===m?r.fat:0),0)),cliM=ms.map(m=>new Set(rows.filter(r=>r.m===m).map(r=>r.c)).size);
-  const S=ser.map(s=>{const f=ms.map(m=>val(m,s)),ft=f.reduce((a,b)=>a+b,0);return{name:s.name,color:s.color,values:ms.map(m=>ncli(m,s)),fat:f,share:T.fat?ft/T.fat:null}});
-  legend($('#lgVen'),S.map(s=>({...s,name:`${s.name} · ${P(s.share)}`})));
-  bars($('#gVen'),ms.map(mlbl),S,{stacked:true,fmt:I,ml:48,tip:i=>`<b>${mlbl(ms[i])}</b>`+S.filter(s=>s.values[i]).map(s=>tr(esc(s.name),I(s.values[i])+' clientes · '+P(fatM[i]?s.fat[i]/fatM[i]:null)+' do fat.')).join('')+tr('Total',I(cliM[i])+' clientes')});
+  const cliM=ms.map(m=>new Set(rows.filter(r=>r.m===m).map(r=>r.c)).size);
+  // na base "entre vendedores", conta da casa e sem vendedor não têm %: ficam fora da base
+  const S=ser.map(s=>{const f=ms.map(m=>val(m,s)),ft=f.reduce((a,b)=>a+b,0),fora=!B.emp&&(s.k(CD.CC)||s.k(CD.CASA));return{name:s.name,color:s.color,values:ms.map(m=>ncli(m,s)),fat:f,fora,share:fora?null:div(ft,B.per)}});
+  legend($('#lgVen'),S.map(s=>({...s,name:s.fora?s.name:`${s.name} · ${P(s.share)}`})));
+  bars($('#gVen'),ms.map(mlbl),S,{stacked:true,fmt:I,ml:48,tip:i=>`<b>${mlbl(ms[i])}</b>`+S.filter(s=>s.values[i]).map(s=>tr(esc(s.name),I(s.values[i])+' clientes'+(s.fora?'':' · '+P(div(s.fat[i],B.mes[ms[i]]))+' do fat.'))).join('')+tr('Total',I(cliM[i])+' clientes')});
   // matriz vendedor x mês
   const cel=new Map();for(const r of rows){const k=r.v+'|'+r.m;cel.set(k,(cel.get(k)||0)+r.fat)}
   const lider={};for(const m of ms){let b=null,bv=0;for(const o of ord){if(isC(o.v))continue;const v=cel.get(o.v+'|'+m)||0;if(v>bv){bv=v;b=o.v}}lider[m]=b}
   // % de cada vendedor no faturamento do mês (sem R$: um vendedor não vê o valor do outro)
-  // base = faturamento só dos vendedores (sem conta da casa e sem vendedor): a soma dos vendedores dá 100%
-  const fm={};for(const r of rows)if(!isC(r.v))fm[r.m]=(fm[r.m]||0)+r.fat;const TV=rows.reduce((a,r)=>a+(isC(r.v)?0:r.fat),0);const sh=(v,m)=>fm[m]?(cel.get(v+'|'+m)||0)/fm[m]:0;
+  const sh=(v,m)=>div(cel.get(v+'|'+m)||0,B.mes[m])||0;
+  const pv=div(B.tv,B.te),pc=div(B.te-B.tv,B.te);
+  $('#sBase').textContent=B.emp?`Base: toda a empresa. Vendedores somam ${P(pv)}; conta da casa e sem vendedor, ${P(pc)}.`:'Base: só o faturamento dos vendedores, que soma 100%.';
+  $('#sVenM').textContent=B.emp?'% de cada vendedor no faturamento total da empresa no mês (com conta da casa e sem vendedor na base)':'% de cada vendedor no faturamento dos vendedores no mês (sem conta da casa e sem vendedor)';
+  // no total da empresa a soma dos vendedores não dá 100%: o rodapé mostra o que falta
+  const pe=(n,f,t)=>`<tr><td class="txt">${n}</td>${ms.map(m=>`<td>${P(div(f(m),B.total[m]))}</td>`).join('')}<td>${P(div(t,B.te))}</td></tr>`;
+  const rod=B.emp?`<tfoot>${pe('Soma dos vendedores',m=>B.vend[m]||0,B.tv)}${pe('Conta da casa e sem vendedor',m=>(B.total[m]||0)-(B.vend[m]||0),B.te-B.tv)}${pe('Total da empresa',m=>B.total[m],B.te)}</tfoot>`:'';
   let mx=0;for(const o of ord)if(!isC(o.v))for(const m of ms)mx=Math.max(mx,sh(o.v,m));
   $('#tVenM').innerHTML=`<table class="fin-hm"><thead><tr><th class="txt">Vendedor</th>${ms.map(m=>`<th>${mlbl(m)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ord.filter(o=>!isC(o.v)).map(o=>`<tr class="click" data-v="${o.v}"><td class="txt">${esc(o.nome)}</td>${ms.map(m=>{const v=sh(o.v,m),a=!isC(o.v)&&mx?Math.round(5+55*v/mx):0,l=lider[m]===o.v;
-    return`<td style="${a?`background:color-mix(in srgb,var(--s1) ${a}%,transparent);`:''}${l?'font-weight:700;box-shadow:inset 0 0 0 2px var(--s1)':''}" title="${l?'Líder do mês':''}">${v?P(v):'–'}</td>`}).join('')}<td><b>${P(TV?o.fat/TV:null)}</b></td></tr>`).join('')}</tbody></table>`;
+    return`<td style="${a?`background:color-mix(in srgb,var(--s1) ${a}%,transparent);`:''}${l?'font-weight:700;box-shadow:inset 0 0 0 2px var(--s1)':''}" title="${l?'Líder do mês':''}">${v?P(v):'–'}</td>`}).join('')}<td><b>${P(div(o.fat,B.per))}</b></td></tr>`).join('')}</tbody>${rod}</table>`;
   $('#tVenM').querySelectorAll('tr[data-v]').forEach(tr=>tr.onclick=()=>abreCarteira(+tr.dataset.v));
   const PA=anterior(F),gp=PA?porVend(CD.R.filter(PA.ok)):new Map();
-  const d=ord.filter(o=>!isC(o.v)).map(o=>({v:o.v,nome:o.nome,fat:o.fat,part:TV?o.fat/TV:null,ctes:o.ctes,cli:o.cli.size,nov:o.nov.size,ticket:o.ctes?o.fat/o.ctes:null,com:o.com,pcom:o.fat?o.com/o.fat:null,var:gp.has(o.v)?pct(o.fat,gp.get(o.v).fat):null}));
-  $('#sVen').textContent=`${I(d.length)} vendedores · % sobre o faturamento só dos vendedores (sem conta da casa e sem vendedor) · variação contra os ${ms.length} meses anteriores · clique para abrir a carteira`;
-  table($('#tVen'),[{k:'nome',l:'Vendedor',txt:1},{k:'part',l:'% do faturamento',f:P},{k:'var',l:'Var.',f:dPill},{k:'ctes',l:'CT-es',f:I},{k:'cli',l:'Clientes',f:I},{k:'nov',l:'Novos',f:I},{k:'pcom',l:'% com.',f:P}],
-    d,{sort:'part',limNote:'',onClick:r=>abreCarteira(r.v),total:x=>({nome:'Total',part:x.reduce((a,r)=>a+(r.part||0),0),ctes:x.reduce((a,r)=>a+r.ctes,0)})})}
+  const d=ord.filter(o=>!isC(o.v)).map(o=>({v:o.v,nome:o.nome,fat:o.fat,part:div(o.fat,B.per),ctes:o.ctes,cli:o.cli.size,nov:o.nov.size,ticket:o.ctes?o.fat/o.ctes:null,com:o.com,pcom:o.fat?o.com/o.fat:null,var:gp.has(o.v)?pct(o.fat,gp.get(o.v).fat):null}));
+  $('#sVen').textContent=`${I(d.length)} vendedores · ${B.emp?'% sobre o faturamento total da empresa (com conta da casa e sem vendedor na base)':'% sobre o faturamento só dos vendedores (sem conta da casa e sem vendedor)'} · variação contra os ${ms.length} meses anteriores · clique para abrir a carteira`;
+  table($('#tVen'),[{k:'nome',l:'Vendedor',txt:1},{k:'part',l:B.emp?'% da empresa':'% entre vendedores',f:P},{k:'var',l:'Var.',f:dPill},{k:'ctes',l:'CT-es',f:I},{k:'cli',l:'Clientes',f:I},{k:'nov',l:'Novos',f:I},{k:'pcom',l:'% com.',f:P}],
+    d,{sort:'part',limNote:'',onClick:r=>abreCarteira(r.v),total:x=>({nome:B.emp?'Soma dos vendedores':'Total',part:x.reduce((a,r)=>a+(r.part||0),0),ctes:x.reduce((a,r)=>a+r.ctes,0)})})}
 function abreCarteira(v){$('#cCarV').value=v;$('#cNav').querySelector('[data-t="car"]').click()}
 function abaCar(F,ms){
   const v=+$('#cCarV').value,H=CD.hoje,dias=d=>d?Math.round((Date.parse(H)-Date.parse(d))/864e5):null;
