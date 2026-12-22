@@ -201,8 +201,7 @@ tr.click{cursor:pointer}
 .finbar label.chk{flex-direction:row;align-items:center;gap:6px;align-self:end;height:34px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
 .finbar label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
 .fin-hm td{white-space:nowrap}
-.basebar{align-items:center}
-.basebar .sub{flex:1 1 260px;color:var(--ink2);font-size:12px}
+.finbar .recs{align-self:end}
 .fin-hm tfoot td{position:static;border-top:0}
 .fin-hm tfoot tr:first-child td{border-top:2px solid var(--axis)}
 tfoot td{position:sticky;bottom:0;background:var(--surface2)!important;font-weight:700;border-top:2px solid var(--axis);border-bottom:0;z-index:1}
@@ -344,12 +343,13 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     <div class="finbar">
       <label>De <select id="cDe"></select></label><label>Até <select id="cAte"></select></label>
       <label>Filial <select id="cFil"></select></label><label>Vendedor <select id="cVen"></select></label>
-      <label class="chk" title="Conta da casa (clientes definidos pela gestão) e CT-es sem vendedor"><input type="checkbox" id="cCasa" checked>Incluir conta da casa e sem vendedor</label>
+      <div class="recs" id="cBase" role="radiogroup" aria-label="Base do % dos vendedores"><label title="% de cada vendedor sobre o faturamento só dos vendedores: a soma dá 100%"><input type="radio" name="base" value="ven" checked>% entre vendedores</label><label title="% de cada vendedor sobre todo o faturamento da empresa, com conta da casa e sem vendedor"><input type="radio" name="base" value="emp">% do total da empresa</label></div>
+      <label class="chk" id="lCasa" title="Conta da casa (clientes definidos pela gestão) e CT-es sem vendedor"><input type="checkbox" id="cCasa" checked>Incluir conta da casa e sem vendedor</label>
     </div>
     <nav id="cNav"><button data-t="ven" class="on">Vendedores</button><button data-t="car">Carteira</button><button data-t="nov">Novos clientes</button><button data-t="fil">UF destino</button><button data-t="tab">Tabelas x mãe</button></nav>
     <p class="note" id="cNota" style="margin-top:12px"></p>
     <section class="tab on" id="t-ven">
-      <div class="finbar basebar"><div class="recs" id="cBase" role="radiogroup" aria-label="Base do % dos vendedores"><label title="% de cada vendedor sobre o faturamento só dos vendedores: a soma dá 100%"><input type="radio" name="base" value="ven" checked>% entre vendedores</label><label title="% de cada vendedor sobre todo o faturamento da empresa, com conta da casa e sem vendedor"><input type="radio" name="base" value="emp">% do total da empresa</label></div><span class="sub" id="sBase"></span></div>
+      <p class="note" id="sBase"></p>
       <div class="kpis" id="kVen"></div>
       <div class="card"><h3>Clientes por vendedor, mês a mês</h3><div class="sub">Quantidade de clientes com faturamento no mês · na legenda, % do faturamento do período na base escolhida acima · passe o mouse para ver o % de cada mês</div><div class="legend" id="lgVen"></div><div class="chart" id="gVen"></div></div>
       <div class="card"><h3>Quem vendeu mais em cada mês</h3><div class="sub"><span id="sVenM"></span> · a cor mais forte é o líder do mês · clique num vendedor para abrir a carteira dele</div><div class="tbl-wrap" id="tVenM"></div></div>
@@ -541,7 +541,9 @@ function prepara(){
 }
 function filtro(){
   let de=$('#cDe').value,ate=$('#cAte').value;if(de>ate)[de,ate]=[ate,de];
-  const f=$('#cFil').value===''?null:+$('#cFil').value,v=$('#cVen').value===''?null:+$('#cVen').value,casa=$('#cCasa').checked;
+  const f=$('#cFil').value===''?null:+$('#cFil').value,v=$('#cVen').value===''?null:+$('#cVen').value,
+    // um controle por aba: em Vendedores vale a chave da base; em Novos clientes e UF destino, a caixa
+    casa=ABA==='ven'?$('#cBase input:checked').value==='emp'||(v!=null&&isC(v)):$('#cCasa').checked;
   return{de,ate,f,v,casa,ok:r=>r.m>=de&&r.m<=ate&&(f==null||r.f===f)&&(v==null||r.v===v)&&(casa||!isC(r.v))}}
 // período anterior com o mesmo nº de meses
 function anterior(F){const a=CD.MESES.indexOf(F.de),b=CD.MESES.indexOf(F.ate),n=b-a+1;if(a-n<0)return null;return{...F,de:CD.MESES[a-n],ate:CD.MESES[a-1],ok:r=>r.m>=CD.MESES[a-n]&&r.m<=CD.MESES[a-1]&&(F.f==null||r.f===F.f)&&(F.v==null||r.v===F.v)&&(F.casa||!isC(r.v))}}
@@ -551,6 +553,7 @@ function com(){
   const F=F_=filtro(),rows=CD.R.filter(F.ok),T=soma(rows),PA=anterior(F),TP=PA?soma(CD.R.filter(PA.ok)):null;
   const ms=CD.MESES.filter(m=>m>=F.de&&m<=F.ate),vs=' vs período anterior';
   $('#cNota').innerHTML=`Relatório <b>Comissão de Vendas</b> do ESL, situação em <b>${esc(CD.gerado)}</b>. Faturamento = Total a receber dos CT-es, <b>sem complementos</b> (mesma regra do painel). Cliente = raiz do CNPJ do pagador. CT-e sem vendedor vai para o <b>vendedor do cadastro</b> do cliente (marcado <i>a validar</i> na Carteira) ou para o definido pela gestão; sem nenhum dos dois = <b>Sem vendedor</b>. <b>Conta da casa</b> = clientes definidos pela gestão (Cacau Show, Neugebauer), fora de comissão. Cliente novo = 1º CT-e sem nenhum CT-e nos ${CD.meses_novo} meses anteriores.`;
+  $('#cBase').style.display=ABA==='ven'?'':'none';$('#lCasa').style.display=ABA==='nov'||ABA==='fil'?'':'none';
   if(ABA==='ven')abaVen(F,rows,T,TP,ms,vs);
   else if(ABA==='car')abaCar(F,ms);
   else if(ABA==='nov')abaNov(F,ms);
@@ -559,7 +562,7 @@ function com(){
 var F_=null;
 function porVend(rows){const g=new Map();for(const r of rows){let o=g.get(r.v);if(!o){o={v:r.v,nome:CD.vendedores[r.v],fat:0,ctes:0,com:0,fp:0,cli:new Set(),nov:new Set()};g.set(r.v,o)}o.fat+=r.fat;o.ctes+=r.ctes;o.com+=r.com;o.fp+=r.fp;o.cli.add(r.c);if(r.novo)o.nov.add(r.c+'|'+r.m)}return g}
 // base do % dos vendedores: 'ven' = só o faturamento dos vendedores; 'emp' = toda a empresa (com conta da casa e sem vendedor).
-// Segue período e filial, mas não o filtro de vendedor nem a caixa da conta da casa: eles mudam o que aparece, não o tamanho da base
+// Segue período e filial, mas não o filtro de vendedor: ele muda o que aparece, não o tamanho da base
 function baseVend(F){
   const emp=$('#cBase input:checked').value==='emp',vend={},total={};let tv=0,te=0;
   for(const r of CD.R){if(r.m<F.de||r.m>F.ate||(F.f!=null&&r.f!==F.f))continue;
@@ -572,7 +575,7 @@ function abaVen(F,rows,T,TP,ms,vs){
   const vfat=TP&&TP.fat?T.fat/TP.fat-1:null;
   $('#kVen').innerHTML=kpi('Faturamento',vfat==null?'–':(vfat>0?'+':'')+nf1.format(vfat*100)+'%','variação'+vs)+kpi('CT-es',I(T.ctes),TP?delta(T.ctes,TP.ctes)+vs:'')+
     kpi('Clientes ativos',I(T.cli.size),TP?delta(T.cli.size,TP.cli.size)+vs:'')+kpi('Clientes novos',I(T.nov.size),'1º CT-e no período')+
-    kpi('Comissão (ESL)',P(T.fat?T.com/T.fat:null),'do faturamento')+kpi('Conta da casa',P(T.fat?cc/T.fat:null),'do faturamento · clientes definidos pela gestão')+kpi('Sem vendedor',P(T.fat?casa/T.fat:null),'do faturamento · pendência de cadastro');
+    kpi('Comissão (ESL)',P(T.fat?T.com/T.fat:null),'do faturamento')+(!F.casa?'':kpi('Conta da casa',P(T.fat?cc/T.fat:null),'do faturamento · clientes definidos pela gestão')+kpi('Sem vendedor',P(T.fat?casa/T.fat:null),'do faturamento · pendência de cadastro'));
   const g=porVend(rows),ord=[...g.values()].sort((a,b)=>b.fat-a.fat);
   const top=ord.filter(o=>!isC(o.v)).slice(0,6).map(o=>o.v),temCasa=g.has(CD.CASA),temCC=g.has(CD.CC);
   const ser=top.map((v,i)=>({name:CD.vendedores[v],color:PAL[i],k:x=>x===v}));
@@ -593,7 +596,7 @@ function abaVen(F,rows,T,TP,ms,vs){
   // % de cada vendedor no faturamento do mês (sem R$: um vendedor não vê o valor do outro)
   const sh=(v,m)=>div(cel.get(v+'|'+m)||0,B.mes[m])||0;
   const pv=div(B.tv,B.te),pc=div(B.te-B.tv,B.te);
-  $('#sBase').textContent=B.emp?`Base: toda a empresa. Vendedores somam ${P(pv)}; conta da casa e sem vendedor, ${P(pc)}.`:'Base: só o faturamento dos vendedores, que soma 100%.';
+  $('#sBase').textContent=B.emp?`Base: toda a empresa. Vendedores somam ${P(pv)}; conta da casa e sem vendedor, ${P(pc)}.`:'Base: só os vendedores, que somam 100%. Conta da casa e sem vendedor ficam fora desta visão.';
   $('#sVenM').textContent=B.emp?'% de cada vendedor no faturamento total da empresa no mês (com conta da casa e sem vendedor na base)':'% de cada vendedor no faturamento dos vendedores no mês (sem conta da casa e sem vendedor)';
   // no total da empresa a soma dos vendedores não dá 100%: o rodapé mostra o que falta
   const pe=(n,f,t)=>`<tr><td class="txt">${n}</td>${ms.map(m=>`<td>${P(div(f(m),B.total[m]))}</td>`).join('')}<td>${P(div(t,B.te))}</td></tr>`;
