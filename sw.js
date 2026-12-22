@@ -1,7 +1,7 @@
 // Service worker do app Taff Comercial (escopo: só proposta.html). Guarda a página e as bibliotecas.
 // Nunca guarda respostas da Supabase (dados e login ficam sempre na rede).
-const V = 'taff-proposta-v1';
-const CASCA = ['./proposta.html?app=1', './offline.html', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png'];
+const V = 'taff-proposta-v2';
+const CASCA = ['./proposta.html?app=1', './offline.html', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png', './lib/supabase-2.121.0.js', './duas-etapas.js?v=1'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CASCA)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));

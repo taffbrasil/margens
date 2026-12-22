@@ -384,7 +384,8 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
   .fin-msg .barra i{display:block;height:100%;width:30%;background:var(--accent);animation:vai 1.2s ease-in-out infinite alternate}
   @keyframes vai{from{margin-left:0}to{margin-left:70%}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="lib/supabase-2.121.0.js"></script>
+<script src="duas-etapas.js?v=1"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2670ab">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -401,7 +402,7 @@ window.__appLogin=function(sb){
   box.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const email=$l('alMail').value.trim(),password=$l('alSenha').value;
     if(!email||!password)return msg('Preencha e-mail e senha.',1);
     $l('alOk').disabled=true;msg('Entrando...');
-    const {error}=await sb.auth.signInWithPassword({email,password});
+    const {data,error}=await sb.auth.signInWithPassword({email,password});window.DuasEtapas.senha(data);
     if(error){$l('alOk').disabled=false;return msg('E-mail ou senha inválidos.',1)}
     location.reload()};
   $l('alEsq').onclick=async()=>{const email=$l('alMail').value.trim();if(!email)return msg('Digite seu e-mail acima e toque de novo.',1);
@@ -993,7 +994,7 @@ const PRINT_CSS=`@page{size:A4;margin:11mm}body{margin:0;font-family:Inter,syste
 function docHtml(el,titulo){return`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${PDOC_CSS}${CARD_CSS}${PRINT_CSS}</style></head><body><div class="${el.className}">${el.innerHTML}</div></body></html>`}
 
 // ---- compartilhar (WhatsApp, e-mail...) pelo menu do celular; no computador, baixa o arquivo
-const LIBS={jspdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',h2c:'https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.12/dist/html2canvas-pro.min.js',h2p:'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.min.js'};
+const LIBS={jspdf:'lib/jspdf-2.5.2.umd.min.js',h2c:'lib/html2canvas-pro-1.5.12.min.js',h2p:'lib/html2pdf-0.10.1.min.js'};
 const _lib={};function lib1(k){return _lib[k]||(_lib[k]=new Promise((ok,er)=>{const s=document.createElement('script');s.src=LIBS[k];s.onload=ok;s.onerror=()=>{delete _lib[k];s.remove();er(new Error('sem conexão para gerar o arquivo'))};document.head.appendChild(s)}))}
 async function lib(k){if(k==='h2p'){await lib1('jspdf');await lib1('h2c')}return lib1(k)}
 function podeShr(){try{return!!(navigator.canShare&&navigator.canShare({files:[new File([''],'t.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
@@ -1377,6 +1378,7 @@ desenhaTemas();
   const msg=t=>{$('#finMsg').textContent=t};
   const {data:{session}}=await sb.auth.getSession();
   if(!session)return window.__APP&&window.__appLogin?(document.getElementById('finMsg').hidden=true,window.__appLogin(sb)):location.replace('./');
+  await window.DuasEtapas.garantir(sb);
   const {data:ok}=await sb.rpc('tem_perfil',{p:'comercial'});
   if(ok!==true)return msg('Seu acesso não inclui o painel comercial. Peça a liberação ao responsável.');
   const {data,error}=await sb.storage.from('painel').download('comercial/comercial.json');

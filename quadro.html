@@ -122,7 +122,8 @@
   .tema-op.on .ok{visibility:visible}
 </style>
 <script>try{var p=localStorage.getItem('taff_tema')||'auto';document.documentElement.dataset.theme=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'):p}catch(e){document.documentElement.dataset.theme='claro'}</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="lib/supabase-2.121.0.js"></script>
+<script src="duas-etapas.js?v=1"></script>
 </head>
 <body>
 <div id="login">
@@ -756,7 +757,7 @@ let xlsxPronto;
 function carregaXlsx() {
   return xlsxPronto || (xlsxPronto = new Promise((ok, erro) => {
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = ok; s.onerror = erro;
+    s.src = "lib/xlsx-0.18.5.full.min.js"; s.onload = ok; s.onerror = erro;
     document.head.appendChild(s);
   }));
 }
@@ -810,6 +811,7 @@ desenhaTemas();
 
 // ------------------------------------------------------------ login / início
 async function abrir() {
+  await window.DuasEtapas.garantir(sb);
   $("login").hidden = true; $("app").hidden = false;
   $("info").textContent = "Carregando...";
   montarFiltros();
@@ -836,7 +838,8 @@ $("bSair0").addEventListener("click", sair);
 $("fLogin").addEventListener("submit", async ev => {
   ev.preventDefault();
   $("bEntrar").disabled = true; msg("Entrando...");
-  const {error} = await sb.auth.signInWithPassword({email: $("email").value.trim().toLowerCase(), password: $("senha").value});
+  const {data, error} = await sb.auth.signInWithPassword({email: $("email").value.trim().toLowerCase(), password: $("senha").value});
+  window.DuasEtapas.senha(data);
   $("bEntrar").disabled = false;
   if (error) return msg(/invalid/i.test(error.message) ? "E-mail ou senha incorretos." : error.message, "erro");
   msg(""); abrir();
@@ -853,13 +856,13 @@ $("fSenha").addEventListener("submit", async ev => {
   $("bSalvar").disabled = true;
   const {error} = await sb.auth.updateUser({password: $("nova").value});
   $("bSalvar").disabled = false;
-  if (error) return msg(error.message, "erro");
+  if (error) return msg(window.DuasEtapas.traduz(error), "erro");
   history.replaceState(null, "", location.pathname); abrir();
 });
 
 (async () => {
   const {data: {session}} = await sb.auth.getSession();
-  if (session && ehConvite) { $("fSenha").hidden = false; $("sub").textContent = "Bem-vindo! Crie sua senha para acessar o quadro."; }
+  if (session && ehConvite) { await window.DuasEtapas.codigo(sb); $("fSenha").hidden = false; $("sub").textContent = "Bem-vindo! Crie sua senha para acessar o quadro."; }
   else if (session) abrir();
   else {
     if (/error_description=/.test(location.hash)) msg(decodeURIComponent((location.hash.match(/error_description=([^&]*)/) || [])[1] || "").replace(/\+/g, " "), "erro");
