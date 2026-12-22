@@ -927,14 +927,18 @@ function raio(r){const t=String(r).replace(/^\*/,'').trim(),uf=t.slice(0,2),km=(
   let n=t.slice(2).replace(/\([^)]*\)/,'').replace(/^[\s-]+|[\s-]+$/g,'').replace(/\s*-\s*/g,' · ').toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase());
   n=n.replace(/\b(Bh|Ac|Al|Am|Ap|Ba|Ce|Df|Es|Go|Ma|Mg|Ms|Mt|Pa|Pb|Pe|Pi|Pr|Rj|Rn|Ro|Rr|Rs|Sc|Se|Sp|To)\b/g,x=>x.toUpperCase());
   return{uf,nome:n||t,km:km?km.replace('-',' a ')+' km':'',ini:+(km.split('-')[0])||0}}
+// lê todas as linhas em páginas: a Supabase entrega no máximo 1.000 por consulta, mesmo com limit maior
+async function todasLinhas(consulta){let L=[],tot=0;
+  do{const {data,error,count}=await consulta().order('id').range(L.length,L.length+999);if(error)throw error;
+    if(!data.length)break;L=L.concat(data);tot=count}while(L.length<tot);
+  if(L.length<tot)throw new Error('lista de cidades incompleta, recarregue a página');return L}
 async function carregaMae(){
   if(MAE)return MAE;
   const sb=window.__sb,mae=CD.tabelas&&CD.tabelas.mae;if(!sb||!mae)throw new Error('tabela mãe não encontrada');
   const {data:t,error:e1}=await sb.from('tarifa').select('origem,regiao,minimo,rs_kg,adv_pct,gris_pct,ped_fracao_valor,ped_fracao_peso,entrega,valida_ate').eq('tabela',mae).eq('ativa',true);
   if(e1)throw e1;
   const regs=[...new Set(t.map(x=>x.regiao))];
-  const {data:c,error:e2}=await sb.from('tarifa_regiao').select('regiao,cidade,uf').in('regiao',regs).limit(10000);
-  if(e2)throw e2;
+  const c=await todasLinhas(()=>sb.from('tarifa_regiao').select('regiao,cidade,uf',{count:'exact'}).in('regiao',regs));
   const O={};for(const x of t){(O[x.origem]=O[x.origem]||{})[x.regiao]={min:+x.minimo||0,kg:+x.rs_kg||0,adv:+x.adv_pct||0,gris:+x.gris_pct||0,pf:+x.ped_fracao_valor||0,pp:+x.ped_fracao_peso||100,ent:+x.entrega||0,...raio(x.regiao)}}
   const CID={};for(const x of c)(CID[x.regiao]=CID[x.regiao]||[]).push(x.cidade+'/'+x.uf);
   MAE={nome:mae,O,CID,val:t[0]&&t[0].valida_ate};MAE.P=semSul(O);return MAE}
@@ -1099,11 +1103,13 @@ function proLiga(){
   $('#pCsv').onclick=proCsv;
   $('#pSalvar').onclick=proGravar}
 function proValida(){if(so(PR.cnpj)&&!cnpjOk(PR.cnpj))return'CNPJ inválido: corrija ou deixe em branco.';if(String(PR.nome).trim().length<3)return'Informe a razão social do cliente.';if(!PR.ven)return'Escolha o vendedor.';if(!String(window.__USU||'').trim())return'Não foi possível identificar o usuário pelo login. Saia e entre de novo.';if(!linhas().length)return'Escolha pelo menos um raio.';return''}
+// aviso quando a lista da busca é cortada
+const maisRes=(n,max)=>n>max?`<div class="mu">Mostrando ${max} de ${I(n)}: digite mais letras para achar a cidade.</div>`:'';
 function proBusca(){const q=nmz($('#pBusca').value);const out=$('#pBuscaRes');if(q.length<3){out.innerHTML='';return}
   const O=MAE.P[PR.ori]||{},res=[];
   for(const [r,cs] of Object.entries(MAE.CID)){if(!O[r])continue;for(const c of cs)if(nmz(c).includes(q))res.push([c,r])}
   res.sort((a,b)=>a[0].localeCompare(b[0])||O[a[1]].ini-O[b[1]].ini);
-  out.innerHTML=res.length?res.slice(0,30).map(([c,r])=>`<div data-r="${esc(r)}"><span>${esc(c)}</span><span class="mu">${esc(O[r].uf+' · '+O[r].nome+(O[r].km?' · '+O[r].km:''))}${PR.sel.includes(r)?' ✓':''}</span></div>`).join(''):'<div>Nenhuma cidade dos raios desta origem.</div>';
+  out.innerHTML=res.length?res.slice(0,30).map(([c,r])=>`<div data-r="${esc(r)}"><span>${esc(c)}</span><span class="mu">${esc(O[r].uf+' · '+O[r].nome+(O[r].km?' · '+O[r].km:''))}${PR.sel.includes(r)?' ✓':''}</span></div>`).join('')+maisRes(res.length,30):'<div>Nenhuma cidade dos raios desta origem.</div>';
   out.querySelectorAll('[data-r]').forEach(d=>d.onmousedown=e=>{e.preventDefault();const r=d.dataset.r;if(!PR.sel.includes(r))PR.sel.push(r);prGrava();$('#pBusca').value='';out.innerHTML='';proDesenha()})}
 function proDesenha(k){
   // cliente
@@ -1271,7 +1277,7 @@ function simBusca(){const q=nmz($('#sBusca').value),out=$('#sBuscaRes');if(q.len
   for(const [r,m] of Object.entries(O)){const t=nmz(m.uf+' '+m.nome+' '+m.km+' '+r);if(pal.every(p=>t.includes(p)))res.push({r,txt:`${m.uf} · ${m.nome}`,sub:`${m.km?m.km+' · ':''}${I((MAE.CID[r]||[]).length)} cidades`,raio:1,o:m.ini})}
   if(q.length>=3)for(const [r,cs] of Object.entries(MAE.CID)){if(!O[r])continue;for(const c of cs)if(nmz(c).includes(q))res.push({r,txt:c,sub:`${O[r].uf} · ${O[r].nome}${O[r].km?' · '+O[r].km:''}`,cid:c,o:O[r].ini})}
   res.sort((a,b)=>(b.raio||0)-(a.raio||0)||a.txt.localeCompare(b.txt)||a.o-b.o);
-  out.innerHTML=res.length?res.slice(0,40).map((x,i)=>`<div data-i="${i}"><span>${x.raio?'<b>'+esc(x.txt)+'</b>':esc(x.txt)}</span><span class="mu">${esc(x.sub)}</span></div>`).join(''):'<div>Nada encontrado nos raios desta origem.</div>';
+  out.innerHTML=res.length?res.slice(0,40).map((x,i)=>`<div data-i="${i}"><span>${x.raio?'<b>'+esc(x.txt)+'</b>':esc(x.txt)}</span><span class="mu">${esc(x.sub)}</span></div>`).join('')+maisRes(res.length,40):'<div>Nada encontrado nos raios desta origem.</div>';
   out.querySelectorAll('[data-i]').forEach(d=>d.onmousedown=e=>{e.preventDefault();const x=res[+d.dataset.i];SM.r=x.r;SM.dest=x.cid||'';SM.v={};const pz=prazoRaio(SM.ori,x.r);SM.prazo=pz==null?'':String(pz);$('#sPrazo').value=SM.prazo;smGrava();$('#sBusca').value='';out.innerHTML='';simCampos();simDesenha()})}
 function simDesenha(){
   const m=simMae(),peso=num(SM.peso)||0,nf=num(SM.nf)||0;
