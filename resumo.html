@@ -17,7 +17,8 @@
   #msg{padding:40px 16px;text-align:center;color:var(--mut)}
   #msg.erro{color:var(--neg)}
   iframe{display:block;width:100%;height:calc(100% - 52px);border:0;background:var(--bg)}
-  @media (max-width:560px){.bar b{display:none}}
+  #bPrevia{border-color:#b26a00;color:#8a5200;font-weight:600;white-space:nowrap}
+  @media (max-width:560px){.bar b{display:none}.bar{gap:6px;padding:0 8px}select,button{padding:6px 7px;font-size:12.5px}select{flex:1;min-width:0}}
 </style>
 </head>
 <body>
@@ -25,6 +26,7 @@
   <b>Resumo diário da operação</b>
   <label for="dia" style="position:absolute;left:-9999px">Dia do resumo</label>
   <select id="dia" aria-label="Dia do resumo"></select>
+  <button id="bPrevia" type="button" hidden></button>
   <button id="bInicio" type="button">Início</button>
   <button id="bSair" type="button">Sair</button>
 </div>
@@ -42,17 +44,23 @@
   const {data: {session}} = await sb.auth.getSession();
   if (!session) return location.replace("./");
   const baixa = async p => { const {data, error} = await sb.storage.from("painel").download(p); if (error) throw error; return data.text(); };
-  let dias;
-  try { dias = JSON.parse(await baixa("resumos/indice.json")).dias || []; }
+  let dias, previa;
+  // previa: o dia em andamento, gerado ao meio-dia. Fica fora de "dias"; a página abre no último dia fechado
+  try { const ix = JSON.parse(await baixa("resumos/indice.json")); dias = ix.dias || []; previa = ix.previa || null; }
   catch (e) { return msg("Resumo indisponível para o seu acesso ou ainda não gerado.", true); }
-  if (!dias.length) return msg("Nenhum resumo gerado ainda.");
+  if (!dias.length && !previa) return msg("Nenhum resumo gerado ainda.");
   const NOMES = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
   const rot = d => { const [a, m, x] = d.split("-").map(Number); const dt = new Date(a, m - 1, x); return `${String(x).padStart(2, "0")}/${String(m).padStart(2, "0")}/${a} (${NOMES[dt.getDay()]})`; };
-  $("dia").innerHTML = dias.map(d => `<option value="${d}">${rot(d)}</option>`).join("");
+  const fechado = dias[0];
+  $("dia").innerHTML = (previa ? `<option value="${previa}">${rot(previa)} · prévia</option>` : "") + dias.map(d => `<option value="${d}">${rot(d)}</option>`).join("");
+  if (fechado) $("dia").value = fechado;
   const pedido = new URLSearchParams(location.search).get("dia");
-  if (pedido && dias.includes(pedido)) $("dia").value = pedido;
+  if (pedido && (dias.includes(pedido) || pedido === previa)) $("dia").value = pedido;
+  const dm = x => x ? x.slice(8) + "/" + x.slice(5, 7) : "";
   const abre = async () => {
     const d = $("dia").value;
+    $("bPrevia").hidden = !previa || !fechado;
+    $("bPrevia").textContent = d === previa ? "Ver " + dm(fechado) : "Prévia " + dm(previa);
     msg("Carregando o resumo de " + rot(d) + "...");
     $("vw").hidden = true;
     try {
@@ -62,6 +70,7 @@
     } catch (e) { msg("Não foi possível abrir o resumo de " + rot(d) + ".", true); }
   };
   $("dia").onchange = abre;
+  $("bPrevia").onclick = () => { $("dia").value = $("dia").value === previa ? fechado : previa; abre(); };
   abre();
 })();
 </script>

@@ -298,8 +298,8 @@ async function abrirInicio() {
   const P = [], F = [];
   if (a.painel) P.push(() => opcao("painel", "Painel de performance", "Margem, SLA, faturamento, viagens e monitoramento por cliente.",
     a.painel_gerado ? "Dados de " + a.painel_gerado : "", abrirPainel));
-  if (a.painel) P.push(() => opcao("resumo", "Resumo diário da operação", "Carros do dia anterior por galpão e filial: margem, finalização, transbordos e alertas.",
-    "Gerado todo dia pelo robô depois das 3h", () => location.href = "resumo.html"));
+  if (a.painel) P.push(() => opcao("resumo", "Resumo diário da operação", "Carros do dia anterior por galpão e filial, com prévia do dia atual: margem, finalização, transbordos e alertas.",
+    "Gerado depois das 3h e atualizado ao meio-dia", () => location.href = "resumo.html"));
   if (a.painel) P.push(() => opcao("semanal", "Acompanhamento semanal", "Indicadores da semana por filial, galpão e cliente: SLA, D+1, margem, ocupação e prejuízos.",
     "Calculado na carga da madrugada", () => location.href = "semanal.html"));
   if (a.financeiro) P.push(() => opcao("fin", "Financeiro", "Contas a pagar e a receber, fluxo de caixa e inadimplência.",
