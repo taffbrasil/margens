@@ -66,6 +66,14 @@
   .kpi b{display:block;font-size:19px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
   .kpi.dest{background:var(--azul);border-color:var(--azul);color:var(--azul-ink)}
   .kpi.dest span{color:var(--azul-ink);opacity:.8}
+  button.kpi{font:inherit;color:inherit;text-align:left}
+  .kpi.alerta{background:color-mix(in srgb,var(--erro) 14%,var(--card));border-color:var(--erro)}
+  .kpi.alerta b{color:var(--erro)}
+  .kpi small{display:block;font-size:11px;color:var(--sub)}
+  #semM3{background:var(--card);border:1px solid var(--erro);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+  #semM3 p{margin:0 0 6px;color:var(--sub)}
+  #semM3 summary{cursor:pointer;padding:5px 0;font-weight:600}
+  #semM3 .rol{overflow:auto;max-height:300px;margin-bottom:6px}
   .abas{display:flex;gap:4px;margin-bottom:-1px}
   .abas button{background:none;border:1px solid transparent;border-bottom:0;color:var(--sub);padding:8px 14px;border-radius:8px 8px 0 0}
   .abas button.on{background:var(--card);border-color:var(--borda);color:var(--txt);font-weight:600}
@@ -153,6 +161,7 @@
   <div id="aviso" hidden></div>
   <div class="filtros" id="filtros"></div>
   <div class="kpis" id="kpis"></div>
+  <div id="semM3" hidden></div>
   <div class="abas" id="abas">
     <button data-v="destino" class="on">Por destino</button>
     <button data-v="regiao">Por região</button>
@@ -268,7 +277,8 @@ function info() {
   const g = new Date(D.gerado_em);
   $("info").innerHTML = `Atualizado em <b>${g.toLocaleDateString("pt-BR")} ${g.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})}</b>` +
     ` por ${esc(D.por || "")} · clientes IBAC, LINDT e Harald (destino SP), sem MG · fretes Pendente, Standby e Tratativa com data do frete de ${dBR(D.periodo.ini)} a ${dBR(D.periodo.fim)}`
-    + (D.sem_tratativa ? ` · <b style="color:#c62828">sem Tratativa nesta atualização (ESL lento): clique em Atualizar de novo</b>` : "") +
+    + (D.sem_tratativa ? ` · <b style="color:#c62828">sem Tratativa nesta atualização (ESL lento): clique em Atualizar de novo</b>` : "")
+    + (D.sem_m3_ba ? ` · <b style="color:#c62828">sem o M³ da Filial BA nesta atualização (WMS da BA não respondeu): clique em Atualizar de novo</b>` : "") +
     ` · ${f0(F.length)} fretes`;
 }
 
@@ -385,7 +395,25 @@ function kpis() {
   const k = [["F. Bruto", mil(t.fb)], ["F. Líquido", mil(t.fl)], ["Valor NF", mil(t.vnf)], ["Volumes (cxs)", f0(t.vol)],
     ["Peso (kg)", mil(t.kg)], ["Entregas", f0(t.ent)], ["NFs", f0(t.qnf)], ["M³ (WMS)", f2(t.m3), 1],
     ["Média carros", f2(t.carros), 1], ["Frete médio", "R$ " + f2(t.fmed)]];
-  $("kpis").innerHTML = k.map(([n, v, d]) => `<div class="kpi${d ? " dest" : ""}"><span>${n}</span><b>${v}</b></div>`).join("");
+  $("kpis").innerHTML = k.map(([n, v, d]) => `<div class="kpi${d ? " dest" : ""}"><span>${n}</span><b>${v}</b></div>`).join("") +
+    `<button type="button" class="kpi${t.semm3 ? " alerta" : ""}" id="kSemM3" aria-expanded="${semM3Aberto}" title="Notas sem M³ no WMS: o M³ e a média de carros saem menores que o real">` +
+    `<span>NFs sem M³</span><b>${f0(t.semm3)}</b><small>${t.semm3 ? `de ${f0(t.qnf)} NFs · ${semM3Aberto ? "fechar" : "ver lista"}` : "tudo certo"}</small></button>`;
+  $("kSemM3").onclick = () => { semM3Aberto = !semM3Aberto; kpis(); };
+  listaSemM3();
+}
+
+// lista das notas sem M³ por cliente, para o time de cadastro (segue os filtros da tela)
+let semM3Aberto = false;
+function listaSemM3() {
+  const l = filtrados.filter(f => f.semm3 > 0);
+  $("semM3").hidden = !semM3Aberto || !l.length;
+  if ($("semM3").hidden) return;
+  const grupos = agrupar(l, f => f.cli || "(sem cliente)").map(([cli, fs]) => [cli, fs, fs.reduce((a, f) => a + f.semm3, 0)]).sort((a, b) => b[2] - a[2]);
+  $("semM3").innerHTML = `<p>Notas que o WMS não tem ou tem com M³ zero, nos filtros atuais.</p>` + grupos.map(([cli, fs, n]) =>
+    `<details${grupos.length === 1 ? " open" : ""}><summary>${esc(cli)}: ${f0(n)} NF${n === 1 ? "" : "s"}</summary><div class="rol"><table><thead><tr><th class="t">NF</th><th class="t">CT-e</th>` +
+    `<th class="t">Destinatário</th><th class="t">Cidade</th><th class="t">UF</th></tr></thead><tbody>` +
+    fs.map(f => `<tr><td class="t">${esc(f.nfsem || f.nfs)}</td><td class="t">${esc(f.cte || "sem CT-e")}</td><td class="t nome">${esc(f.dest)}</td><td class="t">${esc(f.cid)}</td><td class="t">${esc(f.uf)}</td></tr>`).join("") +
+    `</tbody></table></div></details>`).join("");
 }
 
 // ------------------------------------------------------------ seleção
@@ -535,7 +563,7 @@ const UFS = {
   "tocantins": ["TO", "palmas"],
 };
 const COLS = ["id", "st", "cli", "cnpj", "dep", "emp", "ori", "dest", "ddoc", "cid", "uf", "ufn", "reg", "cep", "nfs", "qnf",
-  "em", "df", "pz", "cte", "min", "vol", "kg", "kgt", "vnf", "fb", "fl", "m3", "semm3", "m3e", "rota", "ped", "cls", "tipo"];
+  "em", "df", "pz", "cte", "min", "vol", "kg", "kgt", "vnf", "fb", "fl", "m3", "semm3", "m3e", "rota", "ped", "cls", "tipo", "nfsem"];
 const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const num = v => (v === null || v === undefined || v === "" ? 0 : Number(v) || 0);
 const txt = v => (v === null || v === undefined ? "" : String(v).trim());
@@ -543,7 +571,28 @@ const pad = n => String(n).padStart(2, "0");
 const dia = v => v instanceof Date && !isNaN(+v) ? `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}` : txt(v).slice(0, 10);
 const inteiro = v => (v === null || v === undefined || v === "" ? "" : String(v).replace(/\.0$/, ""));
 
-function montar(linhas, m3) {
+// M³ por nota (chave da NF-e) de uma unidade do SisWeb
+function mapaM3(sis) {
+  const lista = Array.isArray(sis) ? sis : (sis && Array.isArray(sis.data) && sis.data) || [];
+  const m = new Map();
+  for (const x of lista) if (x && x.chave) { const k = String(x.chave).trim(); m.set(k, (m.get(k) || 0) + (Number(x.m3) || 0)); }
+  return m;
+}
+// Filial BA: se o SisWeb dela falhar ou passar de 45 s, devolve null e o quadro atualiza sem ela, com aviso
+async function buscarM3Ba() {
+  let tm;
+  try {
+    const m = mapaM3(await Promise.race([
+      chamarBruto({acao: "sis", unidade: "ba"}).then(x => x.json()),
+      new Promise((_, erro) => { tm = setTimeout(() => erro(new Error("demorou demais")), 45e3); }),
+    ]));
+    return m.size ? m : null;
+  } catch (e) { console.warn("M³ da Filial BA:", e.message); return null; }
+  finally { clearTimeout(tm); }
+}
+
+// m3 = unidade principal; m3ba = Filial BA. Nota nas duas unidades nunca soma: destino BA usa a da BA, os demais a principal
+function montar(linhas, m3, m3ba) {
   const fretes = new Map();
   for (const l of linhas) {
     const id = inteiro(l["Id_Movimento"]) || `${inteiro(l["CT-e/Número"])}|${txt(l["NF"])}`;
@@ -562,15 +611,20 @@ function montar(linhas, m3) {
         vol: num(l["Volumes"]), kg: num(l["Nota Fiscal/Peso real"]), kgt: num(l["Peso taxado"]), vnf: num(l["Valor NF"]),
         fb: num(l["Frete Bruto"]), fl: num(l["Frete Liquido"]), m3: null, semm3: 0, m3e: num(l["Total M3"]),
         rota: txt(l["Rota"]), ped: txt(l["Pedido Cliente"]).replace(/^[{\[]|[}\]]$/g, "").replace(/"/g, ""),
-        cls: txt(l["Classificação/Descrição"]), tipo: txt(l["Tipo de Frete"]), _ch: new Set(),
+        cls: txt(l["Classificação/Descrição"]), tipo: txt(l["Tipo de Frete"]), nfsem: "", _ch: new Set(),
       };
       fretes.set(id, f);
     }
     const ch = txt(l["Nota Fiscal/Chave NF-e"]);
     if (ch.length === 44 && !f._ch.has(ch)) {
       f._ch.add(ch);
-      const v = m3.get(ch);
-      if (v === undefined) f.semm3++; else f.m3 = (f.m3 ?? 0) + v;
+      const [a, b] = f.uf === "BA" ? [m3ba, m3] : [m3, m3ba];
+      const v = a.get(ch) || b.get(ch); // zero numa unidade: tenta a outra
+      if (v) f.m3 = (f.m3 ?? 0) + v;
+      else { // nota fora do WMS ou com M³ zero
+        f.semm3++;
+        f.nfsem += (f.nfsem ? ", " : "") + ch.slice(25, 34).replace(/^0+/, "");
+      }
     }
     const em = dia(l["Data de emissão"]);
     if (em && (!f.em || em < f.em)) f.em = em;
@@ -627,9 +681,10 @@ async function atualizar() {
     else {
       peguei = true;
       etapa = "Baixando ESL e WMS";
-      const [arqs, sis] = await Promise.all([
+      const [arqs, sis, sisBa] = await Promise.all([
         Promise.all(Array.from({length: r.arquivos}, (_, i) => chamarBruto({acao: "arquivo", i}).then(x => x.arrayBuffer()))),
         chamarBruto({acao: "sis"}).then(x => x.json()),
+        buscarM3Ba(),
       ]);
       etapa = "Montando o quadro";
       await xl;
@@ -638,13 +693,11 @@ async function atualizar() {
         const wb = XLSX.read(new Uint8Array(buf), {type: "array", cellDates: true});
         linhas.push(...XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval: null}));
       }
-      const lista = Array.isArray(sis) ? sis : (sis && sis.data) || [];
-      const m3 = new Map();
-      for (const x of lista) if (x && x.chave) { const k = String(x.chave).trim(); m3.set(k, (m3.get(k) || 0) + (Number(x.m3) || 0)); }
+      const m3 = mapaM3(sis), m3ba = sisBa || new Map();
       const {data: {session}} = await sb.auth.getSession();
       d = {gerado_em: new Date().toISOString(), por: session.user.email, periodo: {ini: r.ini, fim: r.fim},
-        segundos: Math.round((Date.now() - t0) / 1000), sem_tratativa: !!r.parcial, linhas_esl: linhas.length, nfs_sis: m3.size, cols: COLS,
-        rows: montar(linhas, m3).filter(r => entraNoQuadro(r[COLS.indexOf("cnpj")], r[COLS.indexOf("ufn")]))};
+        segundos: Math.round((Date.now() - t0) / 1000), sem_tratativa: !!r.parcial, sem_m3_ba: !sisBa, linhas_esl: linhas.length, nfs_sis: m3.size, nfs_sis_ba: m3ba.size, cols: COLS,
+        rows: montar(linhas, m3, m3ba).filter(r => entraNoQuadro(r[COLS.indexOf("cnpj")], r[COLS.indexOf("ufn")]))};
       etapa = "Guardando";
       const s = await fetch(`${CFG.url}/functions/v1/${FUNCAO}?acao=salvar`, {method: "POST",
         headers: {Authorization: "Bearer " + session.access_token, apikey: CFG.chave, "Content-Type": "application/json"},
