@@ -60,6 +60,7 @@
                  font-size:13px!important;white-space:nowrap;cursor:pointer}
   .mpainel label:hover{background:var(--hover)}
   .mpainel input{width:auto}
+  @media (max-width:600px){.filtros{position:relative}.filtros .campo{position:static}.mpainel{top:auto;left:0;right:0;min-width:0;margin-top:52px}}
   .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:12px}
   .kpi{background:var(--card);border:1px solid var(--borda);border-radius:10px;padding:8px 10px}
   .kpi span{display:block;font-size:11.5px;color:var(--sub)}
@@ -204,8 +205,8 @@ const FILTROS = [
 ];
 const valFiltro = {};
 // filtros de múltipla escolha (vazio = todos)
-const MULTI = [["prod", "Produto", "produtos"], ["st", "Status", "status"], ["uf", "UF destino", "UFs"], ["dep", "Local atual", "locais"]];
-const valMulti = {prod: new Set(), st: new Set(), uf: new Set(), dep: new Set()};
+const MULTI = [["prod", "Produto", "produtos"], ["st", "Status", "status"], ["uf", "UF destino", "UFs"], ["dep", "Local atual", "locais"], ["sis", "Sis", "opções"]];
+const valMulti = {prod: new Set(), st: new Set(), uf: new Set(), dep: new Set(), sis: new Set()};
 // Produto da Cacau Show pela tabela de preço do CT-e (tabela quadro_produto, gravada pelo robô): Ovo ou Panetone; o resto é Linha
 const PROD = new Map();
 async function carregarProdutos() {
@@ -265,6 +266,7 @@ function carregar(d) {
     o.ent = (o.ddoc || o.dest || "") + "";
     o.grp = grupoCliente(o.cnpj, o.ufn);
     o.prod = PROD.get(String(o.id)) || "Linha";
+    if (!o.sis) o.sis = o.m3 === null || o.m3 === undefined ? "Fora do Sis" : "Galpão 3"; // quadro guardado antes da Filial BA
     if (o.uf === "SP") o.reg = "SP"; // como no BI: SP não separa capital e interior
     return o;
   });
@@ -563,7 +565,7 @@ const UFS = {
   "tocantins": ["TO", "palmas"],
 };
 const COLS = ["id", "st", "cli", "cnpj", "dep", "emp", "ori", "dest", "ddoc", "cid", "uf", "ufn", "reg", "cep", "nfs", "qnf",
-  "em", "df", "pz", "cte", "min", "vol", "kg", "kgt", "vnf", "fb", "fl", "m3", "semm3", "m3e", "rota", "ped", "cls", "tipo", "nfsem"];
+  "em", "df", "pz", "cte", "min", "vol", "kg", "kgt", "vnf", "fb", "fl", "m3", "semm3", "m3e", "rota", "ped", "cls", "tipo", "nfsem", "sis"];
 const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const num = v => (v === null || v === undefined || v === "" ? 0 : Number(v) || 0);
 const txt = v => (v === null || v === undefined ? "" : String(v).trim());
@@ -611,7 +613,7 @@ function montar(linhas, m3, m3ba) {
         vol: num(l["Volumes"]), kg: num(l["Nota Fiscal/Peso real"]), kgt: num(l["Peso taxado"]), vnf: num(l["Valor NF"]),
         fb: num(l["Frete Bruto"]), fl: num(l["Frete Liquido"]), m3: null, semm3: 0, m3e: num(l["Total M3"]),
         rota: txt(l["Rota"]), ped: txt(l["Pedido Cliente"]).replace(/^[{\[]|[}\]]$/g, "").replace(/"/g, ""),
-        cls: txt(l["Classificação/Descrição"]), tipo: txt(l["Tipo de Frete"]), nfsem: "", _ch: new Set(),
+        cls: txt(l["Classificação/Descrição"]), tipo: txt(l["Tipo de Frete"]), nfsem: "", sis: "Fora do Sis", _ch: new Set(),
       };
       fretes.set(id, f);
     }
@@ -619,6 +621,9 @@ function montar(linhas, m3, m3ba) {
     if (ch.length === 44 && !f._ch.has(ch)) {
       f._ch.add(ch);
       const [a, b] = f.uf === "BA" ? [m3ba, m3] : [m3, m3ba];
+      // unidade do Sis em que a nota está (mesmo com M³ zero): alimenta o filtro Sis
+      const un = a.has(ch) ? a : b.has(ch) ? b : null;
+      if (un && f.sis === "Fora do Sis") f.sis = un === m3ba ? "Filial BA" : "Galpão 3";
       const v = a.get(ch) || b.get(ch); // zero numa unidade: tenta a outra
       if (v) f.m3 = (f.m3 ?? 0) + v;
       else { // nota fora do WMS ou com M³ zero
@@ -734,7 +739,7 @@ $("bExcel").addEventListener("click", async () => {
     "NF": f.nfs, "Qtde NF": f.qnf, "CT-e": f.cte, "Minuta": f.min, "Emissão": f.em ? new Date(f.em + "T12:00:00") : "",
     "Data do frete": f.df ? new Date(f.df + "T12:00:00") : "", "Prazo": f.pz ? new Date(f.pz + "T12:00:00") : "", "Dias até o prazo": f.dias,
     "Volumes": f.vol, "Peso real (kg)": f.kg, "Peso taxado (kg)": f.kgt, "Valor NF": f.vnf, "Frete bruto": f.fb, "Frete líquido": f.fl,
-    "M³ WMS": f.m3, "NFs sem M³ no WMS": f.semm3, "M³ ESL": f.m3e, "Rota": f.rota, "Pedido": f.ped, "Classificação": f.cls, "Tipo de frete": f.tipo,
+    "Unidade do Sis": f.sis, "M³ WMS": f.m3, "NFs sem M³ no WMS": f.semm3, "M³ ESL": f.m3e, "Rota": f.rota, "Pedido": f.ped, "Classificação": f.cls, "Tipo de frete": f.tipo,
   }));
   const ws = XLSX.utils.json_to_sheet(linhas, {cellDates: true, dateNF: "dd/mm/yyyy"});
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Quadro de embarque");
