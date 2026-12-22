@@ -240,6 +240,21 @@ const entraNoQuadro = (cnpj, ufn) => !!grupoCliente(cnpj, ufn) && !UF_FORA.inclu
 const valCli = new Set(); // clientes marcados (vazio = todos)
 const CLI_PADRAO = "IBAC"; // ao abrir, já vêm marcados os clientes do grupo IBAC (IBAC e IBAE)
 let padraoFeito = false;
+// Sis que já vem marcado para a pessoa: coluna sis_padrao do cadastro dela no banco (vazio = todos). Dá para mudar na tela
+let sisPadrao = [], sisFeito = false;
+async function buscarSisPadrao() {
+  try {
+    const {data, error} = await sb.from("usuarios_permitidos").select("sis_padrao").maybeSingle();
+    if (error) throw error;
+    sisPadrao = (data && data.sis_padrao) || [];
+  } catch (e) { console.warn("Sis padrão:", e.message); }
+}
+function marcarSisPadrao() { // só marca unidade que existe nos dados: sem o M³ da BA, por exemplo, a tela abre com todos
+  const tem = sisPadrao.filter(v => F.some(f => f.sis === v));
+  valMulti.sis.clear();
+  for (const v of tem) valMulti.sis.add(v);
+  return tem.length > 0;
+}
 function clientesPadrao() {
   valCli.clear();
   for (const f of F) if (f.grp === CLI_PADRAO) valCli.add(f.cli);
@@ -272,6 +287,7 @@ function carregar(d) {
   });
   for (const id of [...sel]) if (!F.some(f => f.id === id)) sel.delete(id);
   if (!padraoFeito && F.length) { clientesPadrao(); padraoFeito = true; }
+  if (!sisFeito && sisPadrao.length && F.length) sisFeito = marcarSisPadrao();
 }
 
 function info() {
@@ -345,7 +361,7 @@ function montarFiltros() {
   $("emAte").addEventListener("change", () => { valEm.ate = $("emAte").value; aplicar(); });
   let tm; $("busca").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(aplicar, 200); });
   $("bLimpar").addEventListener("click", () => { for (const k in valFiltro) delete valFiltro[k]; for (const k in valMulti) valMulti[k].clear();
-    valEm.de = valEm.ate = ""; $("emDe").value = $("emAte").value = ""; clientesPadrao(); $("busca").value = ""; aplicar(); });
+    valEm.de = valEm.ate = ""; $("emDe").value = $("emAte").value = ""; clientesPadrao(); marcarSisPadrao(); $("busca").value = ""; aplicar(); });
 }
 
 function passa(f, exceto) {
@@ -392,14 +408,15 @@ function aplicar() {
   barraSel();
 }
 
+const paraAlerta = () => F.filter(f => passa(f, "sis")); // o alerta não segue o filtro Sis: nota fora do Sis sumiria dele
 function kpis() {
-  const t = soma(filtrados);
+  const t = soma(filtrados), a = soma(paraAlerta());
   const k = [["F. Bruto", mil(t.fb)], ["F. Líquido", mil(t.fl)], ["Valor NF", mil(t.vnf)], ["Volumes (cxs)", f0(t.vol)],
     ["Peso (kg)", mil(t.kg)], ["Entregas", f0(t.ent)], ["NFs", f0(t.qnf)], ["M³ (WMS)", f2(t.m3), 1],
     ["Média carros", f2(t.carros), 1], ["Frete médio", "R$ " + f2(t.fmed)]];
   $("kpis").innerHTML = k.map(([n, v, d]) => `<div class="kpi${d ? " dest" : ""}"><span>${n}</span><b>${v}</b></div>`).join("") +
-    `<button type="button" class="kpi${t.semm3 ? " alerta" : ""}" id="kSemM3" aria-expanded="${semM3Aberto}" title="Notas sem M³ no WMS: o M³ e a média de carros saem menores que o real">` +
-    `<span>NFs sem M³</span><b>${f0(t.semm3)}</b><small>${t.semm3 ? `de ${f0(t.qnf)} NFs · ${semM3Aberto ? "fechar" : "ver lista"}` : "tudo certo"}</small></button>`;
+    `<button type="button" class="kpi${a.semm3 ? " alerta" : ""}" id="kSemM3" aria-expanded="${semM3Aberto}" title="Notas sem M³ no WMS: o M³ e a média de carros saem menores que o real. Conta também as que o filtro Sis esconde">` +
+    `<span>NFs sem M³</span><b>${f0(a.semm3)}</b><small>${a.semm3 ? `de ${f0(a.qnf)} NFs${valMulti.sis.size ? ", todo o Sis" : ""} · ${semM3Aberto ? "fechar" : "ver lista"}` : "tudo certo"}</small></button>`;
   $("kSemM3").onclick = () => { semM3Aberto = !semM3Aberto; kpis(); };
   listaSemM3();
 }
@@ -407,11 +424,11 @@ function kpis() {
 // lista das notas sem M³ por cliente, para o time de cadastro (segue os filtros da tela)
 let semM3Aberto = false;
 function listaSemM3() {
-  const l = filtrados.filter(f => f.semm3 > 0);
+  const l = paraAlerta().filter(f => f.semm3 > 0);
   $("semM3").hidden = !semM3Aberto || !l.length;
   if ($("semM3").hidden) return;
   const grupos = agrupar(l, f => f.cli || "(sem cliente)").map(([cli, fs]) => [cli, fs, fs.reduce((a, f) => a + f.semm3, 0)]).sort((a, b) => b[2] - a[2]);
-  $("semM3").innerHTML = `<p>Notas que o WMS não tem ou tem com M³ zero, nos filtros atuais.</p>` + grupos.map(([cli, fs, n]) =>
+  $("semM3").innerHTML = `<p>Notas que o WMS não tem ou tem com M³ zero. Segue os filtros da tela, menos o filtro Sis.</p>` + grupos.map(([cli, fs, n]) =>
     `<details${grupos.length === 1 ? " open" : ""}><summary>${esc(cli)}: ${f0(n)} NF${n === 1 ? "" : "s"}</summary><div class="rol"><table><thead><tr><th class="t">NF</th><th class="t">CT-e</th>` +
     `<th class="t">Destinatário</th><th class="t">Cidade</th><th class="t">UF</th></tr></thead><tbody>` +
     fs.map(f => `<tr><td class="t">${esc(f.nfsem || f.nfs)}</td><td class="t">${esc(f.cte || "sem CT-e")}</td><td class="t nome">${esc(f.dest)}</td><td class="t">${esc(f.cid)}</td><td class="t">${esc(f.uf)}</td></tr>`).join("") +
@@ -783,7 +800,8 @@ async function abrir() {
   $("info").textContent = "Carregando...";
   montarFiltros();
   try {
-    carregar(await chamar("ultimo"));
+    const [d] = await Promise.all([chamar("ultimo"), buscarSisPadrao()]);
+    carregar(d);
     await carregarProdutos();
   } catch (e) {
     if (e.status === 403 || e.status === 401) {
