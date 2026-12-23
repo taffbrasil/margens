@@ -202,7 +202,6 @@ tr.click{cursor:pointer}
 .finbar label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
 .fin-hm td{white-space:nowrap}
 .finbar .recs{align-self:end}
-.esc-ven{display:flex;flex-wrap:wrap;gap:8px}
 .fin-hm tfoot td{position:static;border-top:0}
 .fin-hm tfoot tr:first-child td{border-top:2px solid var(--axis)}
 tfoot td{position:sticky;bottom:0;background:var(--surface2)!important;font-weight:700;border-top:2px solid var(--axis);border-bottom:0;z-index:1}
@@ -357,12 +356,9 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
       <div class="card"><h3>Ranking de vendedores no período</h3><div class="sub" id="sVen"></div><div class="tbl-wrap" id="tVen"></div></div>
     </section>
     <section class="tab" id="t-car">
-      <div class="card" id="cCarEsc"><h3>Escolha um vendedor para ver a carteira</h3><div class="sub">Vale o filtro Vendedor do topo · clique num nome abaixo ou escolha lá</div><div class="esc-ven" id="cCarL"></div></div>
-      <div id="cCarD">
       <div class="finbar"><label class="chk"><input type="checkbox" id="cCarP">Só clientes parados ou em queda</label><label class="chk" title="CT-es que saíram sem vendedor no ESL e foram atribuídos ao vendedor do cadastro do cliente"><input type="checkbox" id="cCarA">Só a validar (vendedor do cadastro)</label></div>
       <div class="kpis" id="kCar"></div>
       <div class="card"><h3 id="hCar">Clientes da carteira</h3><div class="sub" id="sCar"></div><input type="text" class="search" id="cCarQ" placeholder="Buscar cliente..."><div class="tbl-wrap" id="tCar"></div></div>
-      </div>
     </section>
     <section class="tab" id="t-nov">
       <div class="kpis" id="kNov"></div>
@@ -535,8 +531,6 @@ function prepara(){
   op($('#cFil'),[['','Todas'],...CD.filiais.map((f,i)=>[i,f])],'');
   const vs=CD.vendedores.map((v,i)=>[i,v]);
   op($('#cVen'),[['','Todos'],...vs],'');
-  $('#cCarL').innerHTML=vs.map(([i,v])=>`<button type="button" class="chip" data-v="${i}">${esc(v)}</button>`).join('');
-  $('#cCarL').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#cVen').value=b.dataset.v;com()});
   ['#cDe','#cAte','#cFil','#cVen','#cCasa','#cCarP','#cCarA'].forEach(s=>$(s).onchange=()=>com());
   $('#cBase').onchange=()=>com();
   $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();$('#cTabP').onchange=()=>com();
@@ -620,31 +614,34 @@ function abaVen(F,rows,T,TP,ms,vs){
 let VOLTA=null;
 function abreCarteira(v){VOLTA={v:String(v),antes:$('#cVen').value};$('#cVen').value=v;$('#cNav').querySelector('[data-t="car"]').click()}
 function abaCar(F,ms){
-  const v=F.v;$('#cCarEsc').hidden=v!=null;$('#cCarD').hidden=v==null;if(v==null)return;
+  const v=F.v,todos=v==null;// Vendedor em Todos: todas as carteiras juntas, cada cliente uma vez
   const H=CD.hoje,dias=d=>d?Math.round((Date.parse(H)-Date.parse(d))/864e5):null;
   const mc=ms[ms.length-1]===CD.hoje.slice(0,7)&&ms.length>2?ms.slice(0,-1):ms;// mês corrente incompleto fica fora da comparação
   const ult=mc[mc.length-1],pen=mc.length>1?mc[mc.length-2]:null;
   // carteira = clientes cujo vendedor atual (último CT-e) é v, mais quem teve CT-e com v no período
-  const rows=CD.R.filter(r=>r.v===v&&r.m>=F.de&&r.m<=F.ate&&(F.f==null||r.f===F.f));
-  const g=new Map();for(const r of rows){let o=g.get(r.c);if(!o){o={c:r.c,fat:0,ctes:0,mu:0,mp:0,meses:new Set()};g.set(r.c,o)}o.fat+=r.fat;o.ctes+=r.ctes;o.meses.add(r.m);if(r.m===ult)o.mu+=r.fat;if(r.m===pen)o.mp+=r.fat}
+  const rows=CD.R.filter(r=>(todos||r.v===v)&&r.m>=F.de&&r.m<=F.ate&&(F.f==null||r.f===F.f));
+  const g=new Map();for(const r of rows){let o=g.get(r.c);if(!o){o={c:r.c,fat:0,ctes:0,mu:0,mp:0,meses:new Set(),vs:new Map()};g.set(r.c,o)}o.fat+=r.fat;o.vs.set(r.v,(o.vs.get(r.v)||0)+r.fat);o.ctes+=r.ctes;o.meses.add(r.m);if(r.m===ult)o.mu+=r.fat;if(r.m===pen)o.mp+=r.fat}
   const dono=x=>x[6]>=0?x[6]:x[2];
-  CD.clientes.forEach((x,i)=>{if(dono(x)===v&&!g.has(i)&&(F.f==null||x[3]===F.f))g.set(i,{c:i,fat:0,ctes:0,mu:0,mp:0,meses:new Set()})});
+  CD.clientes.forEach((x,i)=>{if((todos||dono(x)===v)&&!g.has(i)&&(F.f==null||x[3]===F.f))g.set(i,{c:i,fat:0,ctes:0,mu:0,mp:0,meses:new Set(),vs:new Map()})});
+  // vendedor do cliente = quem mais faturou com ele no período; sem CT-e no período, o do cadastro ou do último CT-e
+  const vend=o=>{const l=[...o.vs].sort((a,b)=>b[1]-a[1]).map(x=>CD.vendedores[x[0]]);return l.length?l:[CD.vendedores[dono(CD.clientes[o.c])]||'–']};
   const nm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),q=nm($('#cCarQ').value||'');
   let d=[...g.values()].map(o=>{const x=CD.clientes[o.c],dd=dias(x[5]);const st=dd==null?'Sem CT-e':dd>60?'Parado (60+ dias)':dd>30?'Parado (30+ dias)':o.mp&&o.mu<o.mp*0.7?'Em queda':'Ativo';
-    return{nome:x[1],fil:CD.filiais[x[3]]||'–',cad:x[6]>=0?CD.vendedores[x[6]]:'–',atr:x[7]||0,fatAt:x[8]||0,fat:o.fat,mu:o.mu,mp:o.mp,var:pen?pct(o.mu,o.mp):null,ctes:o.ctes,meses:o.meses.size,pri:x[4],ult:x[5]?x[5].split('-').reverse().join('/'):'–',dias:dd,st,atual:x[2]>=0?CD.vendedores[x[2]]:'–'}});
+    const vl=vend(o);
+    return{nome:x[1],ven:vl[0]+(vl.length>1?' +'+(vl.length-1):''),venT:vl.join(', '),fil:CD.filiais[x[3]]||'–',cad:x[6]>=0?CD.vendedores[x[6]]:'–',atr:x[7]||0,fatAt:x[8]||0,fat:o.fat,mu:o.mu,mp:o.mp,var:pen?pct(o.mu,o.mp):null,ctes:o.ctes,meses:o.meses.size,pri:x[4],ult:x[5]?x[5].split('-').reverse().join('/'):'–',dias:dd,st,atual:x[2]>=0?CD.vendedores[x[2]]:'–'}});
   if($('#cCarP').checked)d=d.filter(r=>r.st!=='Ativo');
   if($('#cCarA').checked)d=d.filter(r=>r.atr===2);
   if(q)d=d.filter(r=>nm(r.nome).includes(q));
   const T=d.reduce((a,r)=>a+r.fat,0),TM={mp:d.reduce((a,r)=>a+r.mp,0),mu:d.reduce((a,r)=>a+r.mu,0)};d.forEach(r=>r.part=T?r.fat/T:null);
   const t5=d.map(r=>r.fat).sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b,0),par=d.filter(r=>r.st.startsWith('Parado')||r.st==='Sem CT-e').length,que=d.filter(r=>r.st==='Em queda').length;
-  $('#hCar').textContent='Carteira de '+CD.vendedores[v];
+  $('#hCar').textContent=todos?'Carteira de todos os vendedores':'Carteira de '+CD.vendedores[v];
   $('#kCar').innerHTML=kpi('Clientes na carteira',I(d.length),I(d.filter(r=>r.fat>0).length)+' com CT-e no período')+kpi('5 maiores clientes',P(T?t5/T:null),'do faturamento da carteira · '+mlbl(F.de)+' a '+mlbl(F.ate))+
     kpi('Parados',I(par),'sem CT-e há 30+ dias ou nunca')+kpi('A validar',I(d.filter(r=>r.atr===2).length),'clientes com CT-es sem vendedor desde '+mlbl(CD.mostra_desde))+kpi('Em queda',I(que),(pen?mlbl(ult)+' abaixo de 70% de '+mlbl(pen):''));
-  $('#sCar').textContent=`Clientes que têm este vendedor no cadastro do ESL (Cliente x Vendedor), mais os que tiveram CT-e dele no período · "último CT-e" considera qualquer vendedor · ${ult?mlbl(ult)+' x '+(pen?mlbl(pen):''):''}`;
+  $('#sCar').textContent=(todos?'Clientes de todas as carteiras, com conta da casa e sem vendedor, cada um contado uma vez · vendedor = quem mais faturou com o cliente no período (+1 = outro vendedor também teve CT-e)':'Clientes que têm este vendedor no cadastro do ESL (Cliente x Vendedor), mais os que tiveram CT-e dele no período')+` · "último CT-e" considera qualquer vendedor · ${ult?mlbl(ult)+' x '+(pen?mlbl(pen):''):''}`;
   const stc={'Sem CT-e':'--crit','Ativo':'--good','Em queda':'--warn','Parado (30+ dias)':'--serious','Parado (60+ dias)':'--crit'};
-  table($('#tCar'),[{k:'nome',l:'Cliente',txt:1,tt:1},{k:'fil',l:'Filial',txt:1},{k:'st',l:'Situação',f:v=>`<span class="pill" style="--c:var(${stc[v]})">${esc(v)}</span>`,txt:1},{k:'part',l:'% da carteira',f:P},
+  table($('#tCar'),[{k:'nome',l:'Cliente',txt:1,tt:1},...(todos?[{k:'ven',l:'Vendedor',txt:1,f:(x,r)=>`<span title="${esc(r.venT)}">${esc(x)}</span>`}]:[]),{k:'fil',l:'Filial',txt:1},{k:'st',l:'Situação',f:v=>`<span class="pill" style="--c:var(${stc[v]})">${esc(v)}</span>`,txt:1},{k:'part',l:'% da carteira',f:P},
     {k:'var',l:(pen?mlbl(ult)+' x '+mlbl(pen):'Var.'),f:dPill},{k:'ctes',l:'CT-es',f:I},{k:'meses',l:'Meses c/ CT-e',f:I},{k:'ult',l:'Último CT-e',txt:1},{k:'dias',l:'Dias',f:I},{k:'atr',l:'Atribuição',txt:1,f:(v,r)=>v===2?`<span class="pill" style="--c:var(--warn)" title="CT-es sem vendedor atribuídos pelo cadastro">Cadastro: validar</span>`:v===1?'<span class="pill" style="--c:var(--s1)">Gestão</span>':'CT-e'},{k:'cad',l:'Vendedor no cadastro',txt:1},{k:'atual',l:'Vendedor do último CT-e',txt:1}],
-    d,{sort:'part',limit:500,limNote:'',total:x=>({nome:'Total',part:x.reduce((a,r)=>a+(r.part||0),0),var:pen?pct(TM.mu,TM.mp):null,ctes:x.reduce((a,r)=>a+r.ctes,0)})})}
+    d,{sort:'part',limit:500,limNote:' · use a busca para achar os outros',total:x=>({nome:'Total',part:x.reduce((a,r)=>a+(r.part||0),0),var:pen?pct(TM.mu,TM.mp):null,ctes:x.reduce((a,r)=>a+r.ctes,0)})})}
 function novosF(F){return CD.novos.map(n=>({c:n[0],m:n[1],f:n[2],v:n[3],fatm:n[4],fatd:n[5],re:n[6],u:n[7]})).filter(n=>n.m>=F.de&&n.m<=F.ate&&(F.f==null||n.f===F.f)&&(F.v==null||n.v===F.v)&&(F.casa||!isC(n.v)))}
 function abaNov(F,ms){
   const TF=soma(CD.R.filter(F.ok)).fat,N=novosF(F),PA=anterior(F),NP=PA?novosF(PA):null,re=N.filter(n=>n.re).length;
