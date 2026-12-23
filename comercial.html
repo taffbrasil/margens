@@ -202,6 +202,7 @@ tr.click{cursor:pointer}
 .finbar label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
 .fin-hm td{white-space:nowrap}
 .finbar .recs{align-self:end}
+.esc-ven{display:flex;flex-wrap:wrap;gap:8px}
 .fin-hm tfoot td{position:static;border-top:0}
 .fin-hm tfoot tr:first-child td{border-top:2px solid var(--axis)}
 tfoot td{position:sticky;bottom:0;background:var(--surface2)!important;font-weight:700;border-top:2px solid var(--axis);border-bottom:0;z-index:1}
@@ -356,9 +357,12 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
       <div class="card"><h3>Ranking de vendedores no período</h3><div class="sub" id="sVen"></div><div class="tbl-wrap" id="tVen"></div></div>
     </section>
     <section class="tab" id="t-car">
-      <div class="finbar"><label>Carteira de <select id="cCarV"></select></label><label class="chk"><input type="checkbox" id="cCarP">Só clientes parados ou em queda</label><label class="chk" title="CT-es que saíram sem vendedor no ESL e foram atribuídos ao vendedor do cadastro do cliente"><input type="checkbox" id="cCarA">Só a validar (vendedor do cadastro)</label></div>
+      <div class="card" id="cCarEsc"><h3>Escolha um vendedor para ver a carteira</h3><div class="sub">Vale o filtro Vendedor do topo · clique num nome abaixo ou escolha lá</div><div class="esc-ven" id="cCarL"></div></div>
+      <div id="cCarD">
+      <div class="finbar"><label class="chk"><input type="checkbox" id="cCarP">Só clientes parados ou em queda</label><label class="chk" title="CT-es que saíram sem vendedor no ESL e foram atribuídos ao vendedor do cadastro do cliente"><input type="checkbox" id="cCarA">Só a validar (vendedor do cadastro)</label></div>
       <div class="kpis" id="kCar"></div>
       <div class="card"><h3 id="hCar">Clientes da carteira</h3><div class="sub" id="sCar"></div><input type="text" class="search" id="cCarQ" placeholder="Buscar cliente..."><div class="tbl-wrap" id="tCar"></div></div>
+      </div>
     </section>
     <section class="tab" id="t-nov">
       <div class="kpis" id="kNov"></div>
@@ -379,7 +383,7 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     </section>
     <section class="tab" id="t-tab">
       <div class="kpis" id="kTab"></div>
-      <div class="card"><h3>Tabelas ativas x tabela mãe</h3><div class="sub" id="sTab"></div><div class="tools-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" class="search" id="cTabQ" placeholder="Buscar tabela ou cliente..."><select id="cTabV" style="margin:0 0 10px"><option value="">Todos os vendedores</option></select><select id="cTabP" style="margin:0 0 10px"><option value="">Todas as tabelas</option><option value="2">Fora do padrão (desconto &gt; 10%)</option><option value="1">Desconto até 10%</option><option value="0">No padrão</option><option value="3">Dedicado</option></select></div><div class="tbl-wrap" id="tTab"></div></div>
+      <div class="card"><h3>Tabelas ativas x tabela mãe</h3><div class="sub" id="sTab"></div><div class="tools-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" class="search" id="cTabQ" placeholder="Buscar tabela ou cliente..."><select id="cTabP" style="margin:0 0 10px"><option value="">Todas as tabelas</option><option value="2">Fora do padrão (desconto &gt; 10%)</option><option value="1">Desconto até 10%</option><option value="0">No padrão</option><option value="3">Dedicado</option></select></div><div class="tbl-wrap" id="tTab"></div></div>
       <div class="card" id="cardDet" hidden><h3 id="hDet"></h3><div class="sub">Faixa de peso mais leve de cada destino · diferença = tabela do cliente ÷ tabela mãe − 1 · amarelo = desconto de até 10% · vermelho = fora do padrão (desconto maior que 10%)</div><div class="tbl-wrap" id="tDet"></div></div>
       <p class="note" id="nTab"></p>
     </section>
@@ -531,12 +535,15 @@ function prepara(){
   op($('#cFil'),[['','Todas'],...CD.filiais.map((f,i)=>[i,f])],'');
   const vs=CD.vendedores.map((v,i)=>[i,v]);
   op($('#cVen'),[['','Todos'],...vs],'');
-  op($('#cCarV'),vs.filter(x=>x[1]!=='Casa').concat(vs.filter(x=>x[1]==='Casa')));
-  {const tf=new Map();for(const r of CD.R)if(!isC(r.v))tf.set(r.v,(tf.get(r.v)||0)+r.fat);const tp=[...tf].sort((a,b)=>b[1]-a[1])[0];if(tp)$('#cCarV').value=tp[0]}
-  ['#cDe','#cAte','#cFil','#cVen','#cCasa','#cCarV','#cCarP','#cCarA'].forEach(s=>$(s).onchange=()=>com());
+  $('#cCarL').innerHTML=vs.map(([i,v])=>`<button type="button" class="chip" data-v="${i}">${esc(v)}</button>`).join('');
+  $('#cCarL').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#cVen').value=b.dataset.v;com()});
+  ['#cDe','#cAte','#cFil','#cVen','#cCasa','#cCarP','#cCarA'].forEach(s=>$(s).onchange=()=>com());
   $('#cBase').onchange=()=>com();
-  $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();$('#cTabV').onchange=()=>com();$('#cTabP').onchange=()=>com();
-  $('#cNav').querySelectorAll('button').forEach(b=>b.onclick=()=>{ABA=b.dataset.t;$('#cNav').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#cCarQ').oninput=()=>com();$('#cTabQ').oninput=()=>com();$('#cTabP').onchange=()=>com();
+  $('#cNav').querySelectorAll('button').forEach(b=>b.onclick=()=>{ABA=b.dataset.t;
+    // carteira aberta pelo clique no ranking: ao voltar, o ranking mostra de novo o que mostrava antes
+    if(ABA==='ven'&&VOLTA){if($('#cVen').value===VOLTA.v)$('#cVen').value=VOLTA.antes;VOLTA=null}
+    $('#cNav').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+ABA));com()});
 }
 function filtro(){
@@ -610,9 +617,11 @@ function abaVen(F,rows,T,TP,ms,vs){
   $('#sVen').textContent=`${I(d.length)} vendedores · ${B.emp?'% sobre o faturamento total da empresa (com conta da casa e sem vendedor na base)':'% sobre o faturamento só dos vendedores (sem conta da casa e sem vendedor)'} · variação contra os ${ms.length} meses anteriores · clique para abrir a carteira`;
   table($('#tVen'),[{k:'nome',l:'Vendedor',txt:1},{k:'part',l:B.emp?'% da empresa':'% entre vendedores',f:P},{k:'var',l:'Var.',f:dPill},{k:'ctes',l:'CT-es',f:I},{k:'cli',l:'Clientes',f:I},{k:'nov',l:'Novos',f:I},{k:'pcom',l:'% com.',f:P}],
     d,{sort:'part',limNote:'',onClick:r=>abreCarteira(r.v),total:x=>({nome:B.emp?'Soma dos vendedores':'Total',part:x.reduce((a,r)=>a+(r.part||0),0),ctes:x.reduce((a,r)=>a+r.ctes,0)})})}
-function abreCarteira(v){$('#cCarV').value=v;$('#cNav').querySelector('[data-t="car"]').click()}
+let VOLTA=null;
+function abreCarteira(v){VOLTA={v:String(v),antes:$('#cVen').value};$('#cVen').value=v;$('#cNav').querySelector('[data-t="car"]').click()}
 function abaCar(F,ms){
-  const v=+$('#cCarV').value,H=CD.hoje,dias=d=>d?Math.round((Date.parse(H)-Date.parse(d))/864e5):null;
+  const v=F.v;$('#cCarEsc').hidden=v!=null;$('#cCarD').hidden=v==null;if(v==null)return;
+  const H=CD.hoje,dias=d=>d?Math.round((Date.parse(H)-Date.parse(d))/864e5):null;
   const mc=ms[ms.length-1]===CD.hoje.slice(0,7)&&ms.length>2?ms.slice(0,-1):ms;// mês corrente incompleto fica fora da comparação
   const ult=mc[mc.length-1],pen=mc.length>1?mc[mc.length-2]:null;
   // carteira = clientes cujo vendedor atual (último CT-e) é v, mais quem teve CT-e com v no período
@@ -731,9 +740,6 @@ function abaTab(F){
   const TT=TB.resumo.reduce((a,r)=>a+(r[8]||0),0);// faturamento de todas as tabelas (6 meses): base das %
   let d=TB.resumo.map((r,i)=>({i,tab:r[0],linhas:r[1],comp:r[2],abm:r[3],abk:r[4],dm:r[5],dk:r[6],ctes:r[7],fat:r[8],pf:TT?r[8]/TT:null,vend:r[9]||'',cli:r[10]||'',arm:r[11]?'Sim':''})).map(r=>({...r,sit:/dedicad/i.test(r.tab)?3:Math.max(sitTab(r.dm),sitTab(r.dk))}));
   if(F.v!=null)d=d.filter(r=>r.vend===CD.vendedores[F.v]);
-  {const sv=$('#cTabV'),cur=sv.value,vv=[...new Set(d.map(r=>r.vend).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-    sv.innerHTML='<option value="">Todos os vendedores</option>'+vv.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
-    if(cur&&vv.includes(cur))d=d.filter(r=>r.vend===cur)}
   {const pv=$('#cTabP').value;if(pv!=='')d=d.filter(r=>r.sit===+pv)}
   if(q)d=d.filter(r=>nm(r.tab+' '+r.cli+' '+r.vend+(r.arm?' armazem':'')).includes(q));
   const usadas=d.filter(r=>r.ctes>0),abaixo=d.filter(r=>r.abm+r.abk>0);
