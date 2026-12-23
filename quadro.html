@@ -90,6 +90,7 @@
   tr.n1 td{font-weight:600}
   tr.n2 td{font-weight:550}
   tr.tot td{position:sticky;bottom:0;background:var(--th);font-weight:700;border-top:1px solid var(--borda)}
+  tr.tot small{display:block;font-size:11.5px;font-weight:600;color:var(--sub)}
   .tg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:5px;
       color:var(--sub);cursor:pointer;user-select:none;vertical-align:-3px;transition:transform .15s,background .15s}
   .tg{position:relative}
@@ -131,7 +132,8 @@
   }
   @media (max-width:639.98px),(max-height:419.98px){
     #selbar .pe{display:contents}
-    #app{padding-bottom:250px}
+    #selbar .tit{grid-column:1/-1}
+    #app{padding-bottom:270px}
     #selbar .fora{order:1;margin-top:2px}
     #selbar{position:fixed;left:0;right:0;bottom:0;z-index:10;border-width:1px 0 0;padding:9px 14px;box-shadow:0 -6px 18px var(--sombra);
             display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:4px 10px;align-items:center}
@@ -215,7 +217,7 @@
 (() => {
 const CFG = {url: "https://hwgizanmlkenukanjqko.supabase.co", chave: "sb_publishable_RQ-t451IqEjBNbi_149xOw_bINtXKBc"};
 const FUNCAO = "quadro-embarque";
-const CAP_TRUCK = 36; // m³: capacidade média de um truck refrigerado
+const CAP_TRUCK = 38; // m³ por carro na média de carros (definido pela diretoria em 23/12/2026; antes era 36)
 const sb = window.supabase.createClient(CFG.url, CFG.chave, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -459,7 +461,7 @@ function kpis() {
   const t = soma(filtrados), a = soma(paraAlerta());
   const k = [["F. Bruto", mil(t.fb)], ["F. Líquido", mil(t.fl)], ["Valor NF", mil(t.vnf)], ["Volumes (cxs)", f0(t.vol)],
     ["Peso (kg)", mil(t.kg)], ["Entregas", f0(t.ent)], ["NFs", f0(t.qnf)], ["M³ (WMS)", f2(t.m3), 1],
-    ["Média carros", f2(t.carros), 1], ["Frete médio", "R$ " + f2(t.fmed)]];
+    ["Média carros", f2(t.carros), 1], ["Frete médio por carro", "R$ " + f2(t.fmed)]];
   $("kpis").innerHTML = k.map(([n, v, d]) => `<div class="kpi${d ? " dest" : ""}"><span>${n}</span><b>${v}</b></div>`).join("") +
     `<button type="button" class="kpi${a.semm3 ? " alerta" : ""}" id="kSemM3" aria-expanded="${semM3Aberto}" title="Notas sem M³ no WMS: o M³ e a média de carros saem menores que o real. Conta também as que o filtro Sis esconde">` +
     `<span>NFs sem M³</span><b>${f0(a.semm3)}</b><small>${a.semm3 ? `de ${f0(a.qnf)} NFs${valMulti.sis.size ? ", todo o Sis" : ""} · ${semM3Aberto ? "fechar" : "ver lista"}` : "tudo certo"}</small></button>`;
@@ -488,7 +490,7 @@ function barraSel() {
   $("selbar").classList.toggle("vazia", !sel.size);
   $("selbar").innerHTML = `<div class="tit">${sel.size ? "Selecionados" : "Marque para somar"}</div>` +
     [["Fretes", f0(t.n)], ["NFs", f0(t.qnf)], ["Entregas", f0(t.ent)], ["Caixas", f0(t.vol)], ["Kg", f2(t.kg)],
-     ["R$ NF", f2(t.vnf)], ["F. bruto", f2(t.fb)], ["F. líquido", f2(t.fl)]].map(([n, v]) => linha(n, v)).join("") +
+     ["R$ NF", f2(t.vnf)], ["F. bruto", f2(t.fb)], ["F. líquido", f2(t.fl)], ["Frete/carro", f2(t.fmed)]].map(([n, v]) => linha(n, v)).join("") +
     `<div class="pe">` + linha("M³", f2(t.m3), " dest") + linha("Carros", f2(t.carros), " dest") +
     (fora ? `<div class="fora" title="Os filtros escondem esses fretes, mas eles continuam marcados">${f0(fora)} marcado${fora === 1 ? "" : "s"} fora do filtro, sem somar</div>` : "") +
     `<button class="btn" id="bLimparSel"${sel.size ? "" : " disabled"}>Limpar seleção</button></div>`;
@@ -592,15 +594,16 @@ function desenhar() {
         }).join("") + `</tr>`;
     }
     const t = soma(filtrados);
-    h += `</tbody><tfoot><tr class="tot"><td></td><td class="t" colspan="9">Total (${f0(t.n)} fretes)</td><td>${t.dias ?? ""}</td><td>${f0(t.vol)}</td><td>${f2(t.kg)}</td>` +
+    h += `</tbody><tfoot><tr class="tot"><td></td><td class="t" colspan="9">Total (${f0(t.n)} fretes)${freteCarro(t)}</td><td>${t.dias ?? ""}</td><td>${f0(t.vol)}</td><td>${f2(t.kg)}</td>` +
       `<td>${f2(t.vnf)}</td><td>${f2(t.fb)}</td><td>${f2(t.fl)}</td><td>${f2(t.m3)}</td><td colspan="2"></td></tr></tfoot></table>`;
   }
   q.innerHTML = h;
   q.querySelectorAll("input[data-ind]").forEach(i => i.indeterminate = true);
 }
+const freteCarro = t => t.carros ? `<small>Frete médio/carro: R$ ${f2(t.fmed)}</small>` : ""; // frete bruto ÷ carros, como no card
 function total() {
   const t = soma(filtrados);
-  return `<tfoot><tr class="tot"><td></td><td class="t">Total</td>${celulas(t)}</tr></tfoot>`;
+  return `<tfoot><tr class="tot"><td></td><td class="t">Total${freteCarro(t)}</td>${celulas(t)}</tr></tfoot>`;
 }
 
 $("quadro").addEventListener("click", ev => {
