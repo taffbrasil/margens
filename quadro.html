@@ -232,7 +232,7 @@ let D = null;          // {gerado_em, por, periodo, cols, rows}
 let F = [];            // fretes (objetos)
 let filtrados = [];
 const sel = new Set(); // ids selecionados
-const aberto = new Set(); // nós abertos na árvore
+const aberto = new Set(); // nós que a pessoa abriu na árvore (na UF de "Por região", que já vem aberta, os que ela fechou)
 let vista = "destino", ordem = {c: "dias", asc: true};
 
 const FILTROS = [
@@ -526,15 +526,17 @@ function desenhar() {
   if (!D) { q.innerHTML = `<div class="vazio">Nenhum dado ainda. Clique em <b>Atualizar</b>.</div>`; return; }
   if (!filtrados.length) { q.innerHTML = `<div class="vazio">Nenhum frete com esses filtros.</div>`; return; }
   let h = "";
-  if (vista === "destino") {
-    const niveis = [f => f.ufn || f.uf, f => f.reg, f => f.cid, f => f.dest || "(sem destinatário)"];
+  if (vista !== "lista") {
+    // "Por região" para em Capital e Interior e já abre com eles à vista; "Por destino" desce até a nota
+    const regiao = vista === "regiao";
+    const niveis = [f => f.ufn || f.uf, f => f.reg, f => f.cid, f => f.dest || "(sem destinatário)"].slice(0, regiao ? 2 : 4);
     const rec = (lista, nivel, cam) => {
       for (const [k, sub] of agrupar(lista, niveis[nivel])) {
         const key = cam + "\u0001" + k, t = soma(sub);
         mapaIds[key] = sub.map(f => f.id);
-        const ab = aberto.has(key), todosSel = sub.every(f => sel.has(f.id));
-        h += `<tr class="n${nivel}${todosSel ? " sel" : ""}" data-k="${esc(key)}"><td class="ck">${ckGrupo(mapaIds[key])}</td>` +
-          `<td class="t nome" style="padding-left:${8 + nivel * 18}px"><span class="tg${ab ? " ab" : ""}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.2 8 6l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${esc(nivel === 1 ? k.replace(/^.. - /, "") : k)}</td>${celulas(t)}</tr>`;
+        const folha = regiao && nivel === 1, ab = !folha && aberto.has(key) !== regiao, todosSel = sub.every(f => sel.has(f.id));
+        h += `<tr class="n${nivel}${todosSel ? " sel" : ""}" data-k="${esc(key)}"${folha ? ' data-folha="1"' : ""}><td class="ck">${ckGrupo(mapaIds[key])}</td>` +
+          `<td class="t nome" style="padding-left:${8 + nivel * 18 + (folha ? 16 : 0)}px">${folha ? "" : `<span class="tg${ab ? " ab" : ""}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.2 8 6l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}${esc(nivel === 1 ? k.replace(/^.. - /, "") : k)}</td>${celulas(t)}</tr>`;
         if (!ab) continue;
         if (nivel < niveis.length - 1) rec(sub, nivel + 1, key);
         else for (const f of sub.sort((a, b) => (a.em || "").localeCompare(b.em || ""))) {
@@ -545,14 +547,8 @@ function desenhar() {
         }
       }
     };
-    rec(filtrados, 0, "");
-    h = `<table>${cab("Destino")}<tbody>${h}</tbody>${total()}</table>`;
-  } else if (vista === "regiao") {
-    for (const [k, sub] of agrupar(filtrados, f => f.reg)) {
-      mapaIds["r" + k] = sub.map(f => f.id);
-      h += `<tr class="${sub.every(f => sel.has(f.id)) ? "sel" : ""}" data-k="r${esc(k)}"><td class="ck">${ckGrupo(mapaIds["r" + k])}</td><td class="t">${esc(k)}</td>${celulas(soma(sub))}</tr>`;
-    }
-    h = `<table>${cab("Região")}<tbody>${h}</tbody>${total()}</table>`;
+    rec(filtrados, 0, regiao ? "R" : ""); // prefixo: cada aba guarda o que foi aberto nela
+    h = `<table>${cab(regiao ? "UF / Região" : "Destino")}<tbody>${h}</tbody>${total()}</table>`;
   } else {
     const C = [["Status", "st", 1], ["Cliente", "cli", 1], ["Destinatário", "dest", 1], ["Cidade", "cid", 1], ["UF", "uf", 1],
       ["NF", "nfs", 1], ["CT-e", "cte", 1], ["Emissão", "em", 1], ["Prazo", "pz", 1], ["Dias", "dias"], ["Cxs", "vol"], ["Kg", "kg"],
@@ -599,8 +595,8 @@ $("quadro").addEventListener("click", ev => {
   if (!linha) return;
   const k = linha.dataset.k;
   if (ev.target.matches("input[type=checkbox]") || ev.target.closest("td.ck,th.ck")) { ev.preventDefault(); alternar(mapaIds[k] || []); return; }
-  if (vista === "destino" && !k.startsWith("f")) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); desenhar(); }
-  else if (k.startsWith("f") || vista === "regiao") alternar(mapaIds[k] || []);
+  if (!k.startsWith("f") && !linha.dataset.folha) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); desenhar(); }
+  else alternar(mapaIds[k] || []);
 });
 $("abas").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
