@@ -92,7 +92,10 @@
   tr.tot td{position:sticky;bottom:0;background:var(--th);font-weight:700;border-top:1px solid var(--borda)}
   .tg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:5px;
       color:var(--sub);cursor:pointer;user-select:none;vertical-align:-3px;transition:transform .15s,background .15s}
+  .tg{position:relative}
+  .tg::after{content:"";position:absolute;inset:-9px} /* área de toque maior que a seta */
   .tg svg{width:12px;height:12px}
+  tbody tr[data-k]{cursor:pointer}
   .tg.ab{transform:rotate(90deg);color:var(--azul)}
   tr:hover .tg{background:var(--hover);color:var(--txt)}
   .neg{color:var(--erro)}
@@ -107,24 +110,27 @@
   #selbar .fora{grid-column:1/-1;font-size:12px;line-height:1.3;margin-top:6px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--aviso) 24%,var(--card))}
   @media (min-width:640px) and (min-height:420px){
     .corpo{display:grid;grid-template-columns:minmax(0,1fr) 204px;gap:0 12px;align-items:start}
-    #selbar{position:sticky;top:12px;margin-top:19px;max-height:calc(100vh - 24px);overflow:auto;border-radius:12px;padding:10px 12px}
+    .abas{grid-column:1/-1}
+    #selbar{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:12px;padding:10px 12px 0}
     .quadro th,.quadro td{padding-left:7px;padding-right:7px}
     #selbar .val{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--borda)}
     #selbar .val span{font-size:13px;white-space:nowrap}
     #selbar .val b{font-size:17px;line-height:1.3}
     #selbar .val.dest b{font-size:23px;line-height:1.2;color:var(--azul)}
-    #selbar .val:nth-last-child(2),#selbar .val:nth-last-child(3):has(+ .fora){border-bottom:0}
+    #selbar .pe{position:sticky;bottom:0;background:inherit;border-top:1px solid var(--azul);margin-top:-1px;padding-bottom:12px} /* M³ e Carros ficam à vista mesmo com o painel cortado pela tela */
+    #selbar .pe .val + .val{border-bottom:0}
     #selbar .btn{width:100%;margin-top:8px}
     #selbar .btn:disabled{opacity:.5;cursor:default}
   }
   @media (min-width:1100px) and (min-height:600px){
     .corpo{grid-template-columns:minmax(0,1fr) 246px}
-    #selbar{padding:12px 14px}
+    #selbar{padding:12px 14px 0}
     #selbar .val{gap:8px;padding:5px 0}
     #selbar .val b{font-size:21px}
     #selbar .val.dest b{font-size:27px}
   }
   @media (max-width:639.98px),(max-height:419.98px){
+    #selbar .pe{display:contents}
     #app{padding-bottom:250px}
     #selbar .fora{order:1;margin-top:2px}
     #selbar{position:fixed;left:0;right:0;bottom:0;z-index:10;border-width:1px 0 0;padding:9px 14px;box-shadow:0 -6px 18px var(--sombra);
@@ -191,18 +197,16 @@
     <button class="btn" id="bSair">Sair</button>
   </header>
   <div id="aviso" hidden></div>
-  <div class="corpo">
-  <div class="principal">
   <div class="filtros" id="filtros"></div>
   <div class="kpis" id="kpis"></div>
   <div id="semM3" hidden></div>
+  <div class="corpo">
   <div class="abas" id="abas">
     <button data-v="destino" class="on">Por destino</button>
     <button data-v="regiao">Por região</button>
     <button data-v="lista">Lista de fretes</button>
   </div>
   <div class="quadro" id="quadro"></div>
-  </div>
   <aside id="selbar" class="vazia" aria-label="Soma das cargas selecionadas"></aside>
   </div>
 </div>
@@ -480,16 +484,24 @@ function listaSemM3() {
 // ------------------------------------------------------------ seleção
 function barraSel() {
   const lista = filtrados.filter(f => sel.has(f.id)), fora = sel.size - lista.length; // soma só o que está na tela, como os cards e o Excel
-  const t = soma(lista);
+  const t = soma(lista), linha = (n, v, c = "") => `<div class="val${c}"><span>${n}</span><b>${v}</b></div>`;
   $("selbar").classList.toggle("vazia", !sel.size);
   $("selbar").innerHTML = `<div class="tit">${sel.size ? "Selecionados" : "Marque para somar"}</div>` +
     [["Fretes", f0(t.n)], ["NFs", f0(t.qnf)], ["Entregas", f0(t.ent)], ["Caixas", f0(t.vol)], ["Kg", f2(t.kg)],
-     ["R$ NF", f2(t.vnf)], ["F. bruto", f2(t.fb)], ["F. líquido", f2(t.fl)], ["M³", f2(t.m3), 1], ["Carros", f2(t.carros), 1]]
-      .map(([n, v, d]) => `<div class="val${d ? " dest" : ""}"><span>${n}</span><b>${v}</b></div>`).join("") +
-    (fora ? `<div class="fora">${fora === 1 ? "Mais 1 frete marcado está escondido pelos filtros e não entrou" : `Mais ${f0(fora)} fretes marcados estão escondidos pelos filtros e não entraram`} na soma.</div>` : "") +
-    `<button class="btn" id="bLimparSel"${sel.size ? "" : " disabled"}>Limpar seleção</button>`;
+     ["R$ NF", f2(t.vnf)], ["F. bruto", f2(t.fb)], ["F. líquido", f2(t.fl)]].map(([n, v]) => linha(n, v)).join("") +
+    `<div class="pe">` + linha("M³", f2(t.m3), " dest") + linha("Carros", f2(t.carros), " dest") +
+    (fora ? `<div class="fora" title="Os filtros escondem esses fretes, mas eles continuam marcados">${f0(fora)} marcado${fora === 1 ? "" : "s"} fora do filtro, sem somar</div>` : "") +
+    `<button class="btn" id="bLimparSel"${sel.size ? "" : " disabled"}>Limpar seleção</button></div>`;
   $("bLimparSel").onclick = () => { sel.clear(); desenhar(); barraSel(); };
+  ajustarSoma();
 }
+// o painel começa na altura da tabela: a altura dele vai só até o fim da tela
+function ajustarSoma() {
+  const s = $("selbar");
+  s.style.maxHeight = getComputedStyle(s).position === "sticky" ? Math.max(230, innerHeight - s.getBoundingClientRect().top - 12) + "px" : "";
+}
+addEventListener("scroll", ajustarSoma, {passive: true});
+addEventListener("resize", ajustarSoma);
 function alternar(ids) {
   const todos = ids.every(id => sel.has(id));
   for (const id of ids) todos ? sel.delete(id) : sel.add(id);
@@ -535,7 +547,7 @@ function desenhar() {
         const key = cam + "\u0001" + k, t = soma(sub);
         mapaIds[key] = sub.map(f => f.id);
         const folha = regiao && nivel === 1, ab = !folha && aberto.has(key) !== regiao, todosSel = sub.every(f => sel.has(f.id));
-        h += `<tr class="n${nivel}${todosSel ? " sel" : ""}" data-k="${esc(key)}"${folha ? ' data-folha="1"' : ""}><td class="ck">${ckGrupo(mapaIds[key])}</td>` +
+        h += `<tr class="n${nivel}${todosSel ? " sel" : ""}" data-k="${esc(key)}"><td class="ck">${ckGrupo(mapaIds[key])}</td>` +
           `<td class="t nome" style="padding-left:${8 + nivel * 18 + (folha ? 16 : 0)}px">${folha ? "" : `<span class="tg${ab ? " ab" : ""}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.2 8 6l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}${esc(nivel === 1 ? k.replace(/^.. - /, "") : k)}</td>${celulas(t)}</tr>`;
         if (!ab) continue;
         if (nivel < niveis.length - 1) rec(sub, nivel + 1, key);
@@ -594,9 +606,9 @@ $("quadro").addEventListener("click", ev => {
   const linha = ev.target.closest("[data-k]");
   if (!linha) return;
   const k = linha.dataset.k;
-  if (ev.target.matches("input[type=checkbox]") || ev.target.closest("td.ck,th.ck")) { ev.preventDefault(); alternar(mapaIds[k] || []); return; }
-  if (!k.startsWith("f") && !linha.dataset.folha) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); desenhar(); }
-  else alternar(mapaIds[k] || []);
+  if (ev.target.closest(".tg")) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); desenhar(); return; } // só a seta abre e fecha
+  if (!ev.target.closest("td.ck,th.ck") && String(getSelection())) return; // arrastou para copiar um texto: não é clique na linha
+  ev.preventDefault(); alternar(mapaIds[k] || []);
 });
 $("abas").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
