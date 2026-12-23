@@ -343,8 +343,8 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
     <div class="finbar">
       <label>De <select id="cDe"></select></label><label>Até <select id="cAte"></select></label>
       <label>Filial <select id="cFil"></select></label><label>Vendedor <select id="cVen"></select></label>
-      <div class="recs" id="cBase" role="radiogroup" aria-label="Base do % dos vendedores"><label title="% de cada vendedor sobre o faturamento só dos vendedores: a soma dá 100%"><input type="radio" name="base" value="ven" checked>% entre vendedores</label><label title="% de cada vendedor sobre todo o faturamento da empresa, com conta da casa e sem vendedor"><input type="radio" name="base" value="emp">% do total da empresa</label></div>
-      <label class="chk" id="lCasa" title="Conta da casa (clientes definidos pela gestão) e CT-es sem vendedor"><input type="checkbox" id="cCasa" checked>Incluir conta da casa e sem vendedor</label>
+      <div class="recs" id="cBase" role="radiogroup" aria-label="Base do % dos vendedores"><label title="% de cada vendedor sobre o faturamento só dos vendedores: a soma dá 100%"><input type="radio" name="base" value="ven" checked>% entre vendedores</label><label title="% de cada vendedor sobre todo o faturamento da empresa, com conta da casa"><input type="radio" name="base" value="emp">% do total da empresa</label></div>
+      <label class="chk" id="lCasa" title="Clientes definidos pela gestão, CT-es sem vendedor e a Taff como vendedora"><input type="checkbox" id="cCasa" checked>Incluir conta da casa</label>
     </div>
     <nav id="cNav"><button data-t="ven" class="on">Vendedores</button><button data-t="car">Carteira</button><button data-t="nov">Novos clientes</button><button data-t="fil">UF destino</button><button data-t="tab">Tabelas x mãe</button></nav>
     <p class="note" id="cNota" style="margin-top:12px"></p>
@@ -512,24 +512,38 @@ function kpi(l,v,d){return`<div class="kpi"><div class="l">${l}</div><div class=
 // ---------------------------------------------------------------- painel comercial
 let CD=null,ABA='ven',SELTAB=null;
 const render=()=>{if(CD)com()};
-const isC=v=>v===CD.CASA||v===CD.CC;// sem vendedor ou conta da casa: fora de ranking e liderança
+const isC=v=>v===CD.CC;// conta da casa: fora de ranking e liderança
 const mlbl=m=>MN[+m.slice(5)-1]+'/'+m.slice(2,4);
 const PAL=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
 const pct=(a,b)=>b?a/b-1:null;
 const LIM_PAD=-0.10,sitTab=v=>v==null||!isFinite(v)?0:v<LIM_PAD-1e-9?2:v<-0.005?1:0,
   tPill=v=>v==null||!isFinite(v)?'–':`<span class="${['','am','fp'][sitTab(v)]||(v>0.005?'up':'')}" title="${['','Desconto de até 10% sobre a mãe','Fora do padrão: desconto maior que 10% sobre a mãe'][sitTab(v)]}">${v>0?'+':''}${nf1.format(v*100)}%</span>`;
 const dPill=v=>v==null||!isFinite(v)?'–':`<span class="${v<-0.005?'dn':v>0.005?'up':''}">${v>0?'+':''}${nf1.format(v*100)}%</span>`;
+// Conta da casa = clientes definidos pela gestão + CT-es sem vendedor + a própria Taff como vendedora no ESL (regra Felipe, 23/12/2026).
+// A origem fica guardada (r.ov nos CT-es, x.ori nos clientes) para ainda dar para cobrar o cadastro
+const GRUPO_CASA=n=>n==='Sem vendedor'||n==='Casa'||/^taff\b/i.test(n);
+function agrupaCasa(){
+  CD.CC=CD.vendedores.indexOf('Conta da casa');if(CD.CC<0)CD.CC=CD.vendedores.push('Conta da casa')-1;
+  CD.GC=new Set(CD.vendedores.map((n,i)=>GRUPO_CASA(n)?i:-1).filter(i=>i>=0));
+  const g=v=>CD.GC.has(v)?CD.CC:v,taff=v=>v>=0&&/^taff\b/i.test(CD.vendedores[v]);
+  for(const r of CD.R){r.ov=r.v;r.v=g(r.v)}
+  for(const x of CD.clientes){
+    // dono = conta da casa da gestão; senão o vendedor do cadastro; senão o do último CT-e
+    const d=x[2]===CD.CC?x[2]:x[6]>=0?x[6]:x[2];
+    x.dono=g(d);x.ori=d===CD.CC?'Gestão':taff(d)?'Taff como vendedor':CD.GC.has(d)?'Sem vendedor':''}
+  for(const n of CD.novos)n[3]=g(n[3]);
+  if(CD.tabelas)for(const t of CD.tabelas.resumo)if(t[9]&&GRUPO_CASA(t[9]))t[9]='Conta da casa'}
 function prepara(){
   const K=CD.cubo_cols,ix=n=>K.indexOf(n);
   CD.R=CD.cubo.map(r=>({m:r[ix('mes')],v:r[ix('v')],f:r[ix('f')],c:r[ix('c')],fat:r[ix('fat')],fp:r[ix('fp')],ctes:r[ix('ctes')],com:r[ix('com')],peso:r[ix('peso')],novo:r[ix('novo')],u:r[ix('u')]}));
   CD.MESES=[...new Set(CD.R.map(r=>r.m))].sort();
-  CD.CASA=CD.vendedores.indexOf('Sem vendedor');if(CD.CASA<0)CD.CASA=CD.vendedores.indexOf('Casa');CD.CC=CD.vendedores.indexOf('Conta da casa');
+  agrupaCasa();
   const op=(el,arr,val)=>{el.innerHTML=arr.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');if(val!=null)el.value=val};
   const mm=CD.MESES.map(m=>[m,mlbl(m)]),H=CD.hoje.slice(0,7);
   const ini=CD.MESES[Math.max(0,CD.MESES.length-6)];
   op($('#cDe'),mm,ini);op($('#cAte'),mm,CD.MESES[CD.MESES.length-1]);
   op($('#cFil'),[['','Todas'],...CD.filiais.map((f,i)=>[i,f])],'');
-  const vs=CD.vendedores.map((v,i)=>[i,v]);
+  const vs=CD.vendedores.map((v,i)=>[i,v]).filter(x=>!CD.GC.has(x[0]));
   op($('#cVen'),[['','Todos'],...vs],'');
   ['#cDe','#cAte','#cFil','#cVen','#cCasa','#cCarP','#cCarA'].forEach(s=>$(s).onchange=()=>com());
   $('#cBase').onchange=()=>com();
@@ -553,7 +567,7 @@ function com(){
   if(!CD)return;
   const F=F_=filtro(),rows=CD.R.filter(F.ok),T=soma(rows),PA=anterior(F),TP=PA?soma(CD.R.filter(PA.ok)):null;
   const ms=CD.MESES.filter(m=>m>=F.de&&m<=F.ate),vs=' vs período anterior';
-  $('#cNota').innerHTML=`Relatório <b>Comissão de Vendas</b> do ESL, situação em <b>${esc(CD.gerado)}</b>. Faturamento = Total a receber dos CT-es, <b>sem complementos</b> (mesma regra do painel). Cliente = raiz do CNPJ do pagador. CT-e sem vendedor vai para o <b>vendedor do cadastro</b> do cliente (marcado <i>a validar</i> na Carteira) ou para o definido pela gestão; sem nenhum dos dois = <b>Sem vendedor</b>. <b>Conta da casa</b> = clientes definidos pela gestão (Cacau Show, Neugebauer), fora de comissão. Cliente novo = 1º CT-e sem nenhum CT-e nos ${CD.meses_novo} meses anteriores.`;
+  $('#cNota').innerHTML=`Relatório <b>Comissão de Vendas</b> do ESL, situação em <b>${esc(CD.gerado)}</b>. Faturamento = Total a receber dos CT-es, <b>sem complementos</b> (mesma regra do painel). Cliente = raiz do CNPJ do pagador. CT-e sem vendedor vai para o <b>vendedor do cadastro</b> do cliente (marcado <i>a validar</i> na Carteira) ou para o definido pela gestão; sem nenhum dos dois, vai para a <b>Conta da casa</b>. <b>Conta da casa</b> = clientes definidos pela gestão (Cacau Show, Neugebauer) + CT-es sem vendedor + a Taff como vendedora, fora do ranking. Cliente novo = 1º CT-e sem nenhum CT-e nos ${CD.meses_novo} meses anteriores.`;
   $('#cBase').style.display=ABA==='ven'?'':'none';$('#lCasa').style.display=ABA==='nov'||ABA==='fil'?'':'none';
   if(ABA==='ven')abaVen(F,rows,T,TP,ms,vs);
   else if(ABA==='car')abaCar(F,ms);
@@ -562,7 +576,7 @@ function com(){
   else abaTab(F)}
 var F_=null;
 function porVend(rows){const g=new Map();for(const r of rows){let o=g.get(r.v);if(!o){o={v:r.v,nome:CD.vendedores[r.v],fat:0,ctes:0,com:0,fp:0,cli:new Set(),nov:new Set()};g.set(r.v,o)}o.fat+=r.fat;o.ctes+=r.ctes;o.com+=r.com;o.fp+=r.fp;o.cli.add(r.c);if(r.novo)o.nov.add(r.c+'|'+r.m)}return g}
-// base do % dos vendedores: 'ven' = só o faturamento dos vendedores; 'emp' = toda a empresa (com conta da casa e sem vendedor).
+// base do % dos vendedores: 'ven' = só o faturamento dos vendedores; 'emp' = toda a empresa (com conta da casa).
 // Segue período e filial, mas não o filtro de vendedor: ele muda o que aparece, não o tamanho da base
 function baseVend(F){
   const emp=$('#cBase input:checked').value==='emp',vend={},total={};let tv=0,te=0;
@@ -571,24 +585,23 @@ function baseVend(F){
   return{emp,vend,total,tv,te,mes:emp?total:vend,per:emp?te:tv}}
 function abaVen(F,rows,T,TP,ms,vs){
   const B=baseVend(F),div=(a,b)=>b?a/b:null;
-  const casa=rows.filter(r=>r.v===CD.CASA).reduce((a,r)=>a+r.fat,0),cc=rows.filter(r=>r.v===CD.CC).reduce((a,r)=>a+r.fat,0);
+  const cc=rows.filter(r=>r.v===CD.CC),fcc=cc.reduce((a,r)=>a+r.fat,0),fsv=cc.filter(r=>r.ov!==CD.CC&&!/^taff\b/i.test(CD.vendedores[r.ov])).reduce((a,r)=>a+r.fat,0),ftf=cc.filter(r=>/^taff\b/i.test(CD.vendedores[r.ov])).reduce((a,r)=>a+r.fat,0);
   // sem R$ no Comercial: com o total e a % daria para calcular o valor de cada vendedor
   const vfat=TP&&TP.fat?T.fat/TP.fat-1:null;
   $('#kVen').innerHTML=kpi('Faturamento',vfat==null?'–':(vfat>0?'+':'')+nf1.format(vfat*100)+'%','variação'+vs)+kpi('CT-es',I(T.ctes),TP?delta(T.ctes,TP.ctes)+vs:'')+
     kpi('Clientes ativos',I(T.cli.size),TP?delta(T.cli.size,TP.cli.size)+vs:'')+kpi('Clientes novos',I(T.nov.size),'1º CT-e no período')+
-    kpi('Comissão (ESL)',P(T.fat?T.com/T.fat:null),'do faturamento')+(!F.casa?'':kpi('Conta da casa',P(T.fat?cc/T.fat:null),'do faturamento · clientes definidos pela gestão')+kpi('Sem vendedor',P(T.fat?casa/T.fat:null),'do faturamento · pendência de cadastro'));
+    kpi('Comissão (ESL)',P(T.fat?T.com/T.fat:null),'do faturamento')+(!F.casa?'':kpi('Conta da casa',P(div(fcc,T.fat)),`do faturamento · inclui sem vendedor (${P(div(fsv,T.fat))}) e Taff (${P(div(ftf,T.fat))})`));
   const g=porVend(rows),ord=[...g.values()].sort((a,b)=>b.fat-a.fat);
-  const top=ord.filter(o=>!isC(o.v)).slice(0,6).map(o=>o.v),temCasa=g.has(CD.CASA),temCC=g.has(CD.CC);
+  const top=ord.filter(o=>!isC(o.v)).slice(0,6).map(o=>o.v),temCC=g.has(CD.CC);
   const ser=top.map((v,i)=>({name:CD.vendedores[v],color:PAL[i],k:x=>x===v}));
   const outros=ord.some(o=>!isC(o.v)&&!top.includes(o.v));
   if(outros)ser.push({name:'Outros vendedores',color:'--s7',k:x=>!isC(x)&&!top.includes(x)});
   if(temCC)ser.push({name:'Conta da casa',color:'--s8',k:x=>x===CD.CC});
-  if(temCasa)ser.push({name:'Sem vendedor',color:'--axis',k:x=>x===CD.CASA});
   const val=(m,s)=>rows.reduce((a,r)=>a+(r.m===m&&s.k(r.v)?r.fat:0),0);
   const ncli=(m,s)=>{const c=new Set();for(const r of rows)if(r.m===m&&s.k(r.v))c.add(r.c);return c.size};
   const cliM=ms.map(m=>new Set(rows.filter(r=>r.m===m).map(r=>r.c)).size);
-  // na base "entre vendedores", conta da casa e sem vendedor não têm %: ficam fora da base
-  const S=ser.map(s=>{const f=ms.map(m=>val(m,s)),ft=f.reduce((a,b)=>a+b,0),fora=!B.emp&&(s.k(CD.CC)||s.k(CD.CASA));return{name:s.name,color:s.color,values:ms.map(m=>ncli(m,s)),fat:f,fora,share:fora?null:div(ft,B.per)}});
+  // na base "entre vendedores", conta da casa não tem %: fica fora da base
+  const S=ser.map(s=>{const f=ms.map(m=>val(m,s)),ft=f.reduce((a,b)=>a+b,0),fora=!B.emp&&s.k(CD.CC);return{name:s.name,color:s.color,values:ms.map(m=>ncli(m,s)),fat:f,fora,share:fora?null:div(ft,B.per)}});
   legend($('#lgVen'),S.map(s=>({...s,name:s.fora?s.name:`${s.name} · ${P(s.share)}`})));
   bars($('#gVen'),ms.map(mlbl),S,{stacked:true,fmt:I,ml:48,tip:i=>`<b>${mlbl(ms[i])}</b>`+S.filter(s=>s.values[i]).map(s=>tr(esc(s.name),I(s.values[i])+' clientes'+(s.fora?'':' · '+P(div(s.fat[i],B.mes[ms[i]]))+' do fat.'))).join('')+tr('Total',I(cliM[i])+' clientes')});
   // matriz vendedor x mês
@@ -597,18 +610,18 @@ function abaVen(F,rows,T,TP,ms,vs){
   // % de cada vendedor no faturamento do mês (sem R$: um vendedor não vê o valor do outro)
   const sh=(v,m)=>div(cel.get(v+'|'+m)||0,B.mes[m])||0;
   const pv=div(B.tv,B.te),pc=div(B.te-B.tv,B.te);
-  $('#sBase').textContent=B.emp?`Base: toda a empresa. Vendedores somam ${P(pv)}; conta da casa e sem vendedor, ${P(pc)}.`:'Base: só os vendedores, que somam 100%. Conta da casa e sem vendedor ficam fora desta visão.';
-  $('#sVenM').textContent=B.emp?'% de cada vendedor no faturamento total da empresa no mês (com conta da casa e sem vendedor na base)':'% de cada vendedor no faturamento dos vendedores no mês (sem conta da casa e sem vendedor)';
+  $('#sBase').textContent=B.emp?`Base: toda a empresa. Vendedores somam ${P(pv)}; conta da casa, ${P(pc)}.`:'Base: só os vendedores, que somam 100%. A conta da casa fica fora desta visão.';
+  $('#sVenM').textContent=B.emp?'% de cada vendedor no faturamento total da empresa no mês (com conta da casa na base)':'% de cada vendedor no faturamento dos vendedores no mês (sem conta da casa)';
   // no total da empresa a soma dos vendedores não dá 100%: o rodapé mostra o que falta
   const pe=(n,f,t)=>`<tr><td class="txt">${n}</td>${ms.map(m=>`<td>${P(div(f(m),B.total[m]))}</td>`).join('')}<td>${P(div(t,B.te))}</td></tr>`;
-  const rod=B.emp?`<tfoot>${pe('Soma dos vendedores',m=>B.vend[m]||0,B.tv)}${pe('Conta da casa e sem vendedor',m=>(B.total[m]||0)-(B.vend[m]||0),B.te-B.tv)}${pe('Total da empresa',m=>B.total[m],B.te)}</tfoot>`:'';
+  const rod=B.emp?`<tfoot>${pe('Soma dos vendedores',m=>B.vend[m]||0,B.tv)}${pe('Conta da casa',m=>(B.total[m]||0)-(B.vend[m]||0),B.te-B.tv)}${pe('Total da empresa',m=>B.total[m],B.te)}</tfoot>`:'';
   let mx=0;for(const o of ord)if(!isC(o.v))for(const m of ms)mx=Math.max(mx,sh(o.v,m));
   $('#tVenM').innerHTML=`<table class="fin-hm"><thead><tr><th class="txt">Vendedor</th>${ms.map(m=>`<th>${mlbl(m)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ord.filter(o=>!isC(o.v)).map(o=>`<tr class="click" data-v="${o.v}"><td class="txt">${esc(o.nome)}</td>${ms.map(m=>{const v=sh(o.v,m),a=!isC(o.v)&&mx?Math.round(5+55*v/mx):0,l=lider[m]===o.v;
     return`<td style="${a?`background:color-mix(in srgb,var(--s1) ${a}%,transparent);`:''}${l?'font-weight:700;box-shadow:inset 0 0 0 2px var(--s1)':''}" title="${l?'Líder do mês':''}">${v?P(v):'–'}</td>`}).join('')}<td><b>${P(div(o.fat,B.per))}</b></td></tr>`).join('')}</tbody>${rod}</table>`;
   $('#tVenM').querySelectorAll('tr[data-v]').forEach(tr=>tr.onclick=()=>abreCarteira(+tr.dataset.v));
   const PA=anterior(F),gp=PA?porVend(CD.R.filter(PA.ok)):new Map();
   const d=ord.filter(o=>!isC(o.v)).map(o=>({v:o.v,nome:o.nome,fat:o.fat,part:div(o.fat,B.per),ctes:o.ctes,cli:o.cli.size,nov:o.nov.size,ticket:o.ctes?o.fat/o.ctes:null,com:o.com,pcom:o.fat?o.com/o.fat:null,var:gp.has(o.v)?pct(o.fat,gp.get(o.v).fat):null}));
-  $('#sVen').textContent=`${I(d.length)} vendedores · ${B.emp?'% sobre o faturamento total da empresa (com conta da casa e sem vendedor na base)':'% sobre o faturamento só dos vendedores (sem conta da casa e sem vendedor)'} · variação contra os ${ms.length} meses anteriores · clique para abrir a carteira`;
+  $('#sVen').textContent=`${I(d.length)} vendedores · ${B.emp?'% sobre o faturamento total da empresa (com conta da casa na base)':'% sobre o faturamento só dos vendedores (sem conta da casa)'} · variação contra os ${ms.length} meses anteriores · clique para abrir a carteira`;
   table($('#tVen'),[{k:'nome',l:'Vendedor',txt:1},{k:'part',l:B.emp?'% da empresa':'% entre vendedores',f:P},{k:'var',l:'Var.',f:dPill},{k:'ctes',l:'CT-es',f:I},{k:'cli',l:'Clientes',f:I},{k:'nov',l:'Novos',f:I},{k:'pcom',l:'% com.',f:P}],
     d,{sort:'part',limNote:'',onClick:r=>abreCarteira(r.v),total:x=>({nome:B.emp?'Soma dos vendedores':'Total',part:x.reduce((a,r)=>a+(r.part||0),0),ctes:x.reduce((a,r)=>a+r.ctes,0)})})}
 let VOLTA=null;
@@ -618,27 +631,26 @@ function abaCar(F,ms){
   const H=CD.hoje,dias=d=>d?Math.round((Date.parse(H)-Date.parse(d))/864e5):null;
   const mc=ms[ms.length-1]===CD.hoje.slice(0,7)&&ms.length>2?ms.slice(0,-1):ms;// mês corrente incompleto fica fora da comparação
   const ult=mc[mc.length-1],pen=mc.length>1?mc[mc.length-2]:null;
-  // carteira = clientes que hoje são de v: vendedor do cadastro; sem cadastro, o do último CT-e. Conta da casa vale antes do cadastro.
+  // carteira = clientes que hoje são de v: vendedor do cadastro; sem cadastro, o do último CT-e (x.dono, em agrupaCasa).
   // Os números do cliente somam os CT-es de qualquer vendedor, para cliente transferido não parecer em queda (regra Felipe, 23/12/2026)
-  const dono=x=>x[2]===CD.CC&&x[2]>=0?x[2]:x[6]>=0?x[6]:x[2];
-  const rows=CD.R.filter(r=>(todos||dono(CD.clientes[r.c])===v)&&r.m>=F.de&&r.m<=F.ate&&(F.f==null||r.f===F.f));
+  const rows=CD.R.filter(r=>(todos||CD.clientes[r.c].dono===v)&&r.m>=F.de&&r.m<=F.ate&&(F.f==null||r.f===F.f));
   const g=new Map();for(const r of rows){let o=g.get(r.c);if(!o){o={c:r.c,fat:0,ctes:0,mu:0,mp:0,meses:new Set()};g.set(r.c,o)}o.fat+=r.fat;o.ctes+=r.ctes;o.meses.add(r.m);if(r.m===ult)o.mu+=r.fat;if(r.m===pen)o.mp+=r.fat}
-  CD.clientes.forEach((x,i)=>{if((todos||dono(x)===v)&&!g.has(i)&&(F.f==null||x[3]===F.f))g.set(i,{c:i,fat:0,ctes:0,mu:0,mp:0,meses:new Set()})});
+  CD.clientes.forEach((x,i)=>{if((todos||x.dono===v)&&!g.has(i)&&(F.f==null||x[3]===F.f))g.set(i,{c:i,fat:0,ctes:0,mu:0,mp:0,meses:new Set()})});
   const nm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),q=nm($('#cCarQ').value||'');
   let d=[...g.values()].map(o=>{const x=CD.clientes[o.c],dd=dias(x[5]);const st=dd==null?'Sem CT-e':dd>60?'Parado (60+ dias)':dd>30?'Parado (30+ dias)':o.mp&&o.mu<o.mp*0.7?'Em queda':'Ativo';
-    return{nome:x[1],ven:CD.vendedores[dono(x)]||'–',fil:CD.filiais[x[3]]||'–',cad:x[6]>=0?CD.vendedores[x[6]]:'–',atr:x[7]||0,fatAt:x[8]||0,fat:o.fat,mu:o.mu,mp:o.mp,var:pen?pct(o.mu,o.mp):null,ctes:o.ctes,meses:o.meses.size,pri:x[4],ult:x[5]?x[5].split('-').reverse().join('/'):'–',dias:dd,st,atual:x[2]>=0?CD.vendedores[x[2]]:'–'}});
+    return{nome:x[1],ori:x.ori,ven:CD.vendedores[x.dono]||'–',fil:CD.filiais[x[3]]||'–',cad:x[6]>=0?CD.vendedores[x[6]]:'–',atr:x[7]||0,fatAt:x[8]||0,fat:o.fat,mu:o.mu,mp:o.mp,var:pen?pct(o.mu,o.mp):null,ctes:o.ctes,meses:o.meses.size,pri:x[4],ult:x[5]?x[5].split('-').reverse().join('/'):'–',dias:dd,st,atual:x[2]>=0?CD.vendedores[x[2]]:'–'}});
   if($('#cCarP').checked)d=d.filter(r=>r.st!=='Ativo');
   if($('#cCarA').checked)d=d.filter(r=>r.atr===2);
-  if(q)d=d.filter(r=>nm(r.nome).includes(q));
+  if(q)d=d.filter(r=>nm(r.nome+' '+r.ori).includes(q));
   const T=d.reduce((a,r)=>a+r.fat,0),TM={mp:d.reduce((a,r)=>a+r.mp,0),mu:d.reduce((a,r)=>a+r.mu,0)};d.forEach(r=>r.part=T?r.fat/T:null);
   const t5=d.map(r=>r.fat).sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b,0),par=d.filter(r=>r.st.startsWith('Parado')||r.st==='Sem CT-e').length,que=d.filter(r=>r.st==='Em queda').length;
-  $('#hCar').textContent=todos?'Carteira de todos os vendedores':'Carteira de '+CD.vendedores[v];
+  $('#hCar').textContent=todos?'Carteira de todos os vendedores':isC(v)?'Carteira da conta da casa':'Carteira de '+CD.vendedores[v];
   $('#kCar').innerHTML=kpi('Clientes na carteira',I(d.length),I(d.filter(r=>r.fat>0).length)+' com CT-e no período')+kpi('5 maiores clientes',P(T?t5/T:null),'do faturamento da carteira · '+mlbl(F.de)+' a '+mlbl(F.ate))+
     kpi('Parados',I(par),'sem CT-e há 30+ dias ou nunca')+kpi('A validar',I(d.filter(r=>r.atr===2).length),'clientes com CT-es sem vendedor desde '+mlbl(CD.mostra_desde))+kpi('Em queda',I(que),(pen?mlbl(ult)+' abaixo de 70% de '+mlbl(pen):''));
-  $('#sCar').textContent=(todos?'Clientes de todas as carteiras, com conta da casa e sem vendedor, cada um contado uma vez · vendedor = o do cadastro atual do ESL; sem cadastro, o do último CT-e':'Clientes que hoje são deste vendedor no cadastro do ESL (Cliente x Vendedor); sem cadastro, vale o do último CT-e · os números do cliente incluem CT-es de vendedores anteriores')+` · "último CT-e" considera qualquer vendedor · ${ult?mlbl(ult)+' x '+(pen?mlbl(pen):''):''}`;
+  $('#sCar').textContent=(todos?'Clientes de todas as carteiras, com conta da casa, cada um contado uma vez · vendedor = o do cadastro atual do ESL; sem cadastro, o do último CT-e':isC(v)?'Clientes definidos pela gestão, sem vendedor no ESL ou com a Taff como vendedora · a coluna Atribuição mostra o motivo; os marcados com "cadastrar" precisam de vendedor no cadastro':'Clientes que hoje são deste vendedor no cadastro do ESL (Cliente x Vendedor); sem cadastro, vale o do último CT-e · os números do cliente incluem CT-es de vendedores anteriores')+` · "último CT-e" considera qualquer vendedor · ${ult?mlbl(ult)+' x '+(pen?mlbl(pen):''):''}`;
   const stc={'Sem CT-e':'--crit','Ativo':'--good','Em queda':'--warn','Parado (30+ dias)':'--serious','Parado (60+ dias)':'--crit'};
   table($('#tCar'),[{k:'nome',l:'Cliente',txt:1,tt:1},...(todos?[{k:'ven',l:'Vendedor',txt:1}]:[]),{k:'fil',l:'Filial',txt:1},{k:'st',l:'Situação',f:v=>`<span class="pill" style="--c:var(${stc[v]})">${esc(v)}</span>`,txt:1},{k:'part',l:'% da carteira',f:P},
-    {k:'var',l:(pen?mlbl(ult)+' x '+mlbl(pen):'Var.'),f:dPill},{k:'ctes',l:'CT-es',f:I},{k:'meses',l:'Meses c/ CT-e',f:I},{k:'ult',l:'Último CT-e',txt:1},{k:'dias',l:'Dias',f:I},{k:'atr',l:'Atribuição',txt:1,f:(v,r)=>v===2?`<span class="pill" style="--c:var(--warn)" title="CT-es sem vendedor atribuídos pelo cadastro">Cadastro: validar</span>`:v===1?'<span class="pill" style="--c:var(--s1)">Gestão</span>':'CT-e'},{k:'cad',l:'Vendedor no cadastro',txt:1},{k:'atual',l:'Vendedor do último CT-e',txt:1}],
+    {k:'var',l:(pen?mlbl(ult)+' x '+mlbl(pen):'Var.'),f:dPill},{k:'ctes',l:'CT-es',f:I},{k:'meses',l:'Meses c/ CT-e',f:I},{k:'ult',l:'Último CT-e',txt:1},{k:'dias',l:'Dias',f:I},{k:'atr',l:'Atribuição',txt:1,f:(v,r)=>r.ori?`<span class="pill" style="--c:var(${r.ori==='Gestão'?'--s8':'--warn'})" title="${r.ori==='Gestão'?'Conta da casa definida pela gestão':'Entrou na conta da casa por falta de vendedor no cadastro do ESL'}">${r.ori==='Gestão'?'Conta da casa':r.ori+': cadastrar'}</span>`:v===2?`<span class="pill" style="--c:var(--warn)" title="CT-es sem vendedor atribuídos pelo cadastro">Cadastro: validar</span>`:v===1?'<span class="pill" style="--c:var(--s1)">Gestão</span>':'CT-e'},{k:'cad',l:'Vendedor no cadastro',txt:1},{k:'atual',l:'Vendedor do último CT-e',txt:1}],
     d,{sort:'part',limit:500,limNote:' · use a busca para achar os outros',total:x=>({nome:'Total',part:x.reduce((a,r)=>a+(r.part||0),0),var:pen?pct(TM.mu,TM.mp):null,ctes:x.reduce((a,r)=>a+r.ctes,0)})})}
 function novosF(F){return CD.novos.map(n=>({c:n[0],m:n[1],f:n[2],v:n[3],fatm:n[4],fatd:n[5],re:n[6],u:n[7]})).filter(n=>n.m>=F.de&&n.m<=F.ate&&(F.f==null||n.f===F.f)&&(F.v==null||n.v===F.v)&&(F.casa||!isC(n.v)))}
 function abaNov(F,ms){
