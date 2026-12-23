@@ -522,7 +522,11 @@ function celulas(t) {
     `<td${t.semm3 ? ` title="${t.semm3} NF(s) sem M³ no WMS"` : ""}>${t.temM3 ? f2(t.m3) : '<span class="nd">—</span>'}</td>` +
     `<td>${t.temM3 ? f2(t.carros) : ""}</td>`;
 }
-const cab = (primeira) => `<thead><tr><th class="ck"></th><th class="t">${primeira}</th>` +
+function ckTodos() { // marca ou desmarca tudo o que está nos filtros
+  mapaIds["todos"] = filtrados.map(f => f.id);
+  return `<th class="ck" data-k="todos" title="Marcar ou desmarcar todos os fretes do filtro">${ckGrupo(mapaIds["todos"])}</th>`;
+}
+const cab = (primeira) => `<thead><tr>${ckTodos()}<th class="t">${primeira}</th>` +
   COLS_GRUPO.map(([n]) => `<th>${n}</th>`).join("") + `</tr></thead>`;
 
 function agrupar(lista, chave) {
@@ -571,8 +575,7 @@ function desenhar() {
         (typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""), "pt-BR", {numeric: true}));
       return ordem.asc ? r : -r;
     });
-    const ids = l.map(f => f.id); mapaIds["todos"] = ids;
-    h = `<table><thead><tr><th class="ck" data-k="todos">${ckGrupo(ids)}</th>` +
+    h = `<table><thead><tr>${ckTodos()}` +
       C.map(([n, c, t]) => `<th class="${t ? "t" : ""}" data-o="${c}">${n}${ordem.c === c ? (ordem.asc ? " ▲" : " ▼") : ""}</th>`).join("") + `</tr></thead><tbody>`;
     for (const f of l) {
       mapaIds["f" + f.id] = [f.id];
