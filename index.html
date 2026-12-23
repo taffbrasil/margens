@@ -169,32 +169,34 @@ const ABA_REGRAS = `
   #tfBar{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;gap:6px}
   #tfBar button{padding:5px 10px;border-radius:7px;border:1px solid #8884;background:#0008;color:#ccc;font:12px system-ui;cursor:pointer}
   #tfBar button:focus-visible,#rgFechar:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+  .acts-pg{display:flex;gap:8px;align-items:center}
+  @media (max-width:700px){.top-acts{flex-wrap:wrap}.acts-pg{flex:1 1 100%;order:1}.acts-pg button{flex:1}}
   #rgFundo{position:fixed;inset:0;z-index:100;background:#0009;display:flex;justify-content:center;align-items:flex-start;
     overflow:auto;padding:24px 16px}
   #rgFundo[hidden]{display:none}
-  #rgCaixa{width:min(860px,100%);background:#171e26;color:#e6edf3;border:1px solid #2a3440;border-radius:12px;
+  #rgCaixa{width:min(860px,100%);background:var(--surface,#171e26);color:var(--ink,#e6edf3);border:1px solid var(--grid,#2a3440);border-radius:12px;
     padding:20px 22px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   #rgCaixa h2{margin:0;font-size:18px}
   #rgTopo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
-  #rgFechar{background:none;border:1px solid #2a3440;color:#e6edf3;border-radius:7px;padding:4px 10px;cursor:pointer;font:13px system-ui}
-  #rgSub{color:#8b98a5;font-size:12.5px;margin:0 0 14px}
-  .rgSec{margin:18px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8b98a5}
+  #rgFechar{background:none;border:1px solid var(--grid,#2a3440);color:var(--ink,#e6edf3);border-radius:7px;padding:4px 10px;cursor:pointer;font:13px system-ui}
+  #rgSub{color:var(--ink2,#8b98a5);font-size:12.5px;margin:0 0 14px}
+  .rgSec{margin:18px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2,#8b98a5)}
   #rgCaixa,#rgCaixa *{box-sizing:border-box}
   #rgCaixa{max-width:100%;overflow-x:hidden}
   #rgCaixa .rgTab{width:100%!important;min-width:0!important;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:0}
-  #rgCaixa .rgTab td{border-top:1px solid #2a3440;padding:9px 8px;vertical-align:top;text-align:left!important;
+  #rgCaixa .rgTab td{border-top:1px solid var(--grid,#2a3440);padding:9px 8px;vertical-align:top;text-align:left!important;
     white-space:normal!important;overflow-wrap:anywhere;width:auto;min-width:0;max-width:none;position:static;background:none;color:inherit;font-size:14px}
   #rgCaixa .rgTab td.rgN{width:34px}
   #rgCaixa p,#rgCaixa div{text-align:left}
-  .rgN{width:34px;color:#8b98a5;font-variant-numeric:tabular-nums}
+  .rgN{width:34px;color:var(--ink2,#8b98a5);font-variant-numeric:tabular-nums}
   .rgT{font-weight:600}
-  .rgU{display:inline-block;margin-top:3px;font-size:11.5px;padding:1px 7px;border-radius:99px;background:#3b82f622;color:#93c5fd}
-  .rgO{color:#8b98a5;font-size:12.5px;margin-top:3px}
-  @media (max-width:560px){#rgCaixa .rgTab td{display:block;border-top:0;padding:3px 0}.rgTab tr{display:block;border-top:1px solid #2a3440;padding:8px 0}.rgN{display:none!important}}
+  .rgU{display:inline-block;margin-top:3px;font-size:11.5px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent,#3b82f6) 14%,transparent);color:var(--accent,#93c5fd)}
+  .rgO{color:var(--ink2,#8b98a5);font-size:12.5px;margin-top:3px}
+  @media (max-width:560px){#rgCaixa .rgTab td{display:block;border-top:0;padding:3px 0}.rgTab tr{display:block;border-top:1px solid var(--grid,#2a3440);padding:8px 0}.rgN{display:none!important}}
 </style>
 <div id="tfBar">
-<button type="button" onclick="location.href=location.pathname" title="Voltar à página inicial">Início</button>
 <button id="rgBtn" type="button" aria-haspopup="dialog" title="Ver as regras de classificação e de margem">Regras</button>
+<button type="button" onclick="location.href=location.pathname" title="Voltar à página inicial">Início</button>
 <button type="button" onclick="window.__sb.auth.signOut().then(()=>location.replace(location.pathname))" title="Sair do painel">Sair</button>
 </div>
 <div id="rgFundo" hidden role="dialog" aria-modal="true" aria-labelledby="rgTitulo">
@@ -207,6 +209,18 @@ const ABA_REGRAS = `
 <script>
 (() => {
   const el = id => document.getElementById(id);
+  // Regras, Início e Sair sobem para o cabeçalho do painel, na ordem padrão do portal: ações da página, Tema, Início, Sair.
+  // Se o painel vier sem esse cabeçalho, os botões continuam no canto da tela.
+  const acts = document.querySelector("header .top-acts");
+  if (acts) {
+    const [regras, inicio, sair] = el("tfBar").children, pg = document.createElement("div");
+    pg.className = "acts-pg";
+    if (el("bExp")) pg.append(el("bExp"));
+    pg.append(regras);
+    acts.prepend(pg);
+    acts.append(inicio, sair);
+    el("tfBar").remove();
+  }
   const ORDEM = ["Origem", "Classificação", "Cálculo"];
   const DESC = {"Classificação": "Cada CT-e fica na primeira regra em que se encaixa, de cima para baixo."};
   let carregado = false;
