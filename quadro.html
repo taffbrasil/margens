@@ -524,16 +524,16 @@ function desenhar() {
   if (!filtrados.length) { q.innerHTML = `<div class="vazio">Nenhum frete com esses filtros.</div>`; return; }
   let h = "";
   if (vista !== "lista") {
-    // as duas abas têm os mesmos níveis; "Por região" já abre com Capital e Interior de cada UF à vista
+    // "Por região" para em Capital e Interior e já abre com eles à vista; "Por destino" desce até a nota
     const regiao = vista === "regiao";
-    const niveis = [f => f.ufn || f.uf, f => f.reg, f => f.cid, f => f.dest || "(sem destinatário)"];
+    const niveis = [f => f.ufn || f.uf, f => f.reg, f => f.cid, f => f.dest || "(sem destinatário)"].slice(0, regiao ? 2 : 4);
     const rec = (lista, nivel, cam) => {
       for (const [k, sub] of agrupar(lista, niveis[nivel])) {
         const key = cam + "\u0001" + k, t = soma(sub);
         mapaIds[key] = sub.map(f => f.id);
-        const ab = aberto.has(key) !== (regiao && nivel === 0), todosSel = sub.every(f => sel.has(f.id));
-        h += `<tr class="n${nivel}${todosSel ? " sel" : ""}" data-k="${esc(key)}"><td class="ck">${ckGrupo(mapaIds[key])}</td>` +
-          `<td class="t nome" style="padding-left:${8 + nivel * 18}px"><span class="tg${ab ? " ab" : ""}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.2 8 6l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${esc(nivel === 1 ? k.replace(/^.. - /, "") : k)}</td>${celulas(t)}</tr>`;
+        const folha = regiao && nivel === 1, ab = !folha && aberto.has(key) !== regiao, todosSel = sub.every(f => sel.has(f.id));
+        h += `<tr class="n${nivel}${todosSel ? " sel" : ""}" data-k="${esc(key)}"${folha ? ' data-folha="1"' : ""}><td class="ck">${ckGrupo(mapaIds[key])}</td>` +
+          `<td class="t nome" style="padding-left:${8 + nivel * 18 + (folha ? 16 : 0)}px">${folha ? "" : `<span class="tg${ab ? " ab" : ""}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.2 8 6l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}${esc(nivel === 1 ? k.replace(/^.. - /, "") : k)}</td>${celulas(t)}</tr>`;
         if (!ab) continue;
         if (nivel < niveis.length - 1) rec(sub, nivel + 1, key);
         else for (const f of sub.sort((a, b) => (a.em || "").localeCompare(b.em || ""))) {
@@ -592,7 +592,7 @@ $("quadro").addEventListener("click", ev => {
   if (!linha) return;
   const k = linha.dataset.k;
   if (ev.target.matches("input[type=checkbox]") || ev.target.closest("td.ck,th.ck")) { ev.preventDefault(); alternar(mapaIds[k] || []); return; }
-  if (!k.startsWith("f")) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); desenhar(); }
+  if (!k.startsWith("f") && !linha.dataset.folha) { aberto.has(k) ? aberto.delete(k) : aberto.add(k); desenhar(); }
   else alternar(mapaIds[k] || []);
 });
 $("abas").addEventListener("click", ev => {
