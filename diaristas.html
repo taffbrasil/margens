@@ -8,166 +8,182 @@
 <script>try{var p=localStorage.getItem('taff_tema')||'auto';document.documentElement.dataset.theme=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'):p}catch(e){document.documentElement.dataset.theme='claro'}</script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="Sistema de controle de diaristas para operação de armazém: o gestor cadastra os diaristas com CPF, telefone, função e chave PIX, pode bloquear quem não deve ser chamado de novo em nenhuma operação, lança a diária com data, operação, turno e nomes, a diretoria aprova ou reprova, e um relatório por período soma o valor total e por diarista com exportação para Excel. Tela com abas de lançamento, aprovação, relatório e configuração de valores. Parecido com uma folha de ponto ou controle de mão de obra avulsa.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="topo.css?v=1">
 <style>
-:root{--bg:var(--page);--mut:var(--ink2);--dim:var(--ink2);--line:var(--grid);--pan:var(--surface);--pan2:var(--surface2);--acc:var(--accent);--ok:var(--goodtxt);--bad:var(--badtxt);
-  --warn:#855800;--late:#a84a00;--parc:#3550b8;--fok:color-mix(in srgb,var(--good) 16%,var(--surface));--fwarn:color-mix(in srgb,#fbb315 20%,var(--surface));--fbad:color-mix(in srgb,var(--crit) 15%,var(--surface));
-  --fparc:color-mix(in srgb,var(--parc) 14%,var(--surface));--flate:color-mix(in srgb,var(--late) 15%,var(--surface));--facc:color-mix(in srgb,var(--accent) 10%,var(--surface));--lacc:color-mix(in srgb,var(--accent) 40%,var(--grid))}
-:root:is([data-theme=escuro],[data-theme=grafite],[data-theme=noite]){--warn:#ffd27a;--late:#ffb27a;--parc:#a9b8ff}
+/* Medidas, cores e fonte seguem o cabeçalho padrão (topo.css). Celular: navegação embaixo e alvos de 44 px. */
+:root{--line:var(--grid);--mut:var(--ink2);--ok:var(--goodtxt);--bad:var(--badtxt);--amb:#855800;--late:#a84a00;--parc:#3550b8;--h:36px;
+  --fok:color-mix(in srgb,var(--good) 15%,var(--surface));--famb:color-mix(in srgb,#fbb315 20%,var(--surface));--fbad:color-mix(in srgb,var(--crit) 14%,var(--surface));
+  --fparc:color-mix(in srgb,var(--parc) 14%,var(--surface));--facc:color-mix(in srgb,var(--accent) 10%,var(--surface));--lacc:color-mix(in srgb,var(--accent) 45%,var(--grid))}
+:root:is([data-theme=escuro],[data-theme=grafite],[data-theme=noite]){--amb:#ffd27a;--late:#ffb27a;--parc:#a9b8ff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.05}
-h1{font-weight:300;font-size:clamp(32px,6vw,52px)}
-h2{font-weight:500;font-size:24px;margin-bottom:12px}
-h3{font-weight:600;font-size:17px}
-main{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
-.topo #who b{color:var(--acc);font-weight:600}
-nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:24px}
-nav a{color:var(--mut);text-decoration:none;padding:12px 16px;border-bottom:3px solid transparent;font-weight:500;min-height:44px}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
-nav a .n{background:var(--acc);color:var(--accent-ink);border-radius:10px;padding:0 7px;font-size:13px;margin-left:6px;font-weight:600}
-nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-section[hidden]{display:none}
-.grid{display:grid;gap:24px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:20px}
-label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
-.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
-input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
-textarea{min-height:70px;resize:vertical}
-input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--acc)}
-button{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
-button.pri{background:var(--acc);color:var(--accent-ink);border-color:var(--acc)}
-button.bad{background:transparent;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
-button.link{background:none;border:0;color:var(--acc);padding:6px 8px;min-height:36px}
-button:disabled{opacity:.5;cursor:not-allowed}
-.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.add3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:end}@media(max-width:600px){.add3{grid-template-columns:minmax(0,1fr)}}
-.items{list-style:none;padding:0;margin:14px 0}
-.items li{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.items li .mot{grid-column:1/-1}.items li .mot[hidden]{display:none}.items .fn{display:block;font-size:13px;color:var(--mut);font-weight:400}.items input.v{min-height:40px;padding:6px 8px;text-align:right}
-.up{color:var(--warn);font-weight:600}
-.items .nm{font-weight:500}
-.items .sub{display:block;font-size:13px;color:var(--warn);font-weight:400}
-.tot{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 16px}
-.tot b{font-family:"Inter Tight";font-weight:300;font-size:34px}
-.msg{font-size:14px;margin-top:10px;min-height:20px}
-.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
-.note{font-size:13px;color:var(--dim)}
-.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
-.p-pendente{background:var(--fwarn);color:var(--warn)}.p-aprovada{background:var(--fok);color:var(--ok)}.p-reprovada{background:var(--fbad);color:var(--bad)}.p-parcial{background:var(--fparc);color:var(--parc)}.p-alterada{background:var(--flate);color:var(--late)}
-.list{list-style:none;padding:0;margin:0}
-.list>li{padding:14px 0;border-bottom:1px solid var(--line)}
-.list .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
-.list .meta{font-size:14px;color:var(--mut)}
-.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-.card .names{list-style:none;padding:0;margin:12px 0}
-.card .names li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.card .names li.off .nm{text-decoration:line-through;color:var(--dim)}
-.warnline{font-size:13px;color:var(--warn)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:8px 0 24px}
-.fig{border-top:3px solid var(--dim);padding-top:10px}
-.fig.a{border-color:var(--acc)}
-.fig span{display:block;font-size:14px;color:var(--mut)}
-.fig b{font-family:"Inter Tight";font-weight:300;font-size:clamp(30px,4vw,44px);line-height:1.1}
-.bars{margin:0 0 24px}
-.bar{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;font-size:14px}
-.bar i{display:block;height:14px;background:var(--acc);border-radius:4px;min-width:2px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:500;font-size:13px}
-td.n,th.n{text-align:right;white-space:nowrap}
-tr.alert td{background:var(--fwarn)}
-.cfgv td{padding:6px 4px}.cfgv input,.cfgv select{min-height:40px;padding:6px 8px}
-details summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:44px;display:flex;align-items:center}
-.empty{color:var(--dim);padding:20px 0}
-.banner{background:var(--fwarn);border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));color:var(--warn);border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:15px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
-.toolbar>div{flex:1 1 150px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) auto}}
-.ac{position:relative}.sug{position:absolute;left:0;right:0;top:100%;z-index:20;list-style:none;margin:4px 0 0;padding:4px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto;box-shadow:0 8px 24px #0008}.sug[hidden]{display:none}.sug li{padding:8px 10px;border-radius:8px;cursor:pointer;min-height:44px}.sug li[aria-selected=true],.sug li:hover{background:var(--line)}.sug li small{display:block;color:var(--mut);font-size:13px}.sug li.blk{opacity:.6}.late{color:var(--late);font-weight:600}
-.inl{background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}.p-ativo{background:var(--fok);color:var(--ok)}.p-bloq{background:var(--fbad);color:var(--bad)}
-input:disabled{opacity:.6}
-.totrow td{font-weight:700;border-top:2px solid var(--line)}.opblk{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}.opblk>summary{cursor:pointer;padding:4px 0}.opblk[open]>summary{margin-bottom:10px}@media(max-width:700px){.kbd{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#t-manual .flow{margin-top:28px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-x:auto}
-#t-manual .lanes{display:grid;grid-template-columns:120px repeat(5,minmax(150px,1fr));gap:10px;min-width:920px}
-#t-manual .lane{display:flex;align-items:center;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;color:var(--dim);font-size:14px}
-#t-manual .lane b{display:block;color:var(--ink);font-size:16px}
-#t-manual .mst{position:relative;background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px;min-height:118px}
-#t-manual .mst.mg{border-color:var(--axis)}
-#t-manual .mst.md{background:var(--facc);border-color:var(--lacc)}
-#t-manual .mst .mn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--rose);color:var(--accent-ink);font-weight:700;font-size:13px;margin-bottom:6px}
-#t-manual .mst h3{font-size:16px}
-#t-manual .mst p{font-size:13.5px;color:var(--mut);margin-top:4px}
-#t-manual .mst.empty{background:none;border:1px dashed var(--line);min-height:0}
-#t-manual .mst.arr::after{content:"";position:absolute;right:-11px;top:50%;width:10px;height:2px;background:var(--rose)}
-#t-manual .mst.mdown::before{content:"";position:absolute;left:50%;bottom:-11px;width:2px;height:10px;background:var(--rose)}
-#t-manual .mst.up::before{content:"";position:absolute;left:50%;top:-11px;width:2px;height:10px;background:var(--rose)}
-#t-manual .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:13px;color:var(--dim)}
-#t-manual .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--bg3);border:1px solid var(--axis)}
-#t-manual .legend span.md::before{background:var(--facc);border-color:var(--lacc)}
-#t-manual .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
-#t-manual .card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
-#t-manual .card h3{margin-bottom:6px}
-#t-manual .card ul{margin:8px 0 0;padding-left:18px;color:var(--mut)}
-#t-manual .card li{margin:4px 0}
-#t-manual .tag{display:inline-block;font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--facc);color:var(--rose);margin:0 4px 4px 0}
-#t-manual .no{color:var(--dim)}
-#t-manual table{width:100%;border-collapse:collapse;font-size:15px}
-#t-manual th,#t-manual td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-#t-manual th{color:var(--dim);font-weight:500;font-size:13px}
-#t-manual .scroll{overflow-x:auto}
-#t-manual .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:18px}
-#t-manual .step{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
-#t-manual .step .hd{display:flex;gap:12px;align-items:center;margin-bottom:8px}
-#t-manual .step .mn{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rose);color:var(--accent-ink);font-weight:700}
-#t-manual .step .who{font-size:13px;color:var(--dim)}
-#t-manual .step ol{margin:6px 0 0;padding-left:20px;color:var(--mut)}
-#t-manual .step li{margin:5px 0}
-#t-manual .step li b{color:var(--ink);font-weight:600}
-#t-manual .tip{margin-top:10px;font-size:14px;border-left:3px solid var(--rose);padding:6px 10px;background:var(--facc);border-radius:0 8px 8px 0;color:var(--mut)}
-#t-manual .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px}
-#t-manual .s{border-radius:14px;padding:14px;background:var(--bg2);border:1px solid var(--line)}
-#t-manual .s .p{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:6px}
-#t-manual .p.pen{background:var(--fwarn);color:var(--warn)}
-#t-manual .p.ok{background:var(--fok);color:var(--ok)}
-#t-manual .p.par{background:var(--fparc);color:var(--parc)}
-#t-manual .p.rep{background:var(--fbad);color:var(--bad)}
-#t-manual .p.alt{background:var(--facc);color:var(--rose)}
-#t-manual .s p{font-size:14px;color:var(--mut)}
-#t-manual .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:16px}
-#t-manual .rule{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
-#t-manual .rule .big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:300;font-size:40px;line-height:1;color:var(--rose)}
-#t-manual .rule h3{margin:8px 0 4px;font-size:16px}
-#t-manual .rule p{font-size:14px;color:var(--mut)}
-#t-manual .chain{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:16px}
-#t-manual .chain div{flex:1 1 180px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;color:var(--mut);position:relative}
-#t-manual .chain div b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
-#t-manual details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-top:10px}
-#t-manual summary{cursor:pointer;padding:14px 0;font-weight:500;min-height:44px}
-#t-manual summary:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
-#t-manual details p{color:var(--mut);margin:0 0 14px}
-#t-manual footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
-#t-manual h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:500;font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 6px}
-#t-manual h3{font-family:"Inter Tight",Inter,sans-serif;margin:0}
-#t-manual .mb{padding-block:22px;border-top:1px solid var(--line)}
-#t-manual .mb:first-child{border-top:0;padding-top:0}
-#t-manual .lead{color:var(--mut);font-size:16px;max-width:70ch;margin:.3em 0}
-#t-manual .dim{color:var(--dim);font-size:14px}
-#t-manual .mnav{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px}
-#t-manual .mnav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
-#t-manual .mnav a:hover,#t-manual .mnav a:focus-visible{border-color:var(--acc);outline:none}
-#t-manual .eu{margin-top:14px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-#t-manual .eu b{color:var(--acc)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h2,h3,p{margin:0}h2{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.3}h3{font-size:14px;font-weight:700;line-height:1.35}
+main{max-width:1240px;margin:0 auto;padding:20px 24px 64px}
+.topo #who b{color:var(--accent);font-weight:600}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-#t-manual .mst h3{color:var(--ink)}#t-manual .mst p{font-weight:400}
-#t-manual{--rose:var(--acc);--bg2:var(--surface);--bg3:var(--surface2)}
+/* navegação */
+#nav{position:sticky;top:0;z-index:15;background:var(--surface);border-bottom:1px solid var(--ring)}
+#nav .in{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
+#nav a{display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:2px solid transparent;color:var(--mut);text-decoration:none;font-weight:600}
+#nav a:hover{color:var(--ink)}
+#nav a[aria-current=page]{color:var(--accent);border-color:var(--accent)}
+#nav a.sec{font-weight:400}#nav a.dir1{margin-left:auto}
+#nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nav .n{background:var(--crit);color:#fff;border-radius:9px;min-width:18px;padding:0 5px;font-size:11.5px;line-height:18px;text-align:center;font-weight:700}
+
+/* controles */
+button,.btn{font:inherit;font-weight:600;min-height:var(--h);padding:0 14px;border:1px solid var(--axis);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 5%,var(--surface))}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}button.pri:hover{background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
+button.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+button.link{border:0;background:none;color:var(--accent);padding:0 8px}button.link:hover{text-decoration:underline}
+button.link.bad{color:var(--bad)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:0 10px;height:var(--h)}
+textarea{height:auto;min-height:64px;padding:8px 10px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+input:disabled,select:disabled{opacity:.6}
+input[type=checkbox]{width:20px;height:20px;padding:0;margin:0;accent-color:var(--accent);flex:none}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+label small{font-weight:400;color:var(--mut);font-size:inherit}
+.chk{display:flex;gap:8px;align-items:center;margin:0;font-weight:400;min-height:var(--h);cursor:pointer}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font-weight:500;border-color:var(--line);padding:0 13px}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.chips small{font-size:12px;opacity:.8;font-weight:400}
+
+/* blocos */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.pad{padding:16px 18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
+.mut{color:var(--mut)}.sm{font-size:13px}.num{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.aviso{color:var(--amb);font-size:13px;display:block}.late{color:var(--late)}
+.msg{font-size:13.5px}.msg:empty{display:none}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.p-pendente{background:var(--famb);color:var(--amb)}.p-aprovada{background:var(--fok);color:var(--ok)}.p-reprovada,.p-bloq{background:var(--fbad);color:var(--bad)}.p-parcial{background:var(--fparc);color:var(--parc)}.p-alterada{background:var(--famb);color:var(--late)}
+.banner{background:var(--famb);color:var(--amb);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.vazio{padding:28px 18px;text-align:center;color:var(--mut)}.vazio b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}.vazio .btns{justify-content:center;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:60;background:var(--ink);color:var(--page);border-radius:10px;padding:11px 16px;max-width:min(92vw,520px);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+
+/* lançar */
+.lanc{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.lanc .esq{display:grid;gap:16px}
+.passo{display:flex;align-items:center;gap:9px}
+.passo i{font-style:normal;font-size:12.5px;font-weight:700;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--facc);color:var(--accent);flex:none}
+.passo i.ok{background:var(--accent);color:var(--accent-ink)}
+.campos{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px 14px;align-items:start;margin-top:14px}
+.campos>span{font-weight:600;font-size:13px;line-height:var(--h)}
+#lData{width:160px}
+.equipe{position:sticky;top:60px}
+.atalho{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--facc);border-radius:10px;padding:10px 10px 10px 14px;margin-top:14px}
+.busca{position:relative;margin-top:14px}.busca input{padding-left:36px;height:42px}.busca svg{position:absolute;left:11px;top:12px;width:18px;height:18px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round}
+.pess{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.pess button{width:100%;height:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;font-weight:400;border-color:var(--line);min-height:54px}
+.pess button.foco{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pess button[aria-pressed=true]{background:var(--facc);border-color:var(--lacc)}
+.pess b{display:block;font-weight:600}.pess small{display:block;font-size:12.5px;color:var(--mut)}.pess small.aviso{color:var(--amb)}
+.pess .bx{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--axis);flex:none;display:grid;place-items:center;color:transparent;font-size:13px;font-weight:700;line-height:1}
+.pess [aria-pressed=true] .bx{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.itens{list-style:none;margin:10px 0 0;padding:0}
+.itens li{padding:11px 0;border-top:1px solid var(--line)}
+.itens .l1{display:flex;justify-content:space-between;gap:8px;align-items:center}.itens .l1 b{font-weight:600}
+.itens .l1 button{min-height:28px;padding:0 6px;font-weight:400;font-size:13px;color:var(--mut)}
+.itens .l2{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:8px;margin-top:6px}
+.reais{position:relative}.reais::before{content:"R$";position:absolute;left:10px;top:0;line-height:var(--h);color:var(--mut);font-size:13px}.reais input{padding-left:33px;text-align:right}
+.itens .mot{margin-top:8px}
+.soma{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-bottom:12px}
+.soma b{font-size:24px;letter-spacing:-.02em}
+.equipe .pri{width:100%;height:44px;font-size:15px}
+.fixo{display:none}
+
+/* linhas que abrem */
+.lin{border-top:1px solid var(--line)}.lin:first-child{border-top:0}
+.lin>.cab{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:4px 14px;align-items:center;width:100%;text-align:left;border:0;border-radius:0;background:none;font-weight:400;padding:11px 18px;min-height:56px}
+.lin>.cab:hover{background:var(--hover)}
+.lin>.cab b{font-weight:600}.lin>.cab .sm{display:block}
+.lin .dir{display:flex;align-items:center;gap:14px;justify-content:flex-end}
+.lin .seta{width:18px;height:18px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .15s}.lin>.cab[aria-expanded=true] .seta{rotate:180deg}
+.lin>.cor{padding:2px 18px 16px}
+.nomes{list-style:none;margin:0;padding:0}.nomes li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.nomes li:first-child{border-top:0}
+.nomes li.off b{text-decoration:line-through;color:var(--mut)}
+.nomes label{display:flex;gap:10px;margin:0;font-weight:400;font-size:14px;cursor:pointer}.nomes b{font-weight:600}
+
+/* aprovar */
+.bloco{margin-top:24px}.bloco:first-child{margin-top:0}
+.ap{margin-bottom:10px}
+.ap .tp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:13px 18px}
+.ap .tp h3{font-size:15px}.ap .val{font-size:18px;font-weight:700;text-align:right}
+.ap .cor{border-top:1px solid var(--line);padding:6px 18px}
+.ap .pe{border-top:1px solid var(--line);padding:10px 18px;display:grid;gap:10px}.ap .pe .btns .esp{margin-right:auto;margin-left:-8px}
+
+@media(min-width:701px){.ap.curto{display:flex;align-items:center}.ap.curto .tp{flex:1}.ap.curto .pe{border:0;padding-left:0}.ap.curto .msg{display:none}}
+
+/* pagamentos */
+.filtros{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end}.filtros>div{flex:0 1 170px}.filtros label{font-size:12.5px;margin-bottom:4px}
+.pago{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px 36px;align-items:center;margin:16px 0}
+.pago .gr{font-size:32px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.fatos{display:flex;flex-wrap:wrap;gap:10px 28px}.fatos div{font-size:13px;color:var(--mut)}.fatos b{display:block;font-size:15px;color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}thead th{border-top:0;font-size:12.5px;font-weight:600;color:var(--mut)}
+th:first-child,td:first-child{padding-left:18px}th:last-child,td:last-child{padding-right:18px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.tot td{font-weight:700;border-top:2px solid var(--axis)}
+td .link{min-height:26px;padding:0 6px;font-size:13px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.barra{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:5px 0;font-size:13px}.barra i{height:10px;border-radius:3px;background:var(--accent);min-width:2px}
+
+/* configurar e ajuda */
+.cfg{display:grid;gap:16px;max-width:860px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:12px 0 8px}
+.lista div,.func .l1{display:flex;gap:4px;align-items:center}.x{border:0;background:none;color:var(--mut);padding:0;width:34px;flex:none;font-size:18px;font-weight:400}
+.func{border-top:1px solid var(--line);padding:10px 0}.func .reais{width:120px;flex:none}.func .l1{gap:8px}
+.func .por{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:10px 0 4px}.func .por label{font-weight:400;margin-bottom:3px}
+.regra{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:6px 20px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.regra label{margin:0}
+.salva{position:sticky;bottom:12px;z-index:9;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px 10px 18px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.ajuda{display:grid;gap:16px;max-width:860px}.ajuda ol{margin:8px 0 0;padding-left:20px}.ajuda li{margin:5px 0}
+.ajuda dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:9px 16px;margin:12px 0 0}.ajuda dt{font-weight:600}.ajuda dd{margin:0;color:var(--mut)}
+.ajuda details{border-top:1px solid var(--line)}.ajuda summary{cursor:pointer;font-weight:600;padding:11px 0}.ajuda details p{color:var(--mut);padding-bottom:12px}
+
+/* janelas */
+dialog{border:0;padding:0;border-radius:14px;background:var(--surface);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:var(--overlay)}
+dialog form{padding:20px;display:grid;gap:14px}dialog .par{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog .pe{display:flex;justify-content:flex-end;gap:8px}
+.rodape{margin-top:32px;color:var(--mut);font-size:12.5px;max-width:80ch}
+
+@media(max-width:1000px){.lanc{grid-template-columns:minmax(0,1fr)}.equipe{position:static}.pago{grid-template-columns:minmax(0,1fr) auto}.pago .fatos{grid-column:1/-1;grid-row:2}}
+@media(max-width:700px){
+  :root{--h:44px}
+  main{padding:14px 12px 150px}
+  input,select,textarea{font-size:16px}
+  #nav{position:fixed;top:auto;bottom:0;left:0;right:0;border:0;border-top:1px solid var(--line);z-index:25;padding-bottom:env(safe-area-inset-bottom)}
+  #nav .in{padding:0;gap:0}
+  #nav a,#nav a.dir1{flex:1;margin:0;flex-direction:column;gap:3px;padding:8px 0 7px;font-size:11px;font-weight:600;border-bottom:0;position:relative;text-align:center}
+  #nav svg{width:21px;height:21px}#nav .n{position:absolute;top:3px;left:calc(50% + 6px)}
+  .pad{padding:14px}
+  .campos{grid-template-columns:minmax(0,1fr);gap:4px}.campos>span{line-height:1.4;margin-top:8px}.campos>span:first-child{margin-top:0}
+  #cDia{display:grid;grid-template-columns:1fr 1fr 1fr}#cDia button{padding:4px 2px;line-height:1.2}#cDia small{display:block}#lData{width:100%;grid-column:1/-1}
+  .pess{grid-template-columns:minmax(0,1fr)}
+  .itens .l1 button{min-height:36px}
+  .fixo{display:flex;position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:9px 12px;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 -6px 20px rgba(0,0,0,.1)}
+  #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .lin>.cab{padding:10px 14px;gap:2px 10px}.lin>.cor{padding:2px 14px 14px}.lin .dir{gap:3px;flex-direction:column;align-items:flex-end}
+  .ap .tp,.ap .cor,.ap .pe{padding-inline:14px}.ap .pe .btns{justify-content:flex-end}.ap .pe .btns .esp{padding:0;margin:0 auto 0 0}
+  .filtros>div{flex:1 1 calc(50% - 7px)}.filtros>.todo{flex:1 1 100%}
+  .rolar{flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding:2px 12px;scrollbar-width:none}.rolar button{flex:none}
+  .pago{grid-template-columns:minmax(0,1fr)}.pago .fatos{grid-row:auto;display:grid;grid-template-columns:1fr 1fr}.pago .btns button{flex:1}
+  table.pilha thead{display:none}table.pilha tr{display:block;padding:10px 14px;border-top:1px solid var(--line)}table.pilha tbody tr:first-child{border-top:0}
+  table.pilha td{display:flex;justify-content:space-between;gap:14px;border:0;padding:2px 0;text-align:right;white-space:normal}table.pilha td::before{content:attr(data-l);color:var(--mut);font-size:13px;flex:none;text-align:left}
+  table.pilha td:first-child{display:block;text-align:left}table.pilha td:first-child::before,table.pilha td:empty{display:none}
+  .regra{grid-template-columns:minmax(0,1fr)}.ajuda dl{grid-template-columns:minmax(0,1fr);gap:2px}.ajuda dd{margin-bottom:10px}
+  .salva{bottom:calc(66px + env(safe-area-inset-bottom))}
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:92dvh}dialog .pe button{flex:1}
+}
+@media(max-width:380px){#nav a{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<style>.topr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topr a,.topr button.sair{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;text-decoration:none}.topr a:hover,.topr button.sair:hover{color:inherit}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 /* Ponte do Controle de diaristas com o Supabase do portal (login, banco e downloads).
@@ -322,223 +338,130 @@ input:disabled{opacity:.6}
   </div>
 </header>
 <script src="topo.js?v=1"></script>
+<nav id="nav" aria-label="Partes do controle de diaristas"><div class="in">
+  <a href="#lancar" data-t="lancar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Lançar</a>
+  <a href="#aprovar" data-t="aprovar" id="navAprov" hidden><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Aprovar<span class="n" id="nPend" hidden></span></a>
+  <a href="#relatorio" data-t="relatorio"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Pagamentos</a>
+  <a href="#diaristas" data-t="diaristas"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>Diaristas</a>
+  <a href="#config" data-t="config" id="navCfg" class="sec dir1" hidden><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Configurar</a>
+  <a href="#manual" data-t="manual" id="navAju" class="sec dir1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/></svg>Ajuda</a>
+</div></nav>
 <main>
-<div class="banner" id="banner" hidden></div>
-<nav id="nav">
-  <a href="#lancar" data-t="lancar">Lançar</a>
-  <a href="#diaristas" data-t="diaristas">Diaristas</a>
-  <a href="#aprovar" data-t="aprovar" id="navAprov" hidden>Aprovar<span class="n" id="nPend" hidden></span></a>
-  <a href="#relatorio" data-t="relatorio">Relatório</a>
-  <a href="#config" data-t="config" id="navCfg" hidden>Configurar</a>
-  <a href="#manual" data-t="manual">Manual</a>
-</nav>
+<div class="banner" id="banner" role="status" hidden></div>
 
 <section id="t-lancar">
-  <div class="grid">
-    <form class="panel" id="fLanc" autocomplete="off">
-      <h2 id="fTitle">Lançamento do dia</h2>
-      <div class="row">
-        <div><label for="lData">Data da diária</label><input type="date" id="lData" required></div>
-        <div><label for="lFilial">Operação</label><select id="lFilial" required></select></div>
-        <div><label for="lTurno">Turno</label><select id="lTurno" required></select></div>
-        <div id="wOper"><label for="lOper">Cliente</label><select id="lOper"></select></div>
+  <form class="lanc" id="fLanc" autocomplete="off">
+    <div class="esq">
+      <div class="card pad">
+        <h2 class="passo"><i id="pn1">1</i><span id="fTitle">Quando e onde</span></h2>
+        <div class="campos">
+          <span id="rDia">Dia</span><div class="chips" id="cDia" role="group" aria-labelledby="rDia"></div>
+          <span id="rUni">Unidade</span><div class="chips" id="cUni" role="group" aria-labelledby="rUni"></div>
+          <span id="rTur">Turno</span><div class="chips" id="cTur" role="group" aria-labelledby="rTur"></div>
+          <span id="rCli">Cliente</span><div class="chips" id="cCli" role="group" aria-labelledby="rCli"></div>
+        </div>
+        <p class="aviso" id="lAtraso" style="margin-top:10px" hidden></p>
       </div>
-      <div class="add3">
-        <div class="ac"><label for="lNome">Diarista do cadastro</label><input id="lNome" placeholder="Digite parte do nome" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lSug"><ul class="sug" id="lSug" role="listbox" hidden></ul></div>
-        <div><label for="lFunc">Função</label><select id="lFunc"></select></div>
-        <button type="button" id="bAdd">Adicionar</button>
+      <div class="card pad">
+        <div class="head" style="margin:0"><h2 class="passo"><i id="pn2">2</i>Quem trabalhou</h2>
+          <div class="btns"><button type="button" class="link" id="bLoteAbre" aria-expanded="false" aria-controls="pLote">Colar lista de nomes</button><button type="button" id="bNovoDia">Novo diarista</button></div></div>
+        <div id="pLote" style="margin-top:12px" hidden>
+          <label for="lLote">Um nome por linha <small>(pode copiar da planilha ou do WhatsApp)</small></label>
+          <textarea id="lLote" rows="5"></textarea>
+          <div class="btns" style="margin-top:8px"><button type="button" class="pri" id="bLote">Adicionar todos</button><button type="button" id="bLoteFecha">Fechar</button></div>
+          <p class="msg" id="loteMsg" role="status" style="margin-top:8px"></p>
+        </div>
+        <div id="pRep"></div>
+        <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="lNome" type="search" enterkeyhint="done" placeholder="Buscar pelo nome" aria-label="Buscar diarista pelo nome" maxlength="80"></div>
+        <div id="pList"></div>
       </div>
-      <div class="btns" style="margin-top:6px"><button type="button" class="link" id="bNovoDia">Cadastrar diarista novo</button><button type="button" class="link" id="bLoteAbre" aria-expanded="false" aria-controls="pLote">Colar vários nomes</button></div>
-      <div id="pLote" hidden style="margin:8px 0 4px">
-        <label for="lLote">Um nome por linha (pode colar de uma planilha ou do WhatsApp)</label>
-        <textarea id="lLote" rows="5" placeholder="Wesley Andrade&#10;Carla Menezes&#10;Diego Farias"></textarea>
-        <div class="btns" style="margin-top:8px"><button type="button" id="bLote">Adicionar todos</button></div>
-      </div>
-      <p class="note kbd" style="margin:6px 0 0">No computador: digite parte do nome, use as setas para escolher e Enter para adicionar. O cursor volta para o nome. Ctrl+Enter envia para aprovação.</p>
-      <p class="note" id="lAtraso" hidden></p>
-      <ul class="items" id="lItens"></ul>
-      <div class="tot"><span id="lQtd">Nenhum diarista</span><b id="lTot">R$ 0,00</b></div>
-      <label for="lObs">Observação (opcional)</label>
-      <textarea id="lObs" maxlength="300" placeholder="Ex.: reforço para a carga de Natal"></textarea>
-      <div class="btns" style="margin-top:16px">
-        <button type="submit" class="pri" id="bSalvar">Enviar para aprovação</button>
-        <button type="button" id="bCancel" hidden>Cancelar edição</button>
-      </div>
-      <div class="msg" id="lMsg" role="status"></div>
-    </form>
-    <div class="panel">
-      <div class="hd" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <h2 style="margin:0">Lançamentos recentes</h2>
-        <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="soMeus"> Só os meus</label>
-      </div>
-      <ul class="list" id="recent"></ul>
     </div>
-  </div>
-</section>
-
-<section id="t-diaristas" hidden>
-  <div class="grid">
-    <form class="panel" id="fDia" autocomplete="off">
-      <h2 id="dTitle">Cadastrar diarista</h2>
-      <div class="row"><div><label for="dNome">Nome completo</label><input id="dNome" maxlength="80"></div></div>
-      <div class="row">
-        <div><label for="dCpf">CPF</label><input id="dCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
-        <div><label for="dTel">Telefone com DDD</label><input id="dTel" type="tel" inputmode="tel" maxlength="16" placeholder="(11) 91234-5678"></div>
-      </div>
-      <div class="row"><div><label for="dFunc">Função</label><select id="dFunc"></select></div></div>
-      <div class="row">
-        <div><label for="dPixT">Tipo da chave PIX</label><select id="dPixT"><option value="">Selecione</option><option>CPF</option><option>Celular</option><option>E-mail</option><option>Aleatória</option></select></div>
-        <div><label for="dPix">Chave PIX</label><input id="dPix" maxlength="80"></div>
-      </div>
-      <p class="note" id="dLock" hidden></p>
-      <div class="btns"><button type="submit" class="pri" id="bDiaSalvar">Cadastrar</button><button type="button" id="bDiaCancel" hidden>Cancelar</button></div>
-      <div class="msg" id="dMsg" role="status"></div>
-      <p class="note">CPF e chave PIX aparecem completos só para quem cadastrou e para a diretoria. Os outros gestores veem esses dados mascarados. Só quem cadastrou ou a diretoria altera um cadastro. O gestor pede o bloqueio e ele só vale depois que a diretoria confirma.</p>
-    </form>
-    <div class="panel">
-      <h2>Diaristas cadastrados</h2>
-      <div class="toolbar">
-        <div><label for="dBusca">Buscar</label><input id="dBusca" placeholder="Nome ou final do CPF"></div>
-        <div><label for="dFiltro">Mostrar</label><select id="dFiltro"><option value="">Todos</option><option value="ativo">Liberados</option><option value="pend">Bloqueio pendente</option><option value="bloq">Bloqueados</option></select></div>
-      </div>
-      <p class="note" id="dCount" style="margin:0"></p>
-      <ul class="list" id="dList"></ul>
+    <div class="card pad equipe" id="equipe">
+      <h2 class="passo"><i id="pn3">3</i>Conferir e enviar</h2>
+      <p class="mut sm" id="lOnde" style="margin-top:4px"></p>
+      <ul class="itens" id="lItens"></ul>
+      <div class="soma"><span id="lQtd"></span><b class="num" id="lTot"></b></div>
+      <label for="lObs">Observação <small>(opcional)</small></label>
+      <input id="lObs" maxlength="300" placeholder="Ex.: reforço de fim de ano" style="margin-bottom:12px">
+      <button type="submit" class="pri" id="bSalvar">Enviar para aprovação</button>
+      <button type="button" class="link" id="bCancel" style="width:100%;margin-top:6px" hidden>Cancelar edição</button>
+      <p class="msg" id="lMsg" role="status" style="margin-top:10px"></p>
     </div>
+  </form>
+  <div class="fixo" id="lFixo" hidden><span id="lFixoT"></span><button type="button" class="pri" id="bConferir">Conferir e enviar</button></div>
+  <div class="bloco">
+    <div class="head"><h2>Já lançados</h2><div class="btns"><label class="chk"><input type="checkbox" id="soMeus">Só os meus</label></div></div>
+    <div class="chips rolar" id="cRec" role="group" aria-label="Filtrar lançamentos" style="margin-bottom:10px"></div>
+    <div class="card" id="recent"></div>
   </div>
 </section>
 
 <section id="t-aprovar" hidden>
-  <div class="toolbar">
-    <div><label for="aFilial">Operação</label><select id="aFilial"></select></div>
-    <div style="flex:2 1 300px" class="btns" id="aBulk"></div>
-  </div>
-  <div id="aBloq"></div>
+  <div class="head"><h2 id="aTit">Aprovar</h2><div id="wAFil" style="width:210px"><select id="aFilial" aria-label="Unidade"></select></div></div>
   <div id="aList"></div>
 </section>
 
 <section id="t-relatorio" hidden>
-  <div class="panel" style="margin-bottom:24px">
-    <div class="toolbar">
-      <div><label for="rIni">De</label><input type="date" id="rIni"></div>
-      <div><label for="rFim">Até</label><input type="date" id="rFim"></div>
-      <div><label for="rFilial">Operação</label><select id="rFilial"></select></div>
+  <div class="card pad">
+    <div class="chips rolar" id="cPer" role="group" aria-label="Período"></div>
+    <div class="filtros" style="margin-top:12px">
+      <div class="wDatas"><label for="rIni">De</label><input type="date" id="rIni"></div>
+      <div class="wDatas"><label for="rFim">Até</label><input type="date" id="rFim"></div>
+      <div><label for="rFilial">Unidade</label><select id="rFilial"></select></div>
       <div id="wROper"><label for="rOper">Cliente</label><select id="rOper"></select></div>
       <div><label for="rTurno">Turno</label><select id="rTurno"></select></div>
     </div>
-    <div class="btns">
-      <button class="pri" id="bGerar">Gerar relatório</button>
-      <button id="bXlsx" disabled>Exportar para Excel</button>
-      <button id="bCopy" disabled>Copiar tabela</button>
-    </div>
-    <div class="msg" id="rMsg" role="status"></div>
   </div>
+  <p class="msg" id="rMsg" role="status" style="margin-top:12px"></p>
   <div id="rOut"></div>
 </section>
 
+<section id="t-diaristas" hidden>
+  <div class="head"><h2>Diaristas</h2><button type="button" class="pri" id="bNovo2">Novo diarista</button></div>
+  <div class="busca" style="margin:0 0 10px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="dBusca" type="search" placeholder="Buscar por nome ou final do CPF" aria-label="Buscar diarista"></div>
+  <div class="chips rolar" id="cDFil" role="group" aria-label="Filtrar diaristas" style="margin-bottom:10px"></div>
+  <div class="card" id="dList"></div>
+  <p class="rodape">CPF e chave PIX aparecem completos só para quem cadastrou e para a diretoria. O motivo de um bloqueio deve descrever fatos, porque pode ser usado numa disputa.</p>
+</section>
+
 <section id="t-config" hidden>
-  <form class="panel" id="fCfg">
-    <h2>Configuração</h2>
-    <p class="note" style="margin-top:0">Só a diretoria altera. Uma opção por linha.</p>
-    <div class="row">
-      <div><label for="cFiliais">Operações</label><textarea id="cFiliais" rows="6"></textarea></div>
-      <div id="wCOpers"><label for="cOpers">Clientes</label><textarea id="cOpers" rows="6"></textarea></div>
-      <div><label for="cTurnos">Turnos</label><textarea id="cTurnos" rows="6"></textarea></div>
-    </div>
-    <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="cUsaCli" style="width:auto"> Pedir também o cliente em cada lançamento</label>
-    <h3 style="margin:20px 0 6px">Valor da diária por função e unidade</h3>
-    <p class="note" style="margin-top:0"><b>Padrão</b> vale para todas as unidades. Preencha a coluna de uma unidade só quando a diária dela for diferente; em branco, usa o padrão. O gestor pode lançar um valor diferente, mas precisa explicar o motivo, e a diretoria vê isso na aprovação.</p>
-    <div class="scroll"><table class="cfgv"><thead id="cValsH"></thead><tbody id="cVals"></tbody></table></div>
-    <div class="btns" style="margin-top:12px"><button type="button" id="bAddVal">Adicionar função</button></div>
-    <div class="row" style="margin-top:16px">
-      <div><label for="cAlerta">Alerta de frequência: diárias em 30 dias</label><input id="cAlerta" type="number" min="1" max="30" step="1"></div>
-      <div><label for="cAtraso">Lançamento atrasado: dias depois da diária</label><input id="cAtraso" type="number" min="0" max="30" step="1"></div>
-      <div><label for="cAtrasoModo">Acima desse prazo</label><select id="cAtrasoModo"><option value="alertar">Só alertar a diretoria</option><option value="bloquear">Não deixar o gestor lançar</option></select></div>
-    </div>
-    <div class="btns" style="margin-top:20px"><button type="submit" class="pri" id="bSalvarCfg">Salvar configuração</button><button type="button" id="bDescCfg">Descartar mudanças</button></div>
-    <div class="msg" id="cMsg" role="status"></div>
-  </form>
-  <div class="panel" id="pTeste" hidden style="margin-top:16px">
-    <h2>Dados de teste</h2>
-    <p class="note" style="margin-top:0" id="tInfo"></p>
-    <div class="btns"><button type="button" class="bad" id="bApagaTeste">Apagar dados de teste</button></div>
-    <div class="msg" id="tMsg" role="status"></div>
+  <form class="cfg" id="fCfg" autocomplete="off"></form>
+  <div class="card pad" id="pTeste" style="margin-top:16px;max-width:860px" hidden>
+    <h2>Dados de teste</h2><p class="mut" style="margin:6px 0 12px" id="tInfo"></p>
+    <button type="button" class="bad" id="bApagaTeste">Apagar dados de teste</button><p class="msg" id="tMsg" role="status"></p>
   </div>
 </section>
-<section id="t-manual" hidden>
- <div class="mb">
-  <h2>Manual: do cadastro ao pagamento</h2>
-  <p class="lead">O gestor cadastra o diarista e lança a diária no mesmo dia. A diretoria da unidade aprova. O relatório soma o que foi aprovado e vira a base do pagamento. Cada pessoa só vê e mexe nas unidades dela.</p>
-  <div class="mnav" aria-label="Seções do manual"><a href="#m-fluxo" data-mj>Fluxo</a><a href="#m-papeis" data-mj>Quem faz o quê</a><a href="#m-passos" data-mj>Passo a passo</a><a href="#m-situacao" data-mj>Situação</a><a href="#m-regras" data-mj>Regras e alertas</a><a href="#m-bloqueio" data-mj>Bloqueio</a><a href="#m-duvidas" data-mj>Dúvidas</a></div>
-  <div class="eu" id="m-eu"></div>
-<div class="flow" id="m-fluxo" role="img" aria-label="Fluxograma em duas raias: gestor e diretoria">
-   <div class="lanes">
-    <div class="lane"><div><b>Gestor</b>da unidade</div></div>
-    <div class="mst mg arr"><span class="mn">1</span><h3>Entrar no portal</h3><p>E-mail e senha. Ferramentas › Controle de diaristas.</p></div>
-    <div class="mst mg arr"><span class="mn">2</span><h3>Cadastrar diarista</h3><p>Nome, CPF, telefone, função e PIX. Uma vez só.</p></div>
-    <div class="mst mg arr down"><span class="mn">3</span><h3>Lançar a diária</h3><p>Data, unidade, turno e nomes. Valor vem da tabela.</p></div>
-    <div class="mst mg"><span class="mn">5</span><h3>Corrigir e reenviar</h3><p>Se reprovado: ajusta e envia de novo.</p></div>
-    <div class="mst empty"></div>
 
-    <div class="lane"><div><b>Diretoria</b>da unidade</div></div>
-    <div class="mst empty"></div>
-    <div class="mst empty"></div>
-    <div class="mst md arr up"><span class="mn">4</span><h3>Aprovar</h3><p>Aprova tudo, só alguns nomes, ou reprova com motivo.</p></div>
-    <div class="mst md arr"><span class="mn">6</span><h3>Relatório</h3><p>Período e unidade. Total aprovado e por diarista.</p></div>
-    <div class="mst md"><span class="mn">7</span><h3>Pagamento</h3><p>Exporta para Excel com CPF e PIX e paga.</p></div>
-   </div>
-   <div class="legend"><span>Gestor</span><span class="md">Diretoria</span><em style="font-style:normal">Reprovado volta do passo 4 para o 5</em></div>
-  
- </div>
-<div class="mb" id="m-papeis">
-  <h2>Quem faz o quê</h2>
-  <p class="lead">O acesso é por unidade. O gestor lança só na unidade dele; a diretoria aprova só as unidades dela.</p>
-  <div class="roles">
-   <div class="card"><h3>Gestor da unidade</h3>
-    <ul><li>Cadastra diaristas</li><li>Lança as diárias da sua unidade</li><li>Edita o que lançou enquanto não foi aprovado</li><li>Pede bloqueio de diarista</li><li class="no">Não aprova, não altera valores e não vê os painéis</li></ul></div>
-   <div class="card"><h3>Diretoria da unidade</h3>
-    <ul><li>Aprova ou reprova os lançamentos das suas unidades</li><li>Também pode lançar</li><li>Bloqueia e desbloqueia diaristas</li><li>Vê o relatório e exporta para pagamento</li></ul></div>
-   <div class="card"><h3>Diretoria geral</h3>
-    <ul><li>Tudo da diretoria, em todas as unidades</li><li>Aba Configurar: unidades, turnos, funções e valor da diária por unidade</li><li>Regras de atraso e de frequência</li></ul></div>
-  </div>
-
-</div>
-
-<div class="mb" id="m-passos">
-  <h2>Passo a passo</h2>
-  <div class="steps" id="m-steps"></div>
-</div>
-
-<div class="mb" id="m-situacao">
-  <h2>Situação de um lançamento</h2>
-  <p class="lead">Aparece em Lançamentos recentes, na aprovação e no relatório. Só o que está <b style="color:var(--ok)">Aprovado</b> entra no pagamento.</p>
-  <div class="status" id="m-status"></div>
-</div>
-
-<div class="mb" id="m-regras">
-  <h2>Regras e alertas</h2>
-  <p class="lead">O sistema avisa; a decisão continua com a diretoria. Os números abaixo são a configuração atual e podem mudar na aba Configurar.</p>
-  <div class="rules" id="m-rules"></div>
-</div>
-
-<div class="mb" id="m-bloqueio">
-  <h2>Bloqueio de diarista</h2>
-  <p class="lead">Para quem não deve ser chamado de novo em nenhuma unidade. Descreva fatos no motivo: ele pode ser usado numa disputa.</p>
-  <div class="chain">
-   <div><b>1. Gestor pede</b>Aba Diaristas › Pedir bloqueio, com o motivo.</div>
-   <div><b>2. Diretoria decide</b>O pedido aparece na aba Aprovar. Bloqueia ou recusa.</div>
-   <div><b>3. Bloqueado</b>Some da lista de lançamento em todas as unidades.</div>
-   <div><b>4. Desbloqueio</b>Só a diretoria, na aba Diaristas.</div>
-  </div>
-  <p class="dim" style="margin-top:10px">Enquanto o pedido está aberto, ainda dá para lançar, mas a diretoria vê o alerta na aprovação.</p>
-</div>
-
-<div class="mb" id="m-duvidas">
-  <h2>Dúvidas frequentes</h2>
-  <div id="m-faq"></div>
-</div>
-</section>
-<p class="note" style="margin-top:40px">Os dados ficam salvos neste app e só aparecem para quem tem acesso a ele. CPF e chave PIX servem só para identificar e pagar o diarista. O motivo de um bloqueio deve descrever fatos, porque pode ser usado numa disputa.</p>
+<section id="t-manual" hidden><div class="ajuda" id="mOut"></div></section>
 </main>
+
+<dialog id="dlgDia" aria-labelledby="dTitle"><form id="fDia" autocomplete="off">
+  <h2 id="dTitle">Novo diarista</h2>
+  <div><label for="dNome">Nome completo</label><input id="dNome" maxlength="80"></div>
+  <div class="par">
+    <div><label for="dCpf">CPF</label><input id="dCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
+    <div><label for="dTel">Telefone com DDD</label><input id="dTel" type="tel" inputmode="tel" maxlength="16" placeholder="(11) 91234-5678"></div>
+  </div>
+  <div><label for="dFunc">Função</label><select id="dFunc"></select></div>
+  <div class="par">
+    <div><label for="dPixT">Tipo da chave PIX</label><select id="dPixT"><option value="">Selecione</option><option>CPF</option><option>Celular</option><option>E-mail</option><option>Aleatória</option></select></div>
+    <div><label for="dPix">Chave PIX</label><input id="dPix" maxlength="80"></div>
+  </div>
+  <p class="mut sm" id="dLock" hidden></p>
+  <p class="msg" id="dMsg" role="status"></p>
+  <div class="pe"><button type="button" data-fecha>Cancelar</button><button type="submit" class="pri" id="bDiaSalvar">Cadastrar</button></div>
+</form></dialog>
+
+<dialog id="dlgBloq" aria-labelledby="bTit"><form id="fBloq" autocomplete="off">
+  <h2 id="bTit"></h2>
+  <div id="wBFil"><label for="bFil">Unidade onde aconteceu</label><select id="bFil"></select></div>
+  <div><label for="bMot" id="bMotL"></label><textarea id="bMot" rows="4" maxlength="400"></textarea></div>
+  <p class="mut sm" id="bNota"></p>
+  <p class="msg" id="bMsg" role="status"></p>
+  <div class="pe"><button type="button" data-fecha>Cancelar</button><button type="submit" id="bOk"></button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+
 
 <script>
 // Gerador mínimo de .xlsx (zip sem compressão), sem bibliotecas externas.
@@ -619,9 +542,10 @@ const lines=t=>[...new Set(String(t||'').split('\n').map(s=>s.replace(/\s+/g,' '
 const STATUS_TXT={pendente:'Pendente',aprovada:'Aprovada',reprovada:'Reprovada',parcial:'Aprovada em parte',alterada:'Alterada após aprovação'};
 const pill=s=>`<span class="pill p-${s}">${STATUS_TXT[s]||esc(s)}</span>`;
 
-const S={db:null,user:null,dl:null,me:null,isDir:false,canWrite:true,cfg:null,cfgReady:false,lanc:{},aprov:{},subs:new Set(),names:{},tab:'lancar',
-  form:{id:null,mesOrig:null,data:today(),filial:'',operacao:'',turno:'',itens:[],obs:''},apUi:{},cfgDirty:false,rep:null,busy:false,
-  diaDocs:new Map(),dia:new Map(),diaDup:new Set(),sens:new Map(),bloq:new Map(),bdec:new Map(),diaLabel:new Map(),
+const S={db:null,user:null,dl:null,me:null,isDir:false,podeCfg:false,canWrite:true,unid:null,cfg:null,cfgReady:false,lanc:{},aprov:{},subs:new Set(),names:{},tab:'',
+  form:{id:null,mesOrig:null,data:today(),filial:'',operacao:'',turno:'',itens:[],obs:''},outra:false,todos:false,foco:0,vis:[],verEquipe:false,busy:false,
+  aberto:new Set(),recF:'todos',recMax:8,apUi:{},semAlerta:[],per:'mes',rep:null,repV:'pessoa',repN:0,cf:null,cfAb:new Set(),cfgDirty:false,
+  diaDocs:new Map(),dia:new Map(),diaDup:new Set(),sens:new Map(),bloq:new Map(),bdec:new Map(),dFil:'todos',
   dform:{did:null,dono:null,nome:'',cpf:'',tel:'',funcao:'',pixT:'',pix:''},dUi:{did:null,mode:'',motivo:'',filial:''},voltarLanc:false,dBusy:false};
 
 /* ---------- cadastro: documentos, máscaras, bloqueio ---------- */
@@ -702,7 +626,6 @@ function allFolhas(){const out=[];for(const m in S.lanc)for(const [id,f] of S.la
 
 /* ---------- config / valor ---------- */
 const usaCli=()=>!!(S.cfg&&S.cfg.usarCliente===true);
-const tituloF=f=>`${fmtD(f.data)} · ${esc(f.filial)} · ${esc(f.turno)}`;
 const minhas=l=>S.unid?(l||[]).filter(u=>S.unid.includes(u)):(l||[]);
 const naMinha=f=>!S.unid||S.unid.includes(f);
 function cfg(){return S.cfg||{filiais:[],operacoes:[],turnos:[],funcoes:[],alertaDias:8}}
@@ -756,186 +679,219 @@ function showBanner(k,t){banners[k]=t;paintBanner()}
 function hideBanner(k){delete banners[k];paintBanner()}
 function paintBanner(){const v=Object.values(banners);$('#banner').hidden=!v.length;$('#banner').textContent=v.join(' ')}
 
-/* ---------- manual ---------- */
-function renderManual(){
-const us=S.unid?S.unid.join(', '):'todas as unidades';
-document.getElementById('m-eu').innerHTML=`Você entra como <b>${S.podeCfg&&!S.unid?'Diretoria geral':S.isDir?'Diretoria':'Gestor'}</b> em <b>${esc(us)}</b>. ${S.isDir?'Você aprova os lançamentos dessas unidades.':'Você lança diárias nessas unidades; a aprovação é da diretoria.'}`;
-const ST=[
- {t:'Entrar no portal',w:'Todos',l:['Abra o portal de painéis e entre com <b>e-mail e senha</b>.','Primeiro acesso: use o link do convite para criar a senha. Esqueceu: "Esqueci a senha" na tela de login.','Vá em <b>Ferramentas › Controle de diaristas</b>.','No alto aparece seu nome, o perfil e suas unidades. Confira.'],tip:'No celular funciona igual. Vale salvar o portal na tela inicial.'},
- {t:'Cadastrar o diarista',w:'Gestor ou diretoria · aba Diaristas',l:['Clique em <b>Cadastrar diarista</b> (ou "Cadastrar diarista novo" na tela de lançamento).','Preencha <b>nome completo, CPF, telefone, função e chave PIX</b>.','Salve. O cadastro vale para todas as unidades.'],tip:'Sem cadastro não há lançamento. Confira se a pessoa já existe antes de cadastrar de novo.'},
- {t:'Lançar a diária',w:'Gestor · aba Lançar · no mesmo dia',l:['Escolha a <b>data da diária</b> e o <b>turno</b>. A unidade já vem preenchida.','Digite parte do nome, escolha a <b>função</b> e clique em <b>Adicionar</b>. Repita para cada diarista.','Muitos nomes: <b>Colar vários nomes</b>, um por linha (planilha ou WhatsApp).','O valor vem da tabela da sua unidade. Se mudar o valor, escreva o <b>motivo</b>.','Confira o total e clique em <b>Enviar para aprovação</b>.'],tip:'No computador: setas para escolher o nome, Enter para adicionar, Ctrl+Enter para enviar.'},
- {t:'Aprovar',w:'Diretoria · aba Aprovar',l:['O número ao lado de <b>Aprovar</b> mostra quantos lançamentos esperam decisão.','Em cada lançamento veja os alertas: valor acima da tabela, frequência alta, lançamento atrasado, pedido de bloqueio.','Para aprovar só alguns nomes, <b>desmarque</b> os que não devem ser pagos.','Aprove ou reprove. Reprovar exige <b>motivo</b>, que o gestor vê.','Vários lançamentos sem problema: <b>Aprovar os lançamentos listados</b> de uma vez.'],tip:'Filtre pela unidade quando tiver mais de uma.'},
- {t:'Corrigir um lançamento',w:'Gestor · Lançamentos recentes',l:['Pendente ou reprovado: clique no lançamento e em <b>Editar</b>.','Ajuste e clique em <b>Salvar e reenviar para aprovação</b>.','Depois de aprovado, não dá mais para editar. Fale com a diretoria.']},
- {t:'Relatório e pagamento',w:'Diretoria · aba Relatório',l:['Escolha o <b>período</b> e, se quiser, a unidade e o turno.','Veja o total aprovado, por unidade, por função e por diarista, com o que ainda está pendente.','Exporte para <b>Excel</b>: vem com CPF, PIX e o detalhe de cada diária.','Pague só o que está <b>Aprovado</b>.'],tip:'Feche o período só depois de zerar os pendentes da semana.'}];
-document.getElementById('m-steps').innerHTML=ST.map((s,i)=>`<article class="step"><div class="hd"><span class="mn">${i+1}</span><div><h3>${s.t}</h3><div class="who">${s.w}</div></div></div><ol>${s.l.map(x=>`<li>${x}</li>`).join('')}</ol>${s.tip?`<div class="tip">${s.tip}</div>`:''}</article>`).join('');
-
-const SS=[
- ['pen','Pendente','Enviado pelo gestor, aguardando a diretoria. O gestor ainda pode editar.'],
- ['ok','Aprovado','Entra no relatório de pagamento. Não pode mais ser editado.'],
- ['par','Parcial','A diretoria aprovou só alguns nomes. Os demais ficam reprovados.'],
- ['rep','Reprovado','Não será pago. O gestor vê o motivo, pode corrigir e reenviar.'],
- ['alt','Alterado','Foi mudado depois da decisão e voltou para aprovação.']];
-document.getElementById('m-status').innerHTML=SS.map(s=>`<div class="s"><span class="p ${s[0]}">${s[1]}</span><p>${s[2]}</p></div>`).join('');
-
-const at=atrasoLim(),fr=Number(cfg().alertaDias)||8;
-const RR=[
- ['D+'+at,'Prazo para lançar',`Diária lançada depois de ${at} dia${at===1?'':'s'} ${atrasoBloq()?'só pode ser lançada pela diretoria':'aparece como atrasada para a diretoria'}.`],
- [String(fr),'Diárias em 30 dias',`A partir de ${fr} diárias da mesma pessoa em 30 dias, em qualquer unidade, aparece alerta de frequência.`],
- ['R$','Valor fora da tabela','Pode lançar outro valor, mas o motivo é obrigatório e a diretoria vê a diferença.'],
- ['2×','Mesmo dia','Se a pessoa já foi lançada no mesmo dia em outro turno ou unidade, o sistema avisa.'],
- ['Trava','Unidade travada','Gestor só lança na própria unidade; diretoria só aprova as suas. Vale também no banco de dados.']];
-document.getElementById('m-rules').innerHTML=RR.map(r=>`<div class="rule"><div class="big">${esc(r[0])}</div><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p></div>`).join('');
-
-const FQ=[
- ['Não acho o diarista na lista.','Ele não está cadastrado ou foi bloqueado. Cadastre pela aba Diaristas; se estiver bloqueado, só a diretoria libera.'],
- ['A unidade que preciso não aparece.','Seu acesso é só para as unidades mostradas no alto da tela. Para outra, peça à diretoria geral.'],
- ['Lancei errado e já foi aprovado.','Não dá para editar. Peça à diretoria para tratar; o histórico fica registrado.'],
- ['O valor da diária veio diferente do que pago.','O valor vem da tabela da unidade, definida pela diretoria geral. Lance o valor certo com o motivo e avise a diretoria para ajustar a tabela.'],
- ['Não recebi o convite de acesso.','Confira o spam. Se não chegou, peça à diretoria geral para reenviar.']];
-document.getElementById('m-faq').innerHTML=FQ.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('');
-
+/* ---------- tela: utilidades ---------- */
+const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const diaSem=iso=>{const [y,m,d]=iso.split('-').map(Number);return DSEM[new Date(y,m-1,d).getDay()]};
+const curta=iso=>iso?`${iso.slice(8)}/${iso.slice(5,7)}${iso.slice(0,4)===today().slice(0,4)?'':'/'+iso.slice(0,4)}`:'';
+const fmtDia=iso=>!iso?'':iso===today()?'Hoje, '+curta(iso):iso===addDays(today(),-1)?'Ontem, '+curta(iso):diaSem(iso)+', '+curta(iso);
+const pl=(n,um,varios)=>`${n} ${n===1?um:varios}`;
+const SETA='<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+// troca o conteúdo só quando mudou, sem perder o foco nem o cursor de quem está digitando
+function put(el,html){
+  if(el._h===html)return;
+  const a=document.activeElement,id=a&&el.contains(a)?a.id:'',s=id?a.selectionStart:null,e=id?a.selectionEnd:null;
+  el.innerHTML=html;el._h=html;
+  if(id){const n=document.getElementById(id);if(n){n.focus({preventScroll:true});try{if(s!=null)n.setSelectionRange(s,e)}catch(x){}}}
 }
-/* ---------- tabs ---------- */
+let toastT=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},6000)}
+const alertMsg=toast;
+function setMsg(sel,t,cls){const e=$(sel);e.textContent=t;e.className='msg'+(cls?' '+cls:'')}
+// ação que não tem volta: o primeiro toque pede confirmação no próprio botão
+function confirma(btn,txt){
+  if(btn.dataset.confirm==='1')return true;
+  const antes=btn.textContent;btn.dataset.confirm='1';btn.textContent=txt;
+  setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent=antes}},6000);return false;
+}
+const chips=(ops,val,attr,pre)=>ops.map((o,i)=>{const [v,t]=Array.isArray(o)?o:[o,esc(o)];return `<button type="button" id="${pre}${i}" data-${attr}="${esc(v)}" aria-pressed="${v===val}">${t}</button>`}).join('');
+const abreFecha=(set,id)=>{set.has(id)?set.delete(id):set.add(id)};
+
+/* ---------- ajuda ---------- */
+function renderManual(){
+  const us=S.unid?S.unid.join(', '):'todas as unidades',at=atrasoLim(),fr=Number(cfg().alertaDias)||8;
+  const passos=(t,l)=>`<div class="card pad"><h2>${t}</h2><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+  const dl=l=>`<dl>${l.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  put($('#mOut'),`<div class="card pad"><h2>Como funciona</h2><p style="margin-top:6px">O gestor lança as diárias no mesmo dia, a diretoria aprova e a tela Pagamentos soma o que foi aprovado.</p>
+    <p class="mut" style="margin-top:6px">Seu acesso: <b>${S.podeCfg&&!S.unid?'Diretoria geral':S.isDir?'Diretoria':'Gestor'}</b>, ${esc(us)}.</p></div>`
+  +passos('Lançar diárias',['Em <b>Lançar</b>, toque no dia, na unidade e no turno.','Toque no nome de quem trabalhou. Quem mais aparece na unidade vem primeiro. Se for o mesmo time do último lançamento, use <b>Repetir equipe</b>.','Não achou a pessoa? Toque em <b>Novo diarista</b>. Ao salvar, ela já entra na equipe.','Confira função e valor. O valor vem da tabela; se mudar, escreva o motivo.','Toque em <b>Enviar para aprovação</b>.'])
+  +passos('Corrigir um lançamento',['Em <b>Lançar</b>, role até <b>Já lançados</b> e toque no lançamento.','Pendente ou reprovado: toque em <b>Editar</b>, ajuste e envie de novo.','Aprovado não pode ser editado. Peça para a diretoria reabrir.'])
+  +(S.isDir?passos('Aprovar',['Em <b>Aprovar</b>, os lançamentos com alerta aparecem primeiro, com os nomes abertos.','Os que não têm alerta podem ser aprovados todos de uma vez.','Para não pagar alguém, desmarque o nome e escreva o motivo.','Reprovar devolve o lançamento ao gestor, com o seu motivo.'])
+  +passos('Pagar',['Em <b>Pagamentos</b>, escolha o período. A soma sai na hora.','Veja se ainda há valor aguardando aprovação antes de fechar.','Toque em <b>Baixar Excel</b>: vem com CPF, PIX e o detalhe de cada diária.']):'')
+  +`<div class="card pad"><h2>Situação do lançamento</h2>${dl([[pill('pendente'),'Aguarda a diretoria. O gestor ainda pode editar.'],[pill('aprovada'),'Entra no pagamento.'],[pill('parcial'),'Só alguns nomes foram aprovados. Os outros não são pagos.'],[pill('reprovada'),'Não é pago. O gestor vê o motivo, corrige e reenvia.'],[pill('alterada'),'Mudou depois de aprovado e precisa de nova decisão.']])}</div>
+  <div class="card pad"><h2>Alertas</h2>${dl([['Atraso',`Diária lançada mais de ${pl(at,'dia','dias')} depois ${atrasoBloq()?'só a diretoria pode lançar':'aparece como atrasada para a diretoria'}.`],['Frequência alta',`${fr} ou mais diárias da mesma pessoa em 30 dias, somando todas as unidades.`],['Valor diferente','Pode lançar fora da tabela, com motivo. A diretoria vê a diferença.'],['Mesmo dia','A pessoa já foi lançada nesse dia em outro turno ou unidade.']])}</div>
+  <div class="card pad"><h2>Bloqueio de diarista</h2><p class="mut" style="margin-top:6px">O gestor pede em <b>Diaristas</b>, com o motivo. A diretoria decide em <b>Aprovar</b>. Quem está bloqueado não pode ser lançado em nenhuma unidade, e só a diretoria desbloqueia. Escreva fatos no motivo, porque ele pode ser usado numa disputa.</p></div>
+  <div class="card pad"><h2>Dúvidas</h2><div style="margin-top:8px">${[['Não acho o diarista na lista.','Busque pelo nome. Se não aparecer, ele ainda não tem cadastro: toque em Novo diarista.'],['A unidade que preciso não aparece.','Seu acesso vale só para as unidades acima. Para outra, peça à diretoria geral.'],['O valor veio diferente do que pago.','O valor é o da tabela, definida pela diretoria geral. Lance o valor certo com o motivo e peça o ajuste da tabela.']].map(([p,r])=>`<details><summary>${p}</summary><p>${r}</p></details>`).join('')}</div></div>`);
+}
+
+/* ---------- abas ---------- */
+const ABAS=['lancar','aprovar','relatorio','diaristas','config','manual'];
 function setTab(t){
-  if(t==='aprovar'&&!S.isDir)t='lancar';
-  if(t==='config'&&!S.podeCfg)t='lancar';
-  if(!['lancar','diaristas','aprovar','relatorio','config','manual'].includes(t))t='lancar';
-  S.tab=t;
-  for(const s of ['lancar','diaristas','aprovar','relatorio','config','manual'])$('#t-'+s).hidden=s!==t;
-  if(t==='manual')renderManual();
-  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.t===t)||a.dataset.t===t&&a.setAttribute('aria-current','page'));
+  if(!ABAS.includes(t)||t==='aprovar'&&!S.isDir||t==='config'&&!S.podeCfg)t='lancar';
+  const mudou=S.tab!==t;S.tab=t;
+  for(const s of ABAS)$('#t-'+s).hidden=s!==t;
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(t==='config'&&!S.cfgDirty)fillCfgForm();
   render();
+  if(t==='relatorio'&&S.db)gerar();
+  if(mudou)scrollTo(0,0);
 }
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
-document.addEventListener('click',e=>{const m=e.target.closest('[data-mj]');if(!m)return;e.preventDefault();document.querySelector(m.getAttribute('href'))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 
-/* ---------- selects ---------- */
 function fillSelect(el,opts,val,placeholder){
   const cur=val??el.value;
-  const html=(placeholder!=null?`<option value="">${esc(placeholder)}</option>`:'')+opts.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('');
-  if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html}
+  put(el,(placeholder!=null?`<option value="">${esc(placeholder)}</option>`:'')+opts.map(o=>`<option>${esc(o)}</option>`).join(''));
   if(opts.includes(cur)||cur==='')el.value=cur;
 }
 function paintSelects(){
-  const c=cfg(),F=S.form;
-  {const us=minhas(c.filiais);if(!F.filial&&us.length===1)F.filial=us[0];fillSelect($('#lFilial'),us,F.filial,us.length===1?null:'Selecione')}
-  fillSelect($('#lOper'),c.operacoes,F.operacao,'Selecione');$('#wOper').hidden=!usaCli();$('#lOper').required=usaCli();
-  fillSelect($('#lTurno'),c.turnos,F.turno,'Selecione');
-  fillSelect($('#lFunc'),(c.funcoes||[]).map(x=>x.nome),S.lastFunc||null,'Selecione');
-  {const fs=(c.funcoes||[]).map(x=>x.nome);if(S.dform.funcao&&!fs.includes(S.dform.funcao))fs.push(S.dform.funcao);fillSelect($('#dFunc'),fs,S.dform.funcao||'','Selecione')}
-  fillSelect($('#aFilial'),minhas(c.filiais),null,S.unid?'Todas as minhas':'Todas');
-  fillSelect($('#rFilial'),minhas(c.filiais),null,S.unid?'Todas as minhas':'Todas');
-  fillSelect($('#rOper'),c.operacoes,null,'Todos');$('#wROper').hidden=!usaCli();if(!usaCli())$('#rOper').value='';
-  fillSelect($('#rTurno'),c.turnos,null,'Todos');
+  const c=cfg(),us=minhas(c.filiais),todas=S.unid?'Todas as minhas':'Todas';
+  fillSelect($('#aFilial'),us,null,S.unid?'Todas as minhas unidades':'Todas as unidades');$('#wAFil').hidden=us.length<2;
+  fillSelect($('#rFilial'),us,null,todas);
+  fillSelect($('#rOper'),c.operacoes||[],null,'Todos');$('#wROper').hidden=!usaCli();if(!usaCli())$('#rOper').value='';
+  fillSelect($('#rTurno'),c.turnos||[],null,'Todos');
+  const fs=nomesFn();if(S.dform.funcao&&!fs.includes(S.dform.funcao))fs.push(S.dform.funcao);
+  fillSelect($('#dFunc'),fs,S.dform.funcao||'','Selecione');
 }
+const nomesFn=()=>(cfg().funcoes||[]).map(x=>x.nome);
 
-/* ---------- lançamento ---------- */
-function readForm(){const F=S.form;F.data=$('#lData').value;F.filial=$('#lFilial').value;F.operacao=$('#lOper').value;F.turno=$('#lTurno').value;F.obs=$('#lObs').value}
-function writeForm(){const F=S.form;$('#lData').value=F.data||'';$('#lObs').value=F.obs||'';paintSelects()}
-function findDia(raw){
-  raw=String(raw||'').trim();if(!raw)return {};
-  if(S.diaLabel.has(raw))return {d:S.dia.get(S.diaLabel.get(raw))};
-  const ms=[...S.dia.values()].filter(x=>key(x.nome)===key(raw));
-  if(ms.length===1)return {d:ms[0]};
-  if(ms.length>1)return {err:`Há ${ms.length} pessoas com o nome ${ms[0].nome} no cadastro. Escolha pela lista, que mostra o final do CPF.`};
-  return {none:true};
+/* ---------- lançar ---------- */
+const formVazio=o=>({id:null,mesOrig:null,data:today(),filial:'',operacao:'',turno:'',itens:[],obs:'',...o});
+function readForm(){S.form.obs=$('#lObs').value}
+function writeForm(){$('#lObs').value=S.form.obs||''}
+function setData(iso){
+  S.form.data=iso;
+  if(iso){subscribeMonth(iso.slice(0,7));subscribeMonth(monthAdd(iso.slice(0,7),-1))}
 }
-function addNome(){
-  const inp=$('#lNome'),raw=inp.value.trim();
-  setMsg('#lMsg','');
-  if(!raw)return;
-  const r=findDia(raw);
-  if(r.err){setMsg('#lMsg',r.err,'err');return}
-  if(r.none){S.novoNome=raw;setMsg('#lMsg',`Não encontrei ${raw} no cadastro. Use "Cadastrar diarista novo" antes de lançar.`,'err');return}
-  const D=r.d,b=blockOf(D.did);
-  if(b){setMsg('#lMsg',`${D.nome} está bloqueado desde ${fmtD(b.em.slice(0,10))}${b.filial?' ('+b.filial+')':''} e não pode ser lançado em nenhuma operação. Só a diretoria desbloqueia.`,'err');return}
-  if(S.form.itens.some(i=>i.did===D.did)){setMsg('#lMsg',D.nome+' já está nesta lista.','err');return}
-  const fn=$('#lFunc').value||D.funcao;
-  if(!fn){setMsg('#lMsg','Escolha a função de '+D.nome+'.','err');$('#lFunc').focus();return}
-  readForm();S.lastFunc=fn;
-  S.form.itens.push({did:D.did,nome:D.nome,funcao:fn,valor:null,motivo:''});
-  inp.value='';inp.focus();snap();paintItens();
-  const pd=pendOf(D.did);if(pd)setMsg('#lMsg',`Atenção: ${D.nome} tem um pedido de bloqueio aguardando a diretoria desde ${fmtD(pd.em.slice(0,10))}. Pode lançar, mas a diretoria vai ver o alerta na aprovação.`,'err');
+const falta=()=>{const F=S.form,x=[];if(!F.data)x.push('o dia');if(!F.filial)x.push('a unidade');if(!F.turno)x.push('o turno');if(usaCli()&&!F.operacao)x.push('o cliente');return x};
+const juntar=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];
+function addDia(did){
+  const D=S.dia.get(did),F=S.form;if(!D||blockOf(did)||F.itens.some(i=>i.did===did))return false;
+  F.itens.push({did,nome:D.nome,funcao:nomesFn().includes(D.funcao)?D.funcao:'',valor:null,motivo:''});return true;
+}
+function tocarDia(did){
+  const F=S.form,i=F.itens.findIndex(x=>x.did===did);
+  if(i>=0)F.itens.splice(i,1);else addDia(did);
+  setMsg('#lMsg','');paintLancar();
+}
+function ultimaEquipe(){ // último lançamento da mesma unidade (e do turno, se já escolhido) para repetir
+  const F=S.form;if(!F.filial||F.id||F.itens.length)return null;
+  const l=allFolhas().filter(x=>x.f.filial===F.filial&&(!F.turno||x.f.turno===F.turno)&&x.f.data&&x.f.data<F.data)
+    .sort((a,b)=>b.f.data.localeCompare(a.f.data)||(b.f.criadoEm||'').localeCompare(a.f.criadoEm||''));
+  for(const x of l){const its=(x.f.itens||[]).filter((it,i)=>it.did&&S.dia.has(it.did)&&!blockOf(it.did)&&itemOk(x.f,x.a,i)!==false);if(its.length)return {f:x.f,its}}
+  return null;
+}
+function repetir(){
+  const u=ultimaEquipe();if(!u)return;
+  for(const it of u.its)if(addDia(it.did)&&nomesFn().includes(it.funcao))S.form.itens[S.form.itens.length-1].funcao=it.funcao;
+  paintLancar();
+}
+const casa=(D,q)=>{const k=D.k||key(D.nome);return q.split(' ').every(w=>k.split(' ').some(p=>p.startsWith(w)))};
+function paintPessoas(){
+  const F=S.form,q=key($('#lNome').value),vezes=new Map(),lim=Number(cfg().alertaDias)||8;
+  for(const {f} of allFolhas())if(!F.filial||f.filial===F.filial)for(const it of f.itens||[])if(it.did)vezes.set(it.did,(vezes.get(it.did)||0)+1);
+  let l=[...S.dia.values()].filter(D=>!q||casa(D,q)).map(D=>({D,b:blockOf(D.did),n:vezes.get(D.did)||0}))
+    .sort((a,b)=>!!a.b-!!b.b||b.n-a.n||a.D.nome.localeCompare(b.D.nome));
+  if(!q)l=l.filter(x=>!x.b);
+  const max=S.todos||q?60:innerWidth<=700?6:10,vis=l.slice(0,max);
+  if(S.foco>=vis.length)S.foco=0;S.vis=vis.map(x=>x.b?null:x.D.did);
+  if(!S.dia.size){put($('#pList'),`<div class="vazio">${S.db?'<b>Nenhum diarista cadastrado</b>Cadastre o primeiro em Novo diarista. Ele já entra na equipe.':'Carregando…'}</div>`);return}
+  if(!l.length){put($('#pList'),`<div class="vazio"><b>Ninguém com esse nome</b><div class="btns"><button type="button" class="pri" data-novo>Cadastrar ${esc(nice($('#lNome').value))}</button></div></div>`);return}
+  put($('#pList'),`<ul class="pess">${vis.map(({D,b},i)=>{
+    const on=F.itens.some(x=>x.did===D.did),av=[];
+    if(b)av.push('Bloqueado desde '+curta(b.em.slice(0,10)));
+    else{
+      if(pendOf(D.did))av.push('Pedido de bloqueio em análise');
+      if(F.data){const o=outrosNoDia(D.did,F.data,F.id);if(o.length)av.push('Já lançado neste dia: '+o.join('; '));
+        const ds=diasDe(D.did,F.data,F.id);ds.add(F.data);if(ds.size>=lim)av.push(`Com esta, ${ds.size} diárias em 30 dias`)}
+    }
+    return `<li><button type="button" id="ps-${esc(D.did)}" data-did="${esc(D.did)}" aria-pressed="${on}" class="${q&&i===S.foco?'foco':''}" ${b?'disabled':''}><span class="bx" aria-hidden="true">✓</span><span><b>${esc(D.nome)}</b><small>${esc(D.funcao)} · CPF final ${esc(String(D.cpfM||'').slice(-5))}</small>${av.map(x=>`<small class="aviso">${esc(x)}</small>`).join('')}</span></button></li>`}).join('')}</ul>
+    ${l.length>vis.length?`<button type="button" class="link" data-todos style="margin:8px 0 0 -8px">${q?`Mais ${l.length-vis.length}. Continue digitando para achar`:`Mostrar todos (${l.length})`}</button>`:S.todos&&!q?'<button type="button" class="link" data-todos style="margin:8px 0 0 -8px">Mostrar menos</button>':''}`);
 }
 function candidatos(raw){
   const q=key(raw);if(!q)return [];
-  const ex=[...S.dia.values()].filter(D=>(D.k||key(D.nome))===q);if(ex.length)return ex;
-  const ws=q.split(' ');
-  return [...S.dia.values()].filter(D=>{const k=D.k||key(D.nome);return ws.every(w=>k.split(' ').some(p=>p.startsWith(w)))});
+  const ex=[...S.dia.values()].filter(D=>(D.k||key(D.nome))===q);
+  return ex.length?ex:[...S.dia.values()].filter(D=>casa(D,q));
 }
 function addLote(){
-  readForm();setMsg('#lMsg','');
   const linhas=$('#lLote').value.split(/[\n;\t]+/).map(x=>x.replace(/^\s*(\d+[.)-]?|[-•*])\s*/,'').trim()).filter(Boolean);
-  if(!linhas.length){setMsg('#lMsg','Cole pelo menos um nome.','err');return}
-  const fns=(cfg().funcoes||[]).map(x=>x.nome);
-  const ok=[],sobra=[],nao=[],amb=[],blq=[],dup=[],pend=[];
+  if(!linhas.length){setMsg('#loteMsg','Cole pelo menos um nome.','err');return}
+  const sobra=[],nao=[],amb=[],blq=[],dup=[];let ok=0;
   for(const l of linhas){
-    const c=candidatos(l);
-    if(!c.length){nao.push(l);sobra.push(l);continue}
-    if(c.length>1){amb.push(`${l} (${c.length} pessoas)`);sobra.push(l);continue}
-    const D=c[0];
-    if(blockOf(D.did)){blq.push(D.nome);continue}
-    if(S.form.itens.some(i=>i.did===D.did)){dup.push(D.nome);continue}
-    const fn=fns.includes(D.funcao)?D.funcao:($('#lFunc').value||S.lastFunc||'');
-    if(!fn){nao.push(l+' (sem função)');sobra.push(l);continue}
-    S.form.itens.push({did:D.did,nome:D.nome,funcao:fn,valor:null,motivo:''});ok.push(D.nome);
-    if(pendOf(D.did))pend.push(D.nome);
+    const c=candidatos(l),D=c[0];
+    if(!D){nao.push(l);sobra.push(l)}
+    else if(c.length>1){amb.push(`${l} (${c.length} pessoas)`);sobra.push(l)}
+    else if(blockOf(D.did))blq.push(D.nome);
+    else if(addDia(D.did))ok++;
+    else dup.push(D.nome);
   }
-  $('#lLote').value=sobra.join('\n');snap();paintItens();
-  const partes=[`${ok.length} adicionado${ok.length===1?'':'s'}.`];
-  if(nao.length)partes.push(`Não encontrei no cadastro: ${nao.join(', ')}.`);
-  if(amb.length)partes.push(`Mais de uma pessoa com esse nome, escolha pelo campo de nome: ${amb.join(', ')}.`);
-  if(blq.length)partes.push(`Bloqueados, não entram: ${blq.join(', ')}.`);
-  if(dup.length)partes.push(`Já estavam na lista: ${dup.join(', ')}.`);
-  if(pend.length)partes.push(`Com pedido de bloqueio aguardando a diretoria: ${pend.join(', ')}.`);
-  setMsg('#lMsg',partes.join(' '),nao.length||amb.length||blq.length||pend.length?'err':'ok');
-  if(!sobra.length){$('#pLote').hidden=true;$('#bLoteAbre').setAttribute('aria-expanded','false');$('#lNome').focus()}else $('#lLote').focus();
+  $('#lLote').value=sobra.join('\n');paintLancar();
+  const p=[`${pl(ok,'adicionado','adicionados')}.`];
+  if(nao.length)p.push(`Sem cadastro: ${nao.join(', ')}.`);
+  if(amb.length)p.push(`Mais de uma pessoa com esse nome, escolha na lista: ${amb.join(', ')}.`);
+  if(blq.length)p.push(`Bloqueados, não entram: ${blq.join(', ')}.`);
+  if(dup.length)p.push(`Já estavam na equipe: ${dup.join(', ')}.`);
+  setMsg('#loteMsg',p.join(' '),nao.length||amb.length||blq.length?'err':'ok');
 }
-function syncFuncFromNome(){const r=findDia($('#lNome').value);if(r.d&&r.d.funcao&&(cfg().funcoes||[]).some(x=>x.nome===r.d.funcao)){S.lastFunc=r.d.funcao;$('#lFunc').value=r.d.funcao}}
+const abreLote=on=>{$('#pLote').hidden=!on;$('#bLoteAbre').setAttribute('aria-expanded',String(on));setMsg('#loteMsg','');if(on)$('#lLote').focus()};
+function paintLancar(){
+  const F=S.form,c=cfg(),us=minhas(c.filiais),h=today(),o=addDays(h,-1);
+  if(!F.filial&&us.length===1)F.filial=us[0];
+  const outra=S.outra||(F.data!==h&&F.data!==o);
+  put($('#cDia'),chips([[h,`Hoje <small>${curta(h)}</small>`],[o,`Ontem <small>${curta(o)}</small>`],['outra','Outro dia']],outra?'outra':F.data,'dia','cd-')+(outra?`<input type="date" id="lData" max="${h}" aria-label="Data da diária">`:''));
+  if(outra&&document.activeElement!==$('#lData'))$('#lData').value=F.data||'';
+  const ops=(l,v)=>v&&!l.includes(v)?[...l,v]:l;
+  put($('#cUni'),chips(ops(us,F.filial),F.filial,'uni','cu-'));put($('#cTur'),chips(ops(c.turnos||[],F.turno),F.turno,'tur','ct-'));
+  $('#rCli').hidden=$('#cCli').hidden=!usaCli();if(usaCli())put($('#cCli'),chips(ops(c.operacoes||[],F.operacao),F.operacao,'cli','cc-'));
+  {const n=F.data?Math.max(0,diffDias(F.data,h)):0,lim=atrasoLim(),el=$('#lAtraso');el.hidden=!(n>lim);
+   el.textContent=n>lim?`Diária de ${n} dias atrás. ${atrasoBloq()&&!S.isDir?`O prazo é de ${pl(lim,'dia','dias')}: só a diretoria lança fora dele.`:'Vai aparecer como atrasada para a diretoria.'}`:''}
+  const u=ultimaEquipe();
+  put($('#pRep'),u?`<div class="atalho"><span>Mesma equipe de <b>${esc(fmtDia(u.f.data).toLowerCase())}</b>?<br><span class="mut sm">${esc(u.f.turno)} · ${esc(u.its.length>3?u.its.slice(0,2).map(i=>diaNome(i).split(' ')[0]).join(', ')+` e mais ${u.its.length-2}`:juntar(u.its.map(i=>diaNome(i).split(' ')[0])))}</span></span><button type="button" id="bRep">Repetir equipe</button></div>`:'');
+  paintPessoas();paintItens();
+}
+function resumoEquipe(){
+  const F=S.form,n=F.itens.length,fl=falta(),tot=brl(F.itens.reduce((a,b)=>a+efetivo(b),0));
+  $('#lQtd').textContent=n?pl(n,'diarista','diaristas'):'Total';$('#lTot').textContent=tot;
+  $('#lOnde').textContent=fl.length?`Falta escolher ${juntar(fl)}.`:`${fmtDia(F.data)} · ${F.filial} · ${F.turno}${usaCli()?' · '+F.operacao:''}`;
+  $('#pn1').className=fl.length?'':'ok';$('#pn2').className=n?'ok':'';
+  put($('#lFixoT'),`<b>${pl(n,'diarista','diaristas')}</b><br><span class="mut num">${tot}</span>`);
+  $('#lFixo').hidden=!n||S.verEquipe;
+}
 function paintItens(){
-  const F=S.form,c=cfg(),lim=Number(c.alertaDias)||8;
-  $('#lItens').innerHTML=F.itens.map((it,i)=>{
+  const F=S.form,lim=Number(cfg().alertaDias)||8,fns=nomesFn();
+  put($('#lItens'),F.itens.map((it,i)=>{
     const k=pk(it),w=[];
-    if(it.did){const bl=blockOf(it.did),pd=pendOf(it.did);if(bl)w.push('Bloqueado desde '+fmtD(bl.em.slice(0,10))+': remova da lista');else if(pd)w.push('Pedido de bloqueio aguardando a diretoria')}else w.push('Sem cadastro: lançado antes do cadastro de diaristas');
+    if(it.did){const bl=blockOf(it.did);if(bl)w.push('Bloqueado desde '+curta(bl.em.slice(0,10))+': remova da equipe');else if(pendOf(it.did))w.push('Tem pedido de bloqueio aguardando a diretoria')}else w.push('Lançado antes de existir o cadastro');
     if(F.data){
-      const dias=diasDe(k,F.data,F.id);dias.add(F.data);
-      if(dias.size>=lim)w.push(`${dias.size} diárias nos últimos 30 dias`);
+      const dias=diasDe(k,F.data,F.id);dias.add(F.data);if(dias.size>=lim)w.push(`${dias.size} diárias em 30 dias`);
       const o=outrosNoDia(k,F.data,F.id);if(o.length)w.push('Também lançado neste dia: '+o.join('; '));
     }
-    const pd=valorFuncao(it.funcao),ef=efetivo(it),dif=ef!==pd;
-    return `<li><span class="nm">${esc(it.nome)}<span class="fn">${esc(it.funcao||'Sem função')} · tabela ${brl(pd)}</span>${w.map(x=>`<span class="sub">${esc(x)}</span>`).join('')}</span><input class="v" type="number" min="0" step="0.01" inputmode="decimal" id="iv-${i}" data-iv="${i}" value="${esc(it.valor!=null&&it.valor!==''?it.valor:pd||'')}" aria-label="Valor da diária de ${esc(it.nome)}"><button type="button" class="link" data-rm="${i}" aria-label="Remover ${esc(it.nome)}">Remover</button><div class="mot" id="im-${i}" ${dif?'':'hidden'}><input id="imt-${i}" data-im="${i}" maxlength="200" placeholder="Motivo do valor diferente da tabela (obrigatório)" value="${esc(it.motivo||'')}" aria-label="Motivo do valor de ${esc(it.nome)}"></div></li>`;
-  }).join('');
-  {const n=F.data?Math.max(0,diffDias(F.data,today())):0,lim=atrasoLim(),el=$('#lAtraso');
-   el.hidden=!(n>lim);
-   el.className='note'+(n>lim?' late':'');
-   el.textContent=n>lim?(atrasoBloq()&&!S.isDir?`Diária de ${atrasoTxt(n).replace(' depois da diária',' atrás')}. O prazo é de ${lim} dia${lim===1?'':'s'}: só a diretoria lança fora dele.`:`Diária de ${atrasoTxt(n).replace(' depois da diária',' atrás')}. Novos nomes vão aparecer como lançamento atrasado para a diretoria.`):''}
-  const tot=F.itens.reduce((a,b)=>a+efetivo(b),0);
-  $('#lQtd').textContent=F.itens.length?`${F.itens.length} diarista${F.itens.length>1?'s':''}`:'Nenhum diarista';
-  $('#lTot').textContent=brl(tot);
-  $('#fTitle').textContent=F.id?'Editando lançamento':'Lançamento do dia';
+    const pd=valorFuncao(it.funcao),ef=efetivo(it),ops=it.funcao&&!fns.includes(it.funcao)?[...fns,it.funcao]:fns;
+    return `<li><div class="l1"><b>${esc(it.nome)}</b><button type="button" class="link" id="ir-${i}" data-rm="${i}" aria-label="Remover ${esc(it.nome)}">Remover</button></div>${w.map(x=>`<span class="aviso">${esc(x)}</span>`).join('')}
+      <div class="l2"><select id="if-${i}" data-if="${i}" aria-label="Função de ${esc(it.nome)}">${it.funcao?'':'<option value="">Escolha a função</option>'}${ops.map(f=>`<option${f===it.funcao?' selected':''}>${esc(f)}</option>`).join('')}</select>
+      <span class="reais"><input type="number" min="0" step="0.01" inputmode="decimal" id="iv-${i}" data-iv="${i}" value="${esc(it.valor!=null&&it.valor!==''?it.valor:pd||'')}" aria-label="Valor da diária de ${esc(it.nome)}"></span></div>
+      <div class="mot" id="im-${i}" ${ef!==pd?'':'hidden'}><input id="imt-${i}" data-im="${i}" maxlength="200" placeholder="Por que não é ${esc(brl(pd))}, o valor da tabela?" value="${esc(it.motivo||'')}" aria-label="Motivo do valor de ${esc(it.nome)}"></div></li>`;
+  }).join('')||'<li class="mut">Toque nos nomes de quem trabalhou.</li>');
+  resumoEquipe();
+  $('#fTitle').textContent=F.id?'Editando lançamento: quando e onde':'Quando e onde';
   $('#bCancel').hidden=!F.id;
-  $('#bSalvar').textContent=F.id?'Salvar e reenviar para aprovação':'Enviar para aprovação';
+  $('#bSalvar').textContent=F.id?'Salvar e reenviar':'Enviar para aprovação';
   $('#bSalvar').disabled=!S.canWrite||S.busy;
 }
-function setMsg(sel,t,cls){const e=$(sel);e.textContent=t;e.className='msg'+(cls?' '+cls:'')}
 async function salvar(ev){
   ev.preventDefault();readForm();
   const F=S.form;
   if(!S.db){setMsg('#lMsg','Sem conexão com o banco de dados.','err');return}
-  if(!S.cfg){setMsg('#lMsg','A diretoria ainda não configurou operações, turnos e valores.','err');return}
-  if(!F.data||!F.filial||!F.turno||(usaCli()&&!F.operacao)){setMsg('#lMsg',usaCli()?'Preencha data, operação, cliente e turno.':'Preencha data, operação e turno.','err');return}
+  if(!S.cfg){setMsg('#lMsg','A diretoria ainda não configurou unidades, turnos e valores.','err');return}
+  if(!F.data||!F.filial||!F.turno||(usaCli()&&!F.operacao)){setMsg('#lMsg',usaCli()?'Escolha dia, unidade, cliente e turno.':'Escolha dia, unidade e turno.','err');return}
   if(!usaCli())F.operacao='';
   if(F.data>today()){setMsg('#lMsg','A data não pode ser futura.','err');return}
-  if($('#lNome').value.trim())addNome();
-  if(!F.itens.length){setMsg('#lMsg','Adicione pelo menos um diarista.','err');return}
+  if(!F.itens.length){setMsg('#lMsg','Toque em pelo menos um nome.','err');return}
   for(const it of F.itens){if(it.did&&blockOf(it.did)){setMsg('#lMsg',`${it.nome} está bloqueado. Remova da lista para enviar.`,'err');return}}
   {const n=Math.max(0,diffDias(F.data,today())),lim=atrasoLim();
    if(n>lim&&atrasoBloq()&&!S.isDir&&F.itens.some(i=>!i.lancEm)){setMsg('#lMsg',`A diária é de ${fmtD(F.data)}, ${n} dias atrás. O prazo para lançar é de ${lim} dia${lim===1?'':'s'}. Peça para a diretoria lançar.`,'err');return}}
   for(const it of F.itens){
     const pd=valorFuncao(it.funcao),ef=efetivo(it);
-    if(!(ef>0)){setMsg('#lMsg',`Sem valor para ${it.nome}: a função ${it.funcao||'(sem função)'} não tem valor na tabela. Peça à diretoria para configurar.`,'err');return}
+    if(!it.funcao){setMsg('#lMsg',`Escolha a função de ${it.nome}.`,'err');document.getElementById('if-'+F.itens.indexOf(it))?.focus();return}
+    if(!(ef>0)){setMsg('#lMsg',`Sem valor para ${it.nome}: a função ${it.funcao||'sem nome'} não tem valor na tabela. Peça à diretoria para configurar.`,'err');return}
     if(ef!==pd&&!String(it.motivo||'').trim()){setMsg('#lMsg',`Explique o motivo do valor de ${it.nome} (tabela ${brl(pd)}, lançado ${brl(ef)}).`,'err');const k=F.itens.indexOf(it);document.getElementById('imt-'+k)?.focus();return}
   }
   const m=F.data.slice(0,7),now=new Date().toISOString();
@@ -953,117 +909,111 @@ async function salvar(ev){
     if(F.id&&F.mesOrig&&F.mesOrig!==m)await S.db.doc(`lanc/${F.mesOrig}/f/${F.id}`).delete();
     const tot=body.itens.reduce((a,b)=>a+b.valor,0);
     S.form={id:null,mesOrig:null,data:F.data,filial:F.filial,operacao:F.operacao,turno:F.turno,itens:[],obs:''};
-    writeForm();setMsg('#lMsg',`Enviado: ${body.itens.length} diarista${body.itens.length>1?'s':''}, ${brl(tot)}. Aguarda aprovação da diretoria.`,'ok');
+    writeForm();toast('Lançamento enviado para aprovação.');setMsg('#lMsg',`Enviado: ${body.itens.length} diarista${body.itens.length>1?'s':''}, ${brl(tot)}. Aguarda aprovação da diretoria.`,'ok');
   }catch(e){
     if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){S.canWrite=false;setMsg('#lMsg','Seu perfil não permite gravar este lançamento. Peça a liberação à diretoria.','err')}
     else if(e&&e.code==='quota_exceeded')setMsg('#lMsg','O banco de dados do app está cheio. Avise o administrador.','err');
     else setMsg('#lMsg','Não consegui salvar agora. Tente de novo em alguns segundos.','err');
-  }finally{S.busy=false;snap();paintItens()}
+  }finally{S.busy=false;paintLancar()}
 }
 function editar(m,id){
   const f=S.lanc[m]?.get(id);if(!f)return;
   S.form={id,mesOrig:m,data:f.data,filial:f.filial,operacao:f.operacao,turno:f.turno,itens:(f.itens||[]).map(i=>{const o={nome:i.nome,funcao:i.funcao||'',valor:i.valor,motivo:i.motivo||''};if(i.did)o.did=i.did;const t=lancEmDe(i,f);if(t){o.lancEm=t;o.lancPor=i.lancPor||f.autor||''}return o}),obs:f.obs||''};
-  writeForm();paintItens();setMsg('#lMsg','');location.hash='lancar';$('#fLanc').scrollIntoView({behavior:'smooth',block:'start'});snap();
+  S.outra=false;writeForm();paintLancar();setMsg('#lMsg','');scrollTo({top:0,behavior:'smooth'});
 }
 async function excluir(m,id,btn){
-  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar exclusão';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent='Excluir'}},5000);return}
-  try{await S.db.doc(`lanc/${m}/f/${id}`).delete();if(S.form.id===id){S.form.id=null;S.form.mesOrig=null;paintItens()}}catch(e){alertMsg('Não consegui excluir.')}
+  if(!confirma(btn,'Confirmar exclusão'))return;
+  try{await S.db.doc(`lanc/${m}/f/${id}`).delete();if(S.form.id===id){S.form.id=null;S.form.mesOrig=null;paintLancar()}}catch(e){toast('Não consegui excluir.')}
 }
 async function reabrir(m,id,btn){
-  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar reabertura';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent='Reabrir'}},5000);return}
-  try{await S.db.doc(`aprov/${m}/f/${id}`).delete()}catch(e){alertMsg('Não consegui reabrir.')}
+  if(!confirma(btn,'Confirmar reabertura'))return;
+  try{await S.db.doc(`aprov/${m}/f/${id}`).delete()}catch(e){toast('Não consegui reabrir.')}
 }
-function alertMsg(t){showBanner('op',t);setTimeout(()=>hideBanner('op'),6000)}
-
+const espera=st=>st==='pendente'||st==='alterada';
 function paintRecent(){
-  const so=$('#soMeus').checked;
-  let rows=allFolhas().filter(x=>!so||x.f.autor===S.me).sort((a,b)=>(b.f.data||'').localeCompare(a.f.data||'')||(b.f.atualizadoEm||'').localeCompare(a.f.atualizadoEm||'')).slice(0,40);
-  if(!rows.length){$('#recent').innerHTML=`<li class="empty">${S.db?'Nenhum lançamento ainda neste mês e no anterior.':'Carregando…'}</li>`;return}
-  $('#recent').innerHTML=rows.map(({id,m,f,a})=>{
-    const st=statusOf(f,a),tot=(f.itens||[]).reduce((x,y)=>x+(Number(y.valor)||0),0);
-    const up=(f.itens||[]).reduce((x,y)=>x+acima(y),0);
-    const mine=f.autor===S.me;
-    const canEdit=(S.canWrite)&&(st==='pendente'||st==='reprovada'||st==='alterada')&&(mine||S.isDir);
-    const btns=[canEdit?`<button class="link" data-ed="${esc(m)}|${esc(id)}">Editar</button>`:'',canEdit?`<button class="link" data-del="${esc(m)}|${esc(id)}">Excluir</button>`:'',S.isDir&&a?`<button class="link" data-reab="${esc(m)}|${esc(id)}">Reabrir</button>`:''].join('');
-    const motivo=a&&a.motivo&&(st==='reprovada'||st==='parcial')?`<div class="warnline">Motivo: ${esc(a.motivo)}</div>`:'';
-    return `<li><div class="hd"><strong>${tituloF(f)}</strong>${pill(st)}</div>
-      <div class="meta">${f.operacao&&usaCli()?esc(f.operacao)+' · ':''}${f.teste?'Teste · ':''}${(f.itens||[]).length} diarista${(f.itens||[]).length>1?'s':''} · ${brl(tot)}${up?` · <span class="up">${brl(up)} acima da tabela</span>`:''} · por ${esc(pname(f.autor))}</div>
-      <div class="note">Lançado em ${esc(fmtDH(f.criadoEm))}${(()=>{const n=Math.max(0,...(f.itens||[]).map(i=>atrasoDe(i,f)));return n>atrasoLim()?` · <span class="late">${atrasoTxt(n)}</span>`:''})()}</div>${motivo}
-      ${btns?`<div class="btns">${btns}</div>`:''}</li>`;
-  }).join('');
+  const so=$('#soMeus').checked,GR={todos:()=>true,corrigir:s=>s==='reprovada',aguarda:espera,aprovado:s=>s==='aprovada'||s==='parcial'};
+  const base=allFolhas().filter(x=>(naMinha(x.f.filial)||x.f.autor===S.me)&&(!so||x.f.autor===S.me)).map(x=>({...x,st:statusOf(x.f,x.a)}))
+    .sort((a,b)=>(b.f.data||'').localeCompare(a.f.data||'')||(b.f.atualizadoEm||'').localeCompare(a.f.atualizadoEm||''));
+  const n=k=>base.filter(x=>GR[k](x.st)).length;
+  put($('#cRec'),chips([['todos','Todos'],['corrigir',`Para corrigir <small>${n('corrigir')}</small>`],['aguarda',`Aguardando <small>${n('aguarda')}</small>`],['aprovado',`Aprovados <small>${n('aprovado')}</small>`]],S.recF,'rec','cr-'));
+  const l=base.filter(x=>GR[S.recF](x.st)),max=S.recMax||8;
+  if(!l.length){put($('#recent'),`<div class="vazio">${S.db?S.recF==='corrigir'?'Nada para corrigir.':'Nenhum lançamento neste mês e no anterior.':'Carregando…'}</div>`);return}
+  put($('#recent'),l.slice(0,max).map(({id,m,f,a,st})=>{
+    const its=f.itens||[],tot=its.reduce((x,y)=>x+(Number(y.valor)||0),0),ab=S.aberto.has(id),pode=S.canWrite&&(espera(st)||st==='reprovada')&&(f.autor===S.me||S.isDir),v=esc(m)+'|'+esc(id);
+    const at=Math.max(0,...its.map(i=>atrasoDe(i,f)));
+    return `<div class="lin"><button type="button" class="cab" id="rc-${esc(id)}" data-abre="${esc(id)}" aria-expanded="${ab}"><span><b>${esc(fmtDia(f.data))} · ${esc(f.filial)} · ${esc(f.turno)}</b><span class="mut sm">${f.operacao&&usaCli()?esc(f.operacao)+' · ':''}${f.teste?'Teste · ':''}${pl(its.length,'diarista','diaristas')} · por ${esc(pname(f.autor))}</span>${a&&a.motivo&&(st==='reprovada'||st==='parcial')?`<span class="aviso">Motivo: ${esc(a.motivo)}</span>`:''}</span><span class="dir"><span class="num">${brl(tot)}</span>${pill(st)}</span>${SETA}</button>
+    ${ab?`<div class="cor"><ul class="nomes">${its.map((it,i)=>`<li class="${itemOk(f,a,i)===false?'off':''}"><span><b>${esc(diaNome(it))}</b> <span class="mut sm">${esc(it.funcao||'')}</span>${Number(it.valor)!==Number(it.valorPadrao??it.valor)?`<span class="aviso">Tabela ${brl(it.valorPadrao)}: ${esc(it.motivo||'sem motivo')}</span>`:''}</span><span class="num">${brl(it.valor)}</span></li>`).join('')}</ul>
+      <p class="mut sm" style="margin:8px 0 10px">Lançado em ${esc(fmtDH(f.criadoEm))}${at>atrasoLim()?`, <span class="late">${atrasoTxt(at)}</span>`:''}${f.obs?'. '+esc(f.obs):''}</p>
+      <div class="btns">${pode?`<button type="button" data-ed="${v}">Editar</button><button type="button" class="bad" data-del="${v}">Excluir</button>`:''}${S.isDir&&a?`<button type="button" data-reab="${v}">Reabrir</button>`:''}</div></div>`:''}</div>`;
+  }).join('')+(l.length>max?`<div class="lin" style="padding:6px 10px"><button type="button" class="link" data-mais>Mostrar mais (${l.length-max})</button></div>`:''));
 }
 
-/* ---------- aprovação ---------- */
+/* ---------- aprovar ---------- */
+const naFila=fil=>allFolhas().filter(x=>espera(statusOf(x.f,x.a))&&naMinha(x.f.filial)&&(!fil||x.f.filial===fil)).sort((a,b)=>(a.f.data||'').localeCompare(b.f.data||''));
+function alertasDe(it,f,id){ // o que a diretoria precisa olhar antes de aprovar este nome
+  const w=[],lim=Number(cfg().alertaDias)||8;
+  if(it.did){const bl=blockOf(it.did),pd=pendOf(it.did);if(bl)w.push(`Bloqueado em ${curta(bl.em.slice(0,10))}: ${bl.motivo}`);else if(pd)w.push(`Pedido de bloqueio de ${pname(pd.por)} em ${curta(pd.em.slice(0,10))}: ${pd.motivo}`);if(!S.dia.has(it.did))w.push('Cadastro excluído')}else w.push('Sem cadastro');
+  const v=Number(it.valor)||0,p=Number(it.valorPadrao)||0;
+  if(it.valorPadrao!=null&&v!==p)w.push(`${brl(Math.abs(v-p))} ${v>p?'acima':'abaixo'} da tabela: ${it.motivo||'sem motivo'}`);
+  const d=diasDe(pk(it),f.data,null).size;if(d>=lim)w.push(`${d} diárias em 30 dias`);
+  const o=outrosNoDia(pk(it),f.data,id);if(o.length)w.push('Também lançado neste dia: '+o.join('; '));
+  const n=atrasoDe(it,f);if(n>atrasoLim())w.push('Lançado '+atrasoTxt(n));
+  return w;
+}
+const temAlerta=x=>statusOf(x.f,x.a)==='alterada'||(x.f.itens||[]).some(it=>alertasDe(it,x.f,x.id).length);
+const uiDe=id=>S.apUi[id]||(S.apUi[id]={off:[],motivo:'',rej:false,ver:null});
+function cardAprov({id,m,f,a},alerta){
+  const ui=uiDe(id),its=f.itens||[],st=statusOf(f,a),ver=ui.ver??alerta,nOk=its.length-ui.off.length,v=esc(m)+'|'+esc(id),e=esc(id);
+  const tot=its.reduce((x,y,i)=>x+(ui.off.includes(i)?0:Number(y.valor)||0),0),pede=ui.rej||ui.off.length>0;
+  return `<article class="card ap${ver||pede?'':' curto'}"><div class="tp"><div><h3>${esc(fmtDia(f.data))} · ${esc(f.filial)} · ${esc(f.turno)}</h3><p class="mut sm">${f.operacao&&usaCli()?esc(f.operacao)+' · ':''}${f.teste?'Teste · ':''}${pl(its.length,'diarista','diaristas')} · por ${esc(pname(f.autor))} em ${esc(fmtDH(f.criadoEm))}</p>${f.obs?`<p class="sm">${esc(f.obs)}</p>`:''}${st==='alterada'?`<p class="aviso">Mudou depois de aprovado por ${esc(pname(a.por))}. Confira de novo.</p>`:''}</div><span class="val num">${brl(tot)}</span></div>
+  ${ver?`<div class="cor"><ul class="nomes">${its.map((it,i)=>`<li class="${ui.off.includes(i)?'off':''}"><label for="ck-${e}-${i}"><input type="checkbox" id="ck-${e}-${i}" data-ck="${e}|${i}" ${ui.off.includes(i)?'':'checked'}><span><b>${esc(it.nome)}</b> <span class="mut sm">${esc(it.funcao||'')}</span>${alertasDe(it,f,id).map(x=>`<span class="aviso">${esc(x)}</span>`).join('')}</span></label><span class="num">${brl(it.valor)}</span></li>`).join('')}</ul></div>`:''}
+  <div class="pe">${pede?`<div><label for="mt-${e}">${ui.rej?'Motivo da reprovação':'Por que não pagar quem foi desmarcado?'} <small>(o gestor vai ver)</small></label><input id="mt-${e}" data-mt="${e}" maxlength="200" value="${esc(ui.motivo)}"></div>`:''}
+  <div class="btns">${ui.rej?`<button type="button" class="bad" id="no-${e}" data-no="${v}">Confirmar reprovação</button><button type="button" data-volta="${e}">Voltar</button>`
+    :`<button type="button" class="link esp" id="vr-${e}" data-ver="${e}" aria-expanded="${ver}">${ver?'Esconder nomes':'Ver nomes'}</button><button type="button" class="bad" data-rej="${e}">Reprovar</button>${nOk?`<button type="button" class="pri" id="ok-${e}" data-ok="${v}">${ui.off.length?`Aprovar ${nOk} de ${its.length}`:'Aprovar'}</button>`:''}`}</div><p class="msg" id="am-${e}" role="status"></p></div></article>`;
+}
 function paintAprov(){
-  const fil=$('#aFilial').value,lim=Number(cfg().alertaDias)||8;
-  const rows=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&naMinha(x.f.filial)&&(!fil||x.f.filial===fil)}).sort((a,b)=>(a.f.data||'').localeCompare(b.f.data||''));
-  const allP=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&naMinha(x.f.filial)}).length+nPedidos();
-  paintPedidos();
-  $('#nPend').hidden=!allP;$('#nPend').textContent=allP;
-  const ab=$('#aBulk');
-  const bulkHtml=rows.length>1?`<button class="pri" id="bAprovTodos">Aprovar os ${rows.length} lançamentos listados</button><span class="note" id="bulkNote"></span>`:'';
-  if(ab.dataset.h!==bulkHtml){ab.innerHTML=bulkHtml;ab.dataset.h=bulkHtml}
-  if(!rows.length){$('#aList').innerHTML=`<p class="empty">Nenhum lançamento aguardando aprovação${fil?' nesta operação':''}.</p>`;return}
-  const act=document.activeElement,actId=act&&act.id,selS=act&&act.selectionStart,selE=act&&act.selectionEnd;
-  $('#aList').innerHTML=rows.map(({id,m,f,a})=>{
-    const ui=S.apUi[id]||(S.apUi[id]={off:[],motivo:''});
-    const st=statusOf(f,a);
-    const tot=(f.itens||[]).reduce((x,y,i)=>x+(ui.off.includes(i)?0:Number(y.valor)||0),0);
-    const nUp=(f.itens||[]).filter(y=>acima(y)>0).length;
-    const names=(f.itens||[]).map((it,i)=>{
-      const k=pk(it),d=diasDe(k,f.data,null).size,o=outrosNoDia(k,f.data,id),w=[];
-      if(it.did){const bl=blockOf(it.did),pd=pendOf(it.did);if(bl)w.push(`Bloqueado em ${fmtD(bl.em.slice(0,10))}: ${bl.motivo}`);else if(pd)w.push(`Pedido de bloqueio de ${pname(pd.por)} em ${fmtD(pd.em.slice(0,10))}, ainda sem decisão: ${pd.motivo}`);if(!S.dia.has(it.did))w.push('Cadastro excluído')}else w.push('Sem cadastro');
-      if(d>=lim)w.push(`${d} diárias em 30 dias`);if(o.length)w.push('Também em: '+o.join('; '));
-      {const n=atrasoDe(it,f);if(n>atrasoLim())w.push(`Lançado ${atrasoTxt(n)} (${fmtDH(lancEmDe(it,f))})`)}
-      const off=ui.off.includes(i);
-      const pd=Number(it.valorPadrao)||0,v=Number(it.valor)||0,dif=it.valorPadrao!=null&&v!==pd;
-      const valTxt=dif?`<span class="${v>pd?'up':''}">${brl(v)}</span><span class="note" style="display:block;text-align:right">tabela ${brl(pd)}</span>`:brl(v);
-      return `<li class="${off?'off':''}"><input type="checkbox" id="ck-${esc(id)}-${i}" data-ck="${esc(id)}|${i}" ${off?'':'checked'} aria-label="Aprovar ${esc(it.nome)}"><label for="ck-${esc(id)}-${i}" style="margin:0;color:inherit"><span class="nm">${esc(it.nome)}</span>${it.funcao?`<span class="note" style="display:block">${esc(it.funcao)}</span>`:''}${dif?`<span class="warnline" style="display:block">${v>pd?'Aumento de '+brl(v-pd):'Redução de '+brl(pd-v)}: ${esc(it.motivo||'sem motivo')}</span>`:''}${w.map(x=>`<span class="warnline" style="display:block">${esc(x)}</span>`).join('')}</label><span style="text-align:right">${valTxt}</span></li>`;
-    }).join('');
-    return `<article class="card" data-card="${esc(id)}">
-      <div class="hd" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>${tituloF(f)}</h3>${pill(st)}</div>
-      <div class="meta note">${f.operacao&&usaCli()?esc(f.operacao)+' · ':''}${f.teste?'Teste · ':''}lançado por ${esc(pname(f.autor))} em ${esc(fmtDH(f.criadoEm))}${f.obs?' · '+esc(f.obs):''}</div>
-      ${st==='alterada'?`<div class="warnline">Foi alterado depois de aprovado por ${esc(pname(a.por))}. Confira de novo.</div>`:''}
-      ${nUp?`<div class="warnline">${nUp} diarista${nUp>1?'s':''} com valor acima da tabela. Veja o motivo de cada um.</div>`:''}
-      <ul class="names">${names}</ul>
-      <div class="tot"><span>Total a aprovar</span><b>${brl(tot)}</b></div>
-      <label for="mt-${esc(id)}">Motivo (obrigatório se reprovar alguém)</label>
-      <input id="mt-${esc(id)}" data-mt="${esc(id)}" maxlength="200" value="${esc(ui.motivo)}">
-      <div class="btns" style="margin-top:12px"><button class="pri" data-ok="${esc(m)}|${esc(id)}">${ui.off.length?'Aprovar marcados':'Aprovar'}</button><button class="bad" data-no="${esc(m)}|${esc(id)}">Reprovar tudo</button></div>
-      <div class="msg" id="am-${esc(id)}"></div>
-    </article>`;
-  }).join('');
-  if(actId&&document.getElementById(actId)){const e=document.getElementById(actId);e.focus();try{if(selS!=null)e.setSelectionRange(selS,selE)}catch(x){}}
+  const total=naFila('').length+nPedidos();$('#nPend').hidden=!total;$('#nPend').textContent=total;
+  if(S.tab!=='aprovar')return;
+  const fil=$('#aFilial').value,l=naFila(fil),com=[],sem=[];for(const x of l)(temAlerta(x)?com:sem).push(x);S.semAlerta=sem;
+  const soma=x=>x.reduce((a,{f})=>a+(f.itens||[]).reduce((p,q)=>p+(Number(q.valor)||0),0),0);
+  $('#aTit').textContent=l.length?`${pl(l.length,'lançamento aguarda','lançamentos aguardam')} aprovação, ${brl(soma(l))}`:'Aprovar';
+  const ps=[...S.dia.values()].map(D=>({D,p:pendOf(D.did)})).filter(x=>x.p).sort((a,b)=>a.p.em.localeCompare(b.p.em));
+  put($('#aList'),
+   (com.length?`<div class="bloco"><div class="head"><h2>Conferir antes de aprovar <span class="mut">${com.length}</span></h2></div>${com.map(x=>cardAprov(x,true)).join('')}</div>`:'')
+  +(sem.length?`<div class="bloco"><div class="head"><h2>Sem alertas <span class="mut">${sem.length}</span></h2>${sem.length>1?`<button type="button" class="pri" id="bAprovTodos">Aprovar os ${sem.length} sem alertas</button>`:''}</div>${sem.map(x=>cardAprov(x,false)).join('')}</div>`:'')
+  +(ps.length?`<div class="bloco"><div class="head"><h2>Pedidos de bloqueio <span class="mut">${ps.length}</span></h2></div>${ps.map(({D,p})=>`<article class="card ap"><div class="tp"><div><h3>${esc(D.nome)}</h3><p class="mut sm">${esc(D.funcao)} · pedido de ${esc(pname(p.por))} em ${curta(p.em.slice(0,10))}${p.filial?' · '+esc(p.filial):''}</p><p style="margin-top:6px">${esc(p.motivo)}</p></div></div><div class="pe"><div class="btns"><button type="button" class="bad" data-dcf="${esc(D.did)}">Bloquear</button><button type="button" data-drc="${esc(D.did)}">Recusar pedido</button></div></div></article>`).join('')}</div>`:'')
+  ||`<div class="card vazio"><b>Tudo em dia</b>Nenhum lançamento aguardando aprovação${fil?' nesta unidade':''}.<div class="btns"><button type="button" data-ir="lancar">Lançar diárias</button><button type="button" data-ir="relatorio">Ver pagamentos</button></div></div>`);
 }
 async function decidir(m,id,rejectAll){
   const f=S.lanc[m]?.get(id);if(!f)return;
-  const ui=S.apUi[id]||{off:[],motivo:''};
+  const ui=S.apUi[id]||{off:[],motivo:'',rej:false,ver:null};
   const itens=(f.itens||[]).map((it,i)=>{const o={nome:it.nome,funcao:it.funcao||'',valorPadrao:Number(it.valorPadrao)||0,valor:Number(it.valor)||0,motivo:it.motivo||'',ok:rejectAll?false:!ui.off.includes(i)};if(it.did)o.did=it.did;return o});
   const nOk=itens.filter(i=>i.ok).length;
   const decisao=nOk===0?'reprovada':nOk===itens.length?'aprovada':'parcial';
   const out=document.getElementById('am-'+id);
   if(decisao!=='aprovada'&&!ui.motivo.trim()){if(out){out.textContent='Escreva o motivo antes de reprovar.';out.className='msg err'}document.getElementById('mt-'+id)?.focus();return}
   const body={folha:id,mes:m,data:f.data,filial:f.filial,operacao:f.operacao,turno:f.turno,autor:f.autor||null,assin:sig(f),itens,total:itens.filter(i=>i.ok).reduce((a,b)=>a+b.valor,0),decisao,motivo:ui.motivo.trim().slice(0,200),por:S.me,em:new Date().toISOString()};
-  try{await S.db.doc(`aprov/${m}/f/${id}`).set(body);delete S.apUi[id]}
-  catch(e){if(out){out.textContent=e&&e.code==='invalid_argument'?'Só a diretoria pode aprovar.':'Não consegui salvar a decisão. Tente de novo.';out.className='msg err'}}
+  try{await S.db.doc(`aprov/${m}/f/${id}`).set(body);delete S.apUi[id];return true}
+  catch(e){if(out){out.textContent=e&&(e.code==='invalid_argument'||e.code==='permission_denied')?'Só a diretoria pode aprovar.':'Não consegui salvar a decisão. Tente de novo.';out.className='msg err'}}
 }
 async function aprovarTodos(btn){
-  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar: aprovar todos';$('#bulkNote').textContent='Nomes desmarcados nos cards serão reprovados e precisam de motivo.';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';paintAprov()}},6000);return}
-  btn.disabled=true;
-  const fil=$('#aFilial').value;
-  const rows=allFolhas().filter(x=>{const st=statusOf(x.f,x.a);return (st==='pendente'||st==='alterada')&&naMinha(x.f.filial)&&(!fil||x.f.filial===fil)});
-  for(const r of rows){await decidir(r.m,r.id,false)}
+  const l=[...S.semAlerta];
+  if(!confirma(btn,`Confirmar: aprovar ${l.length}`))return;
+  btn.disabled=true;let n=0;
+  // nome desmarcado exige motivo, então esse lançamento fica para a decisão individual
+  for(const x of l)if(!uiDe(x.id).off.length&&!uiDe(x.id).rej&&!temAlerta(x)&&await decidir(x.m,x.id,false))n++;
+  toast(n===l.length?`${pl(n,'lançamento aprovado','lançamentos aprovados')}.`:`${n} de ${l.length} aprovados. Os outros continuam na lista.`);
 }
 
 /* ---------- relatório ---------- */
 async function gerar(){
   const ini=$('#rIni').value,fim=$('#rFim').value;
   if(!S.db){setMsg('#rMsg','Sem conexão com o banco de dados.','err');return}
-  if(!ini||!fim||ini>fim){setMsg('#rMsg','Escolha um período válido.','err');return}
+  if(!ini||!fim||ini>fim){S.repN++;S.rep=null;paintRep();setMsg('#rMsg','Escolha um período válido.','err');return}
   const start=[ini,addDays(fim,-29)].sort()[0];
   const ms=monthsBetween(start.slice(0,7),fim.slice(0,7));
-  if(ms.length>=36){setMsg('#rMsg','Escolha um período de até 3 anos.','err');return}
-  setMsg('#rMsg','Gerando…');$('#bGerar').disabled=true;
+  if(ms.length>=36){S.repN++;S.rep=null;paintRep();setMsg('#rMsg','Escolha um período de até 3 anos.','err');return}
+  const vez=++S.repN;if(!S.rep)setMsg('#rMsg','Somando…');
   try{
     const all=[];
     for(const m of ms){
@@ -1082,6 +1032,7 @@ async function gerar(){
         (a.itens||[]).forEach(it=>all.push({id,data:a.data,filial:a.filial,operacao:a.operacao,turno:a.turno,nome:diaNome(it),did:it.did||null,k:pk(it),funcao:it.funcao||'',padrao:it.valorPadrao!=null?Number(it.valorPadrao)||0:Number(it.valor)||0,mv:it.motivo||'',valor:Number(it.valor)||0,lancEm:it.lancEm||null,atraso:it.lancEm?atrasoDe(it,a):0,st:it.ok?'aprovada':'reprovada',autor:a.autor,por:a.por,motivo:it.ok?'':a.motivo||'',obs:'Lançamento excluído depois da decisão'}));
       }
     }
+    if(vez!==S.repN)return; // já trocaram o filtro
     const fF=$('#rFilial').value,fO=$('#rOper').value,fT=$('#rTurno').value;
     const rows=all.filter(r=>r.data>=ini&&r.data<=fim&&naMinha(r.filial)&&(!fF||r.filial===fF)&&(!fO||r.operacao===fO)&&(!fT||r.turno===fT)).sort((a,b)=>a.data.localeCompare(b.data)||a.nome.localeCompare(b.nome));
     // frequência: últimos 30 dias até o fim, todas as operações, exceto reprovados
@@ -1112,9 +1063,7 @@ async function gerar(){
     const upAp=rows.filter(r=>r.st==='aprovada').reduce((a,r)=>a+Math.max(0,r.valor-r.padrao),0),qUp=rows.filter(r=>r.st==='aprovada'&&r.valor>r.padrao).length;
     S.rep={ini,fim,fF,fO,fT,rows,pessoas,lim,tot:{ap:sum(['aprovada']),pe:sum(['pendente','alterada']),re:sum(['reprovada'])},qAp:rows.filter(r=>r.st==='aprovada').length,byFil,byOp,byFn,porOp,upAp,qUp,atLim,qLate:late.length,lateGest:Object.entries(late.reduce((o,r)=>{const k=r.autor||'';o[k]=(o[k]||0)+1;return o},{})).sort((a,b)=>b[1]-a[1])};
     setMsg('#rMsg','');paintRep();resolveNames();
-    $('#bXlsx').disabled=!rows.length;$('#bCopy').disabled=!rows.length;
-  }catch(e){setMsg('#rMsg','Não consegui gerar o relatório agora. Tente de novo.','err')}
-  finally{$('#bGerar').disabled=false}
+  }catch(e){if(vez===S.repN){S.rep=null;paintRep();setMsg('#rMsg','Não consegui somar agora. Tente de novo.','err')}}
 }
 function telOf(D){const sv=sensOf(D);return sv&&sv.tel?fmtTel(sv.tel):D.telM||fmtTel(D.tel)}
 function dadosPessoa(did){
@@ -1123,45 +1072,36 @@ function dadosPessoa(did){
   return {cpf:sv?fmtCpf(sv.cpf):D.cpfM||'',tel:telOf(D),pix:sv?`${D.pixT}: ${pixFmt(D.pixT,sv.pix)}`:(D.pixT?`${D.pixT}: ${D.pixM||''}`:''),bloq:blockOf(did)?'Sim':pendOf(did)?'Pedido pendente':''};
 }
 const slugOp=o=>key(o).replace(/ /g,'-')||'x';
-function barsHtml(obj){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return e.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span>${brl(v)}</span></div>`).join('')}
+/* ---------- pagamentos: tela ---------- */
+const PER={semana:'Esta semana',semanaP:'Semana passada',mes:'Este mês',mesP:'Mês passado',datas:'Escolher datas'};
+function setPeriodo(p){
+  S.per=p;const h=today(),[y,m,d]=h.split('-').map(Number),seg=addDays(h,-((new Date(y,m-1,d).getDay()+6)%7)),m1=h.slice(0,8)+'01';
+  const r={semana:[seg,h],semanaP:[addDays(seg,-7),addDays(seg,-1)],mes:[m1,h],mesP:[monthAdd(h.slice(0,7),-1)+'-01',addDays(m1,-1)]}[p];
+  if(r){$('#rIni').value=r[0];$('#rFim').value=r[1]}
+  paintPeriodo();
+}
+function paintPeriodo(){
+  put($('#cPer'),chips(Object.entries(PER),S.per,'per','cp-'));
+  document.querySelectorAll('.wDatas').forEach(e=>{e.hidden=S.per!=='datas'});
+}
+const barsHtml=obj=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...e.map(x=>x[1]));return e.map(([k,v])=>`<div class="barra"><span>${esc(k)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="num">${brl(v)}</span></div>`).join('')};
+const seloBloq=p=>p.bloq?` <span class="pill ${p.bloq==='Sim'?'p-bloq':'p-pendente'}">${p.bloq==='Sim'?'Bloqueado':'Bloqueio em análise'}</span>`:'';
+const pixHtml=p=>p.pix?`<span class="mut sm">PIX ${esc(p.pix)}</span>${sensOf(S.dia.get(p.did))?`<button type="button" class="link" data-pix="${esc(p.did)}" aria-label="Copiar PIX de ${esc(p.nome)}">Copiar</button>`:''}`:'<span class="mut sm">Sem PIX no cadastro</span>';
 function paintRep(){
-  const R=S.rep;if(!R){$('#rOut').innerHTML='';return}
-  if(!R.rows.length){$('#rOut').innerHTML='<p class="empty">Nenhum lançamento no período com esses filtros.</p>';return}
-  const alertas=R.pessoas.filter(p=>p.alerta);
-  $('#rOut').innerHTML=`
-  <h2>${fmtD(R.ini)} a ${fmtD(R.fim)}: ${brl(R.tot.ap)} aprovados para pagamento</h2>
-  <div class="figs">
-    <div class="fig a"><span>Aprovado</span><b>${brl(R.tot.ap)}</b><span>${R.qAp} diária${R.qAp===1?'':'s'}</span></div>
-    <div class="fig"><span>Aguardando aprovação</span><b>${brl(R.tot.pe)}</b></div>
-    <div class="fig"><span>Aprovado acima da tabela</span><b>${brl(R.upAp)}</b><span>${R.qUp} diária${R.qUp===1?'':'s'} com motivo</span></div>
-    <div class="fig"><span>Lançados com atraso</span><b>${R.qLate}</b><span>${R.qLate?`mais de ${R.atLim} dia${R.atLim===1?'':'s'} depois da diária`:'todos no prazo'}</span></div>
-    <div class="fig"><span>Diaristas no período</span><b>${R.pessoas.length}</b><span>${alertas.length?`${alertas.length} com ${R.lim}+ diárias em 30 dias`:'nenhum alerta de frequência'}</span></div>
-  </div>
-  <h3 style="margin-bottom:8px">Por operação</h3>
-  <table class="stack opsum"><thead><tr><th>Operação</th><th class="n">Diárias aprovadas</th><th class="n">Valor aprovado</th><th class="n">Acima da tabela</th><th class="n">Aguardando</th><th class="n">Reprovadas</th><th class="n">Diaristas</th><th class="n">Lançados com atraso</th></tr></thead><tbody>
-  ${R.porOp.map(o=>`<tr><td><a href="#op-${esc(slugOp(o.op))}" data-opgo="${esc(slugOp(o.op))}">${esc(o.op)}</a></td><td class="n">${o.qa}</td><td class="n">${brl(o.va)}</td><td class="n">${brl(o.up)}</td><td class="n">${brl(o.vp)}</td><td class="n">${o.qr}</td><td class="n">${o.nPes}</td><td class="n">${o.late}</td></tr>`).join('')}
-  <tr class="totrow"><td>Total geral</td><td class="n">${R.qAp}</td><td class="n">${brl(R.tot.ap)}</td><td class="n">${brl(R.upAp)}</td><td class="n">${brl(R.tot.pe)}</td><td class="n">${R.rows.filter(r=>r.st==='reprovada').length}</td><td class="n">${R.pessoas.length}</td><td class="n">${R.qLate}</td></tr>
-  </tbody></table>
-  <div style="height:20px"></div>
-  ${Object.keys(R.byOp).length>1?`<h3 style="margin-bottom:8px">Aprovado por cliente</h3><div class="bars">${barsHtml(R.byOp)}</div>`:''}
-  ${Object.keys(R.byFn).length>1?`<h3 style="margin-bottom:8px">Aprovado por função</h3><div class="bars">${barsHtml(R.byFn)}</div>`:''}
-  ${R.qLate?`<h3 style="margin-bottom:8px">Lançamentos atrasados por gestor</h3><p class="note" style="margin-top:0">${R.lateGest.map(([g,n])=>`${esc(g?(S.names[g]||'Gestor'):'Sem autor')}: ${n}`).join(' · ')}</p>`:''}
-  <h3 style="margin:8px 0">Por diarista</h3>
-  ${alertas.length?`<p class="warnline">Linhas destacadas: ${R.lim} ou mais diárias nos 30 dias até ${fmtD(R.fim)}, em qualquer operação. Frequência alta pode caracterizar vínculo empregatício.</p>`:''}
-  <table class="stack"><thead><tr><th>Diarista</th><th class="n">Diárias aprovadas</th><th class="n">Valor aprovado</th><th class="n">Acima da tabela</th><th class="n">Pendente</th><th class="n">Diárias em 30 dias</th></tr></thead><tbody>
-  ${R.pessoas.map(p=>`<tr class="${p.alerta?'alert':''}"><td>${esc(p.nome)}${p.bloq?` <span class="pill ${p.bloq==='Sim'?'p-bloq':'p-pendente'}">${p.bloq==='Sim'?'Bloqueado':'Bloqueio pendente'}</span>`:''}${p.funcoes.size?`<div class="note">${esc([...p.funcoes].join(', '))}</div>`:''}${p.cpf?`<div class="note">CPF ${esc(p.cpf)}${p.pix?' · PIX '+esc(p.pix):''}</div>`:''}</td><td class="n">${p.qa}</td><td class="n">${brl(p.va)}</td><td class="n">${p.up?brl(p.up):''}</td><td class="n">${p.qp?brl(p.vp):''}</td><td class="n">${p.f30}</td></tr>`).join('')}
-  </tbody></table>
-  <h3 style="margin:24px 0 8px">Detalhe por operação</h3>
-  <p class="note" style="margin-top:0">Clique na operação para ver quem trabalhou, quanto pagar a cada um e os lançamentos.</p>
-  ${R.porOp.map(o=>`<details class="opblk" id="op-${esc(slugOp(o.op))}"><summary><b>${esc(o.op)}</b>: ${brl(o.va)} aprovados em ${o.qa} diária${o.qa===1?'':'s'}${o.vp?`, ${brl(o.vp)} aguardando`:''}${o.late?`, ${o.late} lançado${o.late===1?'':'s'} com atraso`:''}</summary>
-  <table class="stack"><thead><tr><th>Diarista</th><th class="n">Diárias aprovadas</th><th class="n">Valor aprovado</th><th class="n">Pendente</th></tr></thead><tbody>
-  ${o.pessoas.map(p=>`<tr><td>${esc(p.nome)}${p.bloq?` <span class="pill ${p.bloq==='Sim'?'p-bloq':'p-pendente'}">${p.bloq==='Sim'?'Bloqueado':'Bloqueio pendente'}</span>`:''}${p.pix?`<div class="note">PIX ${esc(p.pix)}</div>`:''}</td><td class="n">${p.qa}</td><td class="n">${brl(p.va)}</td><td class="n">${brl(p.vp)}</td></tr>`).join('')}
-  <tr class="totrow"><td>Subtotal ${esc(o.op)}</td><td class="n">${o.qa}</td><td class="n">${brl(o.va)}</td><td class="n">${brl(o.vp)}</td></tr>
-  </tbody></table>
-  <table class="stack" style="margin-top:12px"><thead><tr><th>Diária</th><th>Lançado em</th><th>Diarista</th><th>Função</th>${usaCli()?'<th>Cliente</th>':''}<th>Turno</th><th class="n">Valor</th><th>Situação</th></tr></thead><tbody>
-${o.rows.map(r=>`<tr><td>${fmtD(r.data)}</td><td>${esc(r.lancEm?fmtDH(r.lancEm):'')}${r.atraso>R.atLim?`<div class="late">${atrasoTxt(r.atraso)}</div>`:''}</td><td>${esc(r.nome)}</td><td>${esc(r.funcao)}</td>${usaCli()?`<td>${esc(r.operacao)}</td>`:''}<td>${esc(r.turno)}</td><td class="n">${brl(r.valor)}${r.valor!==r.padrao?`<div class="note">tabela ${brl(r.padrao)}: ${esc(r.mv)}</div>`:''}</td><td>${pill(r.st)}${r.motivo?`<div class="note">${esc(r.motivo)}</div>`:''}</td></tr>`).join('')}
-  </tbody></table></details>`).join('')}
-  <p class="tot" style="margin-top:16px"><span>Total geral, todas as operações</span><b>${brl(R.tot.ap)}</b></p>`;
+  const R=S.rep,out=$('#rOut');if(!R){put(out,'');return}
+  if(!R.rows.length){put(out,`<div class="card vazio" style="margin-top:16px"><b>Nenhuma diária neste período</b>Escolha outro período ou limpe os filtros.</div>`);return}
+  const freq=R.pessoas.filter(p=>p.alerta).length,V=S.repV,td=(l,v)=>`<td class="n" data-l="${l}">${v}</td>`;
+  const fato=(t,v,x)=>`<div><b class="num">${v}</b>${t}${x||''}</div>`;
+  const pessoas=(l,cols)=>`<table class="pilha"><thead><tr><th>Diarista</th><th class="n">Diárias</th><th class="n">A pagar</th><th class="n">Aguardando</th>${cols?'<th class="n">Acima da tabela</th><th class="n">Em 30 dias</th>':''}</tr></thead><tbody>${l.map(p=>`<tr><td><b>${esc(p.nome)}</b>${seloBloq(p)}<div>${pixHtml(p)}</div></td>${td('Diárias',p.qa)}${td('A pagar',`<b>${brl(p.va)}</b>`)}${td('Aguardando',p.qp?brl(p.vp):'')}${cols?td('Acima da tabela',p.up?brl(p.up):'')+td('Em 30 dias',p.alerta?`<b class="late">${p.f30}</b>`:p.f30):''}</tr>`).join('')}</tbody></table>`;
+  let corpo='';
+  if(V==='pessoa')corpo=(freq?`<p class="aviso" style="margin-bottom:10px">${pl(freq,'pessoa tem','pessoas têm')} ${R.lim} ou mais diárias nos 30 dias até ${curta(R.fim)}. Frequência alta pode caracterizar vínculo empregatício.</p>`:'')+`<div class="card">${pessoas(R.pessoas,true)}</div>`;
+  else if(V==='unidade')corpo=`<div class="card">${R.porOp.map(o=>{const id='op:'+o.op,ab=S.aberto.has(id);return `<div class="lin"><button type="button" class="cab" id="rp-${esc(slugOp(o.op))}" data-abre="${esc(id)}" aria-expanded="${ab}"><span><b>${esc(o.op)}</b><span class="mut sm">${pl(o.qa,'diária aprovada','diárias aprovadas')} · ${pl(o.nPes,'diarista','diaristas')}${o.late?` · <span class="late">${o.late} com atraso</span>`:''}${o.qr?` · ${pl(o.qr,'reprovada','reprovadas')}`:''}</span></span><span class="dir">${o.vp?`<span class="mut sm num">${brl(o.vp)} aguardando</span>`:''}<b class="num">${brl(o.va)}</b></span>${SETA}</button>${ab?pessoas(o.pessoas,false):''}</div>`}).join('')}</div>
+    <div class="duas">${Object.keys(R.byFn).length?`<div class="card pad"><h3 style="margin-bottom:8px">Aprovado por função</h3>${barsHtml(R.byFn)}</div>`:''}${Object.keys(R.byOp).length?`<div class="card pad"><h3 style="margin-bottom:8px">Aprovado por cliente</h3>${barsHtml(R.byOp)}</div>`:''}${R.qLate?`<div class="card pad"><h3 style="margin-bottom:8px">Atrasos por gestor</h3>${R.lateGest.map(([g,n])=>`<div class="barra" style="grid-template-columns:1fr auto"><span>${esc(g?(S.names[g]||'Gestor'):'Sem autor')}</span><span class="num">${n}</span></div>`).join('')}</div>`:''}</div>`;
+  else corpo=`<div class="card"><table class="pilha"><thead><tr><th>Diarista</th><th>Dia</th><th>Unidade</th><th>Turno</th>${usaCli()?'<th>Cliente</th>':''}<th>Lançado em</th><th class="n">Valor</th><th>Situação</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td><b>${esc(r.nome)}</b><div class="mut sm">${esc(r.funcao)}</div></td><td data-l="Dia" class="num">${curta(r.data)}</td><td data-l="Unidade">${esc(r.filial)}</td><td data-l="Turno">${esc(r.turno)}</td>${usaCli()?`<td data-l="Cliente">${esc(r.operacao)}</td>`:''}<td data-l="Lançado em"><span>${esc(r.lancEm?fmtDH(r.lancEm):'')}${r.atraso>R.atLim?`<br><span class="late sm">${atrasoTxt(r.atraso)}</span>`:''}</span></td><td class="n" data-l="Valor"><span>${brl(r.valor)}${r.valor!==r.padrao?`<br><span class="mut sm" style="white-space:normal">tabela ${brl(r.padrao)}: ${esc(r.mv)}</span>`:''}</span></td><td data-l="Situação"><span>${pill(r.st)}${r.motivo?`<br><span class="mut sm">${esc(r.motivo)}</span>`:''}</span></td></tr>`).join('')}</tbody></table></div>`;
+  put(out,`<div class="card pad pago"><div><p class="mut">Aprovado para pagar, ${curta(R.ini)} a ${curta(R.fim)}</p><p class="gr num">${brl(R.tot.ap)}</p><p class="mut">${pl(R.qAp,'diária','diárias')} de ${pl(R.pessoas.filter(p=>p.qa).length,'diarista','diaristas')}</p></div>
+    <div class="fatos">${fato('aguardando aprovação',brl(R.tot.pe),S.isDir&&R.tot.pe?' <a href="#aprovar">ver</a>':'')}${fato('acima da tabela',brl(R.upAp))}${fato('com atraso',pl(R.qLate,'diária','diárias'))}</div>
+    <div class="btns"><button type="button" class="pri" id="bXlsx">Baixar Excel</button><button type="button" id="bCopy">Copiar tabela</button></div></div>
+    <div class="chips rolar" role="group" aria-label="Ver por" style="margin-bottom:10px">${chips([['pessoa','Por diarista'],['unidade','Por unidade'],['lanc','Todas as diárias']],V,'vis','cv-')}</div>${corpo}`);
 }
 function stTxt(s){return STATUS_TXT[s]||s}
 function sheetsFor(R){
@@ -1214,53 +1154,68 @@ async function copiar(){
   try{await navigator.clipboard.writeText(t);setMsg('#rMsg','Tabela copiada. Cole no Excel.','ok')}catch(e){setMsg('#rMsg','Não consegui copiar.','err')}
 }
 
-/* ---------- configuração ---------- */
-function fillCfgForm(keepMsg){
-  const c=cfg();
-  $('#cFiliais').value=(c.filiais||[]).join('\n');$('#cOpers').value=(c.operacoes||[]).join('\n');$('#cTurnos').value=(c.turnos||[]).join('\n');
-  $('#cUsaCli').checked=c.usarCliente===true;$('#wCOpers').hidden=!$('#cUsaCli').checked;$('#cAlerta').value=c.alertaDias||8;$('#cAtraso').value=atrasoLim();$('#cAtrasoModo').value=c.atrasoModo==='bloquear'?'bloquear':'alertar';
-  S.cfgRows=(c.funcoes||[]).map(r=>({nome:r.nome,valor:r.valor||'',por:{...(r.por||{})}}));paintCfgRows();S.cfgDirty=false;if(keepMsg!==true)setMsg('#cMsg','');
+/* ---------- configurar ---------- */
+let cfgSeq=0;
+const linhaCfg=v=>({id:'u'+(++cfgSeq),v});
+function fillCfgForm(){
+  const c=cfg();S.cfgDirty=false;
+  const L={filiais:(c.filiais||[]).map(linhaCfg),turnos:(c.turnos||[]).map(linhaCfg),operacoes:(c.operacoes||[]).map(linhaCfg)};
+  const porId=p=>Object.fromEntries(L.filiais.filter(u=>p&&p[u.v]!=null).map(u=>[u.id,p[u.v]]));
+  S.cf={L,cli:c.usarCliente===true,alerta:c.alertaDias||8,atraso:atrasoLim(),modo:c.atrasoModo==='bloquear'?'bloquear':'alertar',fn:(c.funcoes||[]).map(r=>({nome:r.nome,valor:r.valor||'',por:porId(r.por)}))};
+  S.cfAb=new Set();paintCfg();
 }
-function paintCfgRows(){
-  const us=lines($('#cFiliais').value);
-  $('#cValsH').innerHTML=`<tr><th>Função</th><th class="n">Padrão (R$)</th>${us.map(u=>`<th class="n">${esc(u)}</th>`).join('')}<th></th></tr>`;
-  const num=(i,f,v,lab,ph)=>`<input type="number" min="0" step="0.01" inputmode="decimal" data-cv="${i}" data-f="${esc(f)}" value="${esc(v)}" aria-label="${esc(lab)}" placeholder="${esc(ph||'')}" style="width:82px">`;
-  $('#cVals').innerHTML=(S.cfgRows||[]).map((r,i)=>`<tr><td><input data-cv="${i}" data-f="nome" value="${esc(r.nome)}" maxlength="60" aria-label="Função" placeholder="Ex.: Separador" style="min-width:170px"></td><td class="n">${num(i,'valor',r.valor,'Valor padrão da diária')}</td>${us.map(u=>`<td class="n">${num(i,'u:'+u,(r.por||{})[u]??'',`Diária de ${r.nome||'função'} em ${u}`,r.valor||'')}</td>`).join('')}<td><button type="button" class="link" data-cvrm="${i}">Remover</button></td></tr>`).join('')||`<tr><td colspan="${us.length+3}" class="note">Nenhuma função cadastrada.</td></tr>`;
+function paintCfg(){
+  const C=S.cf;if(!C)return;
+  const lista=(k,t,um,nota)=>`<div class="card pad"><h2>${t}</h2>${nota?`<p class="mut sm" style="margin-top:4px">${nota}</p>`:''}<div class="lista">${C.L[k].map((x,i)=>`<div><input id="cl-${x.id}" data-cl="${k}|${i}" value="${esc(x.v)}" maxlength="60" aria-label="${um}"><button type="button" class="x" data-clx="${k}|${i}" aria-label="Remover ${esc(x.v||um)}">×</button></div>`).join('')}</div><button type="button" data-cla="${k}">Adicionar ${um}</button></div>`;
+  const us=C.L.filiais.filter(u=>u.v.trim());
+  put($('#fCfg'),`<div class="card pad"><h2>Valor da diária por função</h2><p class="mut sm" style="margin:4px 0 12px">O valor vale para todas as unidades. Abra "Por unidade" só quando alguma pagar diferente.</p>
+    ${C.fn.map((r,i)=>{const ex=us.filter(u=>Number(r.por[u.id])>0).length,ab=S.cfAb.has(i);return `<div class="func"><div class="l1"><input id="cn-${i}" data-cn="${i}" value="${esc(r.nome)}" maxlength="60" placeholder="Nome da função" aria-label="Função"><span class="reais"><input type="number" min="0" step="0.01" inputmode="decimal" id="cw-${i}" data-cw="${i}" value="${esc(r.valor)}" aria-label="Valor da diária de ${esc(r.nome||'função')}"></span><button type="button" class="x" data-cnx="${i}" aria-label="Remover ${esc(r.nome||'função')}">×</button></div>
+      <button type="button" class="link" style="padding:0" data-cab="${i}" aria-expanded="${ab}">Por unidade${ex?` (${pl(ex,'valor diferente','valores diferentes')})`:''}</button>${ab?`<div class="por">${us.map(u=>`<div><label for="cu-${i}-${u.id}">${esc(u.v)}</label><span class="reais"><input type="number" min="0" step="0.01" inputmode="decimal" id="cu-${i}-${u.id}" data-cu="${i}|${u.id}" value="${esc(r.por[u.id]??'')}" placeholder="${esc(r.valor)}"></span></div>`).join('')}</div>`:''}</div>`}).join('')}
+    <button type="button" id="bAddVal" style="margin-top:6px">Adicionar função</button></div>`
+  +lista('filiais','Unidades','unidade','Não mude o nome de uma unidade em uso: o acesso de cada gestor e os lançamentos antigos estão ligados ao nome.')+lista('turnos','Turnos','turno')
+  +`<div class="card pad"><h2>Regras</h2><div style="margin-top:10px">
+    <div class="regra"><label for="cAlerta">Avisar quando alguém tiver esta quantidade de diárias em 30 dias</label><input id="cAlerta" type="number" min="1" max="30" step="1" value="${esc(C.alerta)}"></div>
+    <div class="regra"><label for="cAtraso">Prazo para lançar, em dias depois da diária</label><input id="cAtraso" type="number" min="0" max="30" step="1" value="${esc(C.atraso)}"></div>
+    <div class="regra"><label for="cModo">Quando passar do prazo</label><select id="cModo"><option value="alertar"${C.modo==='alertar'?' selected':''}>Avisar a diretoria</option><option value="bloquear"${C.modo==='bloquear'?' selected':''}>Só a diretoria lança</option></select></div>
+    <div class="regra"><label for="cCliU">Pedir também o cliente em cada lançamento</label><input type="checkbox" id="cCliU" ${C.cli?'checked':''}></div></div></div>`
+  +(C.cli?lista('operacoes','Clientes','cliente'):'')
+  +`<p class="msg" id="cMsg" role="status"></p><div class="card salva" id="cSalva" ${S.cfgDirty?'':'hidden'}><b>Há mudanças não salvas</b><div class="btns"><button type="button" id="bDescCfg">Descartar</button><button type="submit" class="pri">Salvar</button></div></div>`);
 }
+const cfSujo=()=>{S.cfgDirty=true;$('#cSalva').hidden=false;setMsg('#cMsg','')};
 async function salvarCfg(ev){
-  ev.preventDefault();
-  const us=lines($('#cFiliais').value),r2=v=>Math.round((Number(v)||0)*100)/100;
-  const fs=(S.cfgRows||[]).map(r=>{const o={nome:String(r.nome||'').replace(/\s+/g,' ').trim(),valor:r2(r.valor)},por={};for(const u of us){const v=r2((r.por||{})[u]);if(v>0&&v!==o.valor)por[u]=v}if(Object.keys(por).length)o.por=por;return o}).filter(r=>r.nome);
-  const body={filiais:lines($('#cFiliais').value),operacoes:lines($('#cOpers').value),turnos:lines($('#cTurnos').value),alertaDias:Math.min(30,Math.max(1,parseInt($('#cAlerta').value)||8)),atrasoDias:Math.min(30,Math.max(0,parseInt($('#cAtraso').value)||0)),atrasoModo:$('#cAtrasoModo').value==='bloquear'?'bloquear':'alertar',usarCliente:$('#cUsaCli').checked,
-    funcoes:fs,atualizadoEm:new Date().toISOString(),atualizadoPor:S.me};
-  if(!body.filiais.length||!body.turnos.length||(body.usarCliente&&!body.operacoes.length)){setMsg('#cMsg',body.usarCliente?'Informe pelo menos uma operação, um cliente e um turno.':'Informe pelo menos uma operação e um turno.','err');return}
-  if(!fs.length){setMsg('#cMsg','Cadastre pelo menos uma função com valor.','err');return}
-  if(new Set(fs.map(f=>key(f.nome))).size!==fs.length){setMsg('#cMsg','Há funções repetidas.','err');return}
-  const semValor=fs.filter(f=>!(f.valor>0)).map(f=>f.nome);if(semValor.length){setMsg('#cMsg','Falta o valor de: '+semValor.join(', ')+'.','err');return}
-  try{await S.db.doc('cfg/main').set(body);S.cfgDirty=false;setMsg('#cMsg','Configuração salva. Vale para os próximos lançamentos; os já enviados mantêm o valor da época.','ok')}
-  catch(e){setMsg('#cMsg',e&&e.code==='invalid_argument'?'Só a diretoria pode alterar a configuração.':'Não consegui salvar. Tente de novo.','err')}
+  ev.preventDefault();const C=S.cf;
+  const r2=v=>Math.round((Number(v)||0)*100)/100,limpa=l=>lines(l.map(x=>x.v).join('\n')),err=t=>{setMsg('#cMsg',t,'err');toast(t)};
+  const fs=C.fn.map(r=>{const o={nome:String(r.nome||'').replace(/\s+/g,' ').trim(),valor:r2(r.valor)},por={};for(const u of C.L.filiais){const n=u.v.replace(/\s+/g,' ').trim(),v=r2(r.por[u.id]);if(n&&v>0&&v!==o.valor)por[n]=v}if(Object.keys(por).length)o.por=por;return o}).filter(r=>r.nome);
+  const body={filiais:limpa(C.L.filiais),operacoes:limpa(C.L.operacoes),turnos:limpa(C.L.turnos),alertaDias:Math.min(30,Math.max(1,parseInt(C.alerta)||8)),atrasoDias:Math.min(30,Math.max(0,parseInt(C.atraso)||0)),atrasoModo:C.modo,usarCliente:C.cli,funcoes:fs,atualizadoEm:new Date().toISOString(),atualizadoPor:S.me};
+  if(!body.filiais.length||!body.turnos.length||(body.usarCliente&&!body.operacoes.length)){err(body.usarCliente?'Informe pelo menos uma unidade, um cliente e um turno.':'Informe pelo menos uma unidade e um turno.');return}
+  if(!fs.length){err('Cadastre pelo menos uma função com valor.');return}
+  if(new Set(fs.map(f=>key(f.nome))).size!==fs.length){err('Há funções repetidas.');return}
+  const semValor=fs.filter(f=>!(f.valor>0)).map(f=>f.nome);if(semValor.length){err('Falta o valor de: '+semValor.join(', ')+'.');return}
+  try{await S.db.doc('cfg/main').set(body);S.cfg=body;fillCfgForm();toast('Configuração salva. Vale para os próximos lançamentos; os já enviados mantêm o valor da época.')}
+  catch(e){err(e&&(e.code==='invalid_argument'||e.code==='permission_denied')?'Só a diretoria geral pode alterar a configuração.':'Não consegui salvar. Tente de novo.')}
 }
 
 /* ---------- cadastro de diaristas ---------- */
 function readDForm(){const F=S.dform;F.nome=$('#dNome').value;F.cpf=$('#dCpf').value;F.tel=$('#dTel').value;F.funcao=$('#dFunc').value;F.pixT=$('#dPixT').value;F.pix=$('#dPix').value}
 function writeDForm(){
-  const F=S.dform,D=F.did&&S.dia.get(F.did),lock=!!(F.did&&D&&!canEditDia(D));
+  const F=S.dform;
   $('#dNome').value=F.nome||'';$('#dCpf').value=F.cpf||'';$('#dTel').value=F.tel||'';$('#dPixT').value=F.pixT||'';$('#dPix').value=F.pix||'';paintSelects();
-  for(const id of ['#dNome','#dTel','#dFunc','#dPixT','#dPix'])$(id).disabled=lock||!S.canWrite;
-  $('#dCpf').disabled=!!F.did||!S.canWrite;
-  $('#dLock').hidden=!F.did;
-  $('#dLock').textContent=!F.did?'':lock?`Cadastrado por ${pname(D.dono)}. Só quem cadastrou ou a diretoria altera.`:'O CPF não muda depois do cadastro. Se estiver errado, a diretoria exclui e cadastra de novo.';
-  $('#dTitle').textContent=F.did?'Editar diarista':'Cadastrar diarista';
-  $('#bDiaSalvar').textContent=F.did?'Salvar alterações':S.voltarLanc?'Cadastrar e voltar ao lançamento':'Cadastrar';
-  $('#bDiaSalvar').disabled=lock||!S.canWrite||S.dBusy;
-  $('#bDiaCancel').hidden=!F.did&&!S.voltarLanc;
+  $('#dCpf').disabled=!!F.did;$('#dLock').hidden=!F.did;
+  $('#dLock').textContent='O CPF não muda depois do cadastro. Se estiver errado, a diretoria exclui e cadastra de novo.';
+  $('#dTitle').textContent=F.did?'Editar diarista':'Novo diarista';
+  $('#bDiaSalvar').textContent=F.did?'Salvar':S.voltarLanc?'Cadastrar e pôr na equipe':'Cadastrar';
+  $('#bDiaSalvar').disabled=!S.canWrite||S.dBusy;
 }
 function novoDia(nome){S.dform={did:null,dono:null,nome:nome||'',cpf:'',tel:'',funcao:'',pixT:'',pix:''};writeDForm();setMsg('#dMsg','')}
+function abrirNovo(naEquipe){
+  S.voltarLanc=!!naEquipe;const n=naEquipe?$('#lNome').value.trim():'';
+  novoDia(n&&!candidatos(n).length?nice(n):'');$('#dlgDia').showModal();$(S.dform.nome?'#dCpf':'#dNome').focus();
+}
 function editarDia(did){
-  const D=S.dia.get(did);if(!D)return;const sv=sensOf(D);
+  const D=S.dia.get(did);if(!D||!canEditDia(D))return;const sv=sensOf(D);
   S.voltarLanc=false;
   S.dform={did,dono:D.dono,nome:D.nome,cpf:sv?fmtCpf(sv.cpf):D.cpfM,tel:telOf(D),funcao:D.funcao,pixT:D.pixT,pix:sv?pixFmt(D.pixT,sv.pix):D.pixM||''};
-  writeDForm();setMsg('#dMsg','');$('#fDia').scrollIntoView({behavior:'smooth',block:'start'});$('#dNome').focus();snap();
+  writeDForm();setMsg('#dMsg','');$('#dlgDia').showModal();
 }
 async function getItens(path){const s=await S.db.doc(path).get();return (s.exists&&s.data().itens)||{}}
 async function salvarDia(ev){
@@ -1293,24 +1248,21 @@ async function salvarDia(ev){
     await S.db.doc('dia/'+dono).set({itens:dia});
     S.diaDocs.set(dono,{itens:dia});rebuildDia();
     const voltar=S.voltarLanc&&!editing;S.voltarLanc=false;
-    novoDia('');
-    setMsg('#dMsg',editing?`Cadastro de ${nome} atualizado.`:`${nome} cadastrado.`,'ok');
-    if(voltar){location.hash='lancar';$('#lNome').value='';S.lastFunc=pub.funcao;paintSelects();$('#lFunc').value=pub.funcao;
-      if(!S.form.itens.some(i=>i.did===did)){readForm();S.form.itens.push({did,nome,funcao:pub.funcao,valor:null,motivo:''});paintItens()}
-      setMsg('#lMsg',`${nome} cadastrado e incluído na lista.`,'ok')}
+    $('#dlgDia').close();
+    if(voltar){addDia(did);$('#lNome').value='';S.foco=0}
+    render();toast(editing?`Cadastro de ${nome} atualizado.`:voltar?`${nome} cadastrado e na equipe.`:`${nome} cadastrado.`);
   }catch(e){
-    if(e&&e.code==='invalid_argument'){setMsg('#dMsg','Seu acesso não permite salvar este cadastro.','err')}
+    if(e&&(e.code==='invalid_argument'||e.code==='permission_denied')){setMsg('#dMsg','Seu acesso não permite salvar este cadastro.','err')}
     else if(e&&e.name==='TypeError'&&!(window.crypto&&crypto.subtle))setMsg('#dMsg','Este navegador não consegue proteger o CPF. Abra o app em outro navegador.','err');
     else setMsg('#dMsg','Não consegui salvar agora. Tente de novo em alguns segundos.','err');
-  }finally{S.dBusy=false;writeDForm();snap()}
+  }finally{S.dBusy=false;writeDForm()}
 }
 async function excluirDia(did,btn){
   const D=S.dia.get(did);if(!D||!S.isDir)return;
-  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar exclusão';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent='Excluir cadastro'}},5000);return}
+  if(!confirma(btn,'Confirmar exclusão'))return;
   try{
     const sens=await getItens('sens/'+D.dono);delete sens[did];await S.db.doc('sens/'+D.dono).set({itens:sens});
     const dia=await getItens('dia/'+D.dono);delete dia[did];await S.db.doc('dia/'+D.dono).set({itens:dia});
-    if(S.dform.did===did)novoDia('');
   }catch(e){alertMsg('Não consegui excluir o cadastro.')}
 }
 async function writeDec(did,body){
@@ -1319,14 +1271,14 @@ async function writeDec(did,body){
   await S.db.doc('bdec/'+did).set(full);S.bdec.set(did,full);
 }
 async function confirmarBloq(did){
-  const D=S.dia.get(did),U=S.dUi,out=document.getElementById('bm-'+did);
-  const err=t=>{if(out){out.textContent=t;out.className='msg err'}};
+  const D=S.dia.get(did),U=S.dUi;
+  const err=t=>setMsg('#bMsg',t,'err');
   const motivo=String(U.motivo||'').replace(/\s+/g,' ').trim().slice(0,400);
   if(!D)return;
-  const fim=()=>{S.dUi={did:null,mode:'',motivo:'',filial:''};paintDiaList(true);if(S.isDir)paintAprov()};
+  const fim=()=>{S.dUi={did:null,mode:'',motivo:'',filial:''};$('#dlgBloq').close();render()};
   try{
     if(U.mode==='bloq'){
-      if(!U.filial){err('Escolha a operação onde aconteceu.');return}
+      if(!U.filial){err('Escolha a unidade onde aconteceu.');return}
       if(motivo.length<20){err('Descreva o que aconteceu, com data e local. Pelo menos 20 caracteres.');return}
       if(S.isDir){await writeDec(did,{status:'bloqueado',tipo:'direto',nome:D.nome,filial:U.filial,motivo});fim();return}
       const its=await getItens('bloq/'+S.me),prev=its[did],now=new Date().toISOString();
@@ -1340,7 +1292,7 @@ async function confirmarBloq(did){
       await writeDec(did,{status:'liberado',tipo:U.mode==='desb'?'desbloqueado':'recusado',nome:D.nome,motivo,pedido:U.mode==='recusa'&&pd?{por:pd.por,em:pd.em,filial:pd.filial,motivo:pd.motivo}:null});
       fim();
     }
-  }catch(e){err(e&&e.code==='invalid_argument'?'Seu acesso não permite esta ação.':'Não consegui salvar. Tente de novo.')}
+  }catch(e){err(e&&(e.code==='invalid_argument'||e.code==='permission_denied')?'Seu acesso não permite esta ação.':'Não consegui salvar. Tente de novo.')}
 }
 function paintTeste(){
   const t=S.teste;
@@ -1362,217 +1314,179 @@ async function apagarTeste(btn){
 }
 async function confirmarPedido(did,btn){
   const D=S.dia.get(did),pd=pendOf(did);if(!D||!pd||!S.isDir)return;
-  if(btn.dataset.confirm!=='1'){btn.dataset.confirm='1';btn.textContent='Confirmar: bloquear em todas as operações';setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm='';btn.textContent='Confirmar bloqueio'}},6000);return}
+  if(!confirma(btn,'Confirmar: bloquear em todas as unidades'))return;
   btn.disabled=true;
-  try{await writeDec(did,{status:'bloqueado',tipo:'confirmado',nome:D.nome,filial:pd.filial||'',motivo:pd.motivo||'',pedido:{por:pd.por,em:pd.em,filial:pd.filial||'',motivo:pd.motivo||''}});paintDiaList(true);paintAprov()}
+  try{await writeDec(did,{status:'bloqueado',tipo:'confirmado',nome:D.nome,filial:pd.filial||'',motivo:pd.motivo||'',pedido:{por:pd.por,em:pd.em,filial:pd.filial||'',motivo:pd.motivo||''}});render()}
   catch(e){alertMsg('Não consegui confirmar o bloqueio. Tente de novo.');btn.disabled=false}
 }
-function paintPedidos(){
-  const box=$('#aBloq');if(!box)return;
-  const ps=[...S.dia.values()].map(D=>({D,p:pendOf(D.did)})).filter(x=>x.p).sort((a,b)=>a.p.em.localeCompare(b.p.em));
-  const h=ps.length?`<h2>Pedidos de bloqueio (${ps.length})</h2>`+ps.map(({D,p})=>`<article class="card"><div class="hd" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>${esc(D.nome)}</h3><span class="pill p-pendente">Aguarda decisão</span></div>
-    <div class="meta note">${esc(D.funcao)} · pedido por ${esc(pname(p.por))} em ${fmtD(p.em.slice(0,10))}${p.filial?' · '+esc(p.filial):''}</div>
-    <p style="margin:10px 0">${esc(p.motivo)}</p>
-    <div class="btns"><button class="bad" data-dcf="${esc(D.did)}">Confirmar bloqueio</button><button data-drc="${esc(D.did)}">Recusar pedido</button></div></article>`).join('')+'<h2 style="margin-top:24px">Lançamentos</h2>':'';
-  if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}
+function abrirBloq(did,mode){
+  const D=S.dia.get(did);if(!D)return;
+  S.dUi={did,mode,motivo:'',filial:''};const bl=mode==='bloq',us=S.isDir?cfg().filiais||[]:minhas(cfg().filiais);
+  $('#bTit').textContent=(bl?S.isDir?'Bloquear ':'Pedir bloqueio de ':mode==='desb'?'Desbloquear ':'Recusar pedido de bloqueio de ')+D.nome;
+  $('#wBFil').hidden=!bl;fillSelect($('#bFil'),us,us.includes(S.form.filial)?S.form.filial:'','Selecione');
+  $('#bMotL').textContent=bl?'O que aconteceu':'Motivo';$('#bMot').value='';$('#bMot').placeholder=bl?'Ex.: em 15/12, no turno da noite, saiu sem avisar no meio da carga':'';
+  $('#bNota').textContent=bl?'Escreva só fatos: o que aconteceu, quando e onde. O texto pode ser usado numa disputa. '+(S.isDir?'O bloqueio vale na hora, em todas as unidades.':'Até a diretoria confirmar, a pessoa ainda pode ser lançada, com alerta.'):mode==='recusa'?'O gestor que pediu vai ver este motivo.':'A pessoa volta a poder ser lançada em todas as unidades.';
+  const b=$('#bOk');b.textContent=bl?S.isDir?'Bloquear':'Enviar pedido':mode==='desb'?'Desbloquear':'Recusar pedido';b.className=bl?'bad':'pri';b.disabled=false;
+  setMsg('#bMsg','');$('#dlgBloq').showModal();$('#bMot').focus();
 }
-function paintDiaList(force){
-  const ul=$('#dList'),act=document.activeElement;
-  if(!force&&act&&act.closest&&act.closest('#dList [data-keep]'))return;
-  const q=key($('#dBusca').value),qd=onlyD($('#dBusca').value),fl=$('#dFiltro').value;
-  let rows=[...S.dia.values()].map(D=>({D,b:blockOf(D.did),p:pendOf(D.did),sv:sensOf(D)}));
-  // bloqueios de cadastros excluídos continuam valendo, mas não aparecem aqui
-  const nB=rows.filter(r=>r.b).length;
-  const nP=rows.filter(r=>r.p).length;
-  rows=rows.filter(({D,b,p,sv})=>(!fl||(fl==='bloq'?!!b:fl==='pend'?!!p:!b))&&(!q||key(D.nome).includes(q)||(qd&&(onlyD(D.cpfM).endsWith(qd)||(sv&&onlyD(sv.cpf).includes(qd)))))).sort((a,b)=>a.D.nome.localeCompare(b.D.nome));
-  $('#dCount').textContent=S.dia.size?`${S.dia.size} cadastrado${S.dia.size>1?'s':''}${nB?`, ${nB} bloqueado${nB>1?'s':''}`:''}${nP?`, ${nP} com pedido de bloqueio pendente`:''}.`:'';
-  if(!rows.length){ul.innerHTML=`<li class="empty">${S.dia.size?'Ninguém encontrado com esse filtro.':'Nenhum diarista cadastrado ainda.'}</li>`;return}
-  const fils=cfg().filiais||[];
-  ul.innerHTML=rows.slice(0,300).map(({D,b,p,sv})=>{
-    const did=D.did,U=S.dUi.did===did?S.dUi:null,hist=histOf(did);
-    const cpfS=sv?fmtCpf(sv.cpf):D.cpfM,pixS=sv?pixFmt(D.pixT,sv.pix):D.pixM;
-    const btns=[canEditDia(D)?`<button class="link" data-ded="${esc(did)}">Editar</button>`:'',
-      !b&&!p&&S.canWrite?`<button class="link" data-dbl="${esc(did)}">${S.isDir?'Bloquear':'Pedir bloqueio'}</button>`:'',
-      !b&&p&&S.isDir?`<button class="link" data-dcf="${esc(did)}">Confirmar bloqueio</button><button class="link" data-drc="${esc(did)}">Recusar pedido</button>`:'',
-      b&&S.isDir?`<button class="link" data-ddb="${esc(did)}">Desbloquear</button>`:'',
-      S.isDir?`<button class="link" data-dex="${esc(did)}">Excluir cadastro</button>`:''].join('');
-    let inl='';
-    if(U&&U.mode==='bloq')inl=`<div class="inl" data-keep>
-      <label for="bf-${esc(did)}">Operação onde aconteceu</label><select id="bf-${esc(did)}" data-bf="${esc(did)}"><option value="">Selecione</option>${fils.map(f=>`<option${f===U.filial?' selected':''}>${esc(f)}</option>`).join('')}</select>
-      <label for="bt-${esc(did)}" style="margin-top:10px">O que aconteceu</label><textarea id="bt-${esc(did)}" data-bt="${esc(did)}" maxlength="400" placeholder="Ex.: em 15/12, no turno da noite, saiu sem avisar no meio da carga">${esc(U.motivo)}</textarea>
-      <p class="note">Escreva só fatos: o que aconteceu, quando e onde. Evite opinião ou ofensa, porque o texto pode ser usado numa disputa. ${S.isDir?'O bloqueio vale na hora para todas as operações.':'O pedido vai para a diretoria. Até ela confirmar, a pessoa ainda pode ser lançada, com alerta.'}</p>
-      <div class="btns"><button class="bad" data-bok="${esc(did)}">${S.isDir?'Bloquear em todas as operações':'Enviar pedido de bloqueio'}</button><button data-bcx="1">Cancelar</button></div><div class="msg" id="bm-${esc(did)}"></div></div>`;
-    if(U&&(U.mode==='desb'||U.mode==='recusa'))inl=`<div class="inl" data-keep>
-      <label for="bt-${esc(did)}">${U.mode==='desb'?'Motivo do desbloqueio':'Motivo da recusa do pedido'}</label><textarea id="bt-${esc(did)}" data-bt="${esc(did)}" maxlength="400">${esc(U.motivo)}</textarea>
-      <div class="btns"><button class="pri" data-bok="${esc(did)}">${U.mode==='desb'?'Confirmar desbloqueio':'Recusar pedido'}</button><button data-bcx="1">Cancelar</button></div><div class="msg" id="bm-${esc(did)}"></div></div>`;
-    return `<li><div class="hd"><strong>${esc(D.nome)}</strong><span class="pill ${b?'p-bloq':p?'p-pendente':'p-ativo'}">${b?'Bloqueado':p?'Bloqueio pendente':'Liberado'}</span></div>
-      <div class="meta">${esc(D.funcao)} · ${esc(telOf(D))}</div>
-      <div class="meta">CPF ${esc(cpfS)} · PIX ${esc(D.pixT)}: ${esc(pixS)}</div>
-      <div class="note">Cadastrado por ${esc(pname(D.dono))} em ${fmtD((D.criadoEm||'').slice(0,10))}</div>
-      ${S.isDir&&S.diaDup.has(did)?'<div class="warnline">Este CPF foi cadastrado por mais de um gestor. Confira a chave PIX antes de pagar.</div>':''}
-      ${b?`<div class="warnline">Bloqueado em ${fmtD(b.em.slice(0,10))}${b.por!==b.conf?`, pedido de ${esc(pname(b.por))} confirmado por ${esc(pname(b.conf))}`:` por ${esc(pname(b.conf))}`}${b.filial?' · '+esc(b.filial):''}: ${esc(b.motivo)}</div>`:''}
-      ${!b&&p?`<div class="warnline">Pedido de bloqueio de ${esc(pname(p.por))} em ${fmtD(p.em.slice(0,10))}${p.filial?' · '+esc(p.filial):''}, aguardando a diretoria: ${esc(p.motivo)}</div>`:''}
-      ${btns?`<div class="btns">${btns}</div>`:''}${inl}
-      ${hist.length?`<details><summary>Histórico de bloqueios (${hist.length})</summary><ul class="list">${hist.map(h=>`<li class="note">${fmtD(h.em.slice(0,10))} · ${h.t} por ${esc(pname(h.por))}${h.filial?' · '+esc(h.filial):''}: ${esc(h.motivo)}</li>`).join('')}</ul></details>`:''}
-    </li>`;
-  }).join('');
-  if(U_focus){const e=document.getElementById(U_focus);U_focus=null;if(e)e.focus()}
+function paintDiaList(){
+  const raw=$('#dBusca').value,q=key(raw),qd=onlyD(raw),fl=S.dFil;
+  const all=[...S.dia.values()].map(D=>({D,b:blockOf(D.did),p:pendOf(D.did),sv:sensOf(D)}));
+  const G={todos:()=>true,ativo:r=>!r.b,pend:r=>!!r.p,bloq:r=>!!r.b},n=k=>all.filter(G[k]).length;
+  put($('#cDFil'),chips([['todos',`Todos <small>${all.length}</small>`],['ativo',`Liberados <small>${n('ativo')}</small>`],['pend',`Bloqueio em análise <small>${n('pend')}</small>`],['bloq',`Bloqueados <small>${n('bloq')}</small>`]],fl,'dfil','df-'));
+  const rows=all.filter(r=>G[fl](r)&&(!raw.trim()||(q&&key(r.D.nome).includes(q))||(qd&&(onlyD(r.D.cpfM).endsWith(qd)||(r.sv&&onlyD(r.sv.cpf).includes(qd)))))).sort((a,b)=>a.D.nome.localeCompare(b.D.nome));
+  if(!rows.length){put($('#dList'),`<div class="vazio">${!S.db?'Carregando…':all.length?'Ninguém encontrado.':'<b>Nenhum diarista cadastrado</b>Comece por Novo diarista.'}</div>`);return}
+  put($('#dList'),rows.slice(0,300).map(({D,b,p,sv})=>{
+    const did=D.did,e=esc(did),ab=S.aberto.has(did),hist=ab?histOf(did):[];
+    return `<div class="lin"><button type="button" class="cab" id="dl-${e}" data-abre="${e}" aria-expanded="${ab}"><span><b>${esc(D.nome)}</b><span class="mut sm">${esc(D.funcao)} · ${esc(telOf(D))}</span></span><span class="dir">${b?'<span class="pill p-bloq">Bloqueado</span>':p?'<span class="pill p-pendente">Bloqueio em análise</span>':''}</span>${SETA}</button>
+    ${ab?`<div class="cor"><p>CPF ${esc(sv?fmtCpf(sv.cpf):D.cpfM)} · PIX ${esc(D.pixT)}: ${esc(sv?pixFmt(D.pixT,sv.pix):D.pixM)}</p><p class="mut sm">Cadastrado por ${esc(pname(D.dono))} em ${fmtD((D.criadoEm||'').slice(0,10))}</p>
+      ${S.isDir&&S.diaDup.has(did)?'<p class="aviso">Este CPF foi cadastrado por mais de um gestor. Confira a chave PIX antes de pagar.</p>':''}
+      ${hist.length?`<div style="margin-top:8px">${hist.map(h=>`<p class="aviso">${fmtD(h.em.slice(0,10))}: ${h.t} por ${esc(pname(h.por))}${h.filial?' · '+esc(h.filial):''}. ${esc(h.motivo)}</p>`).join('')}</div>`:''}
+      <div class="btns" style="margin-top:10px">${canEditDia(D)?`<button type="button" data-ded="${e}">Editar</button>`:''}${!b&&!p&&S.canWrite?`<button type="button" data-dbl="${e}">${S.isDir?'Bloquear':'Pedir bloqueio'}</button>`:''}${!b&&p&&S.isDir?`<button type="button" class="bad" data-dcf="${e}">Bloquear</button><button type="button" data-drc="${e}">Recusar pedido</button>`:''}${b&&S.isDir?`<button type="button" data-ddb="${e}">Desbloquear</button>`:''}${S.isDir?`<button type="button" class="link bad" data-dex="${e}">Excluir cadastro</button>`:''}</div></div>`:''}</div>`;
+  }).join(''));
 }
-let U_focus=null;
-function paintDiaLabels(){
-  const m=new Map();
-  for(const D of S.dia.values())m.set(`${D.nome} · CPF ${D.cpfM}`,D.did);
-  S.diaLabel=m;
-}
-const AC={items:[],sel:-1};
-function sugest(){
-  const inp=$('#lNome'),ul=$('#lSug'),q=key(inp.value);
-  if(!q||document.activeElement!==inp){fecharSug();return}
-  const ws=q.split(' ');
-  const items=[...S.dia.values()].filter(D=>{const k=D.k||key(D.nome);return ws.every(w=>k.split(' ').some(p=>p.startsWith(w)))||k.includes(q)})
-    .map(D=>({D,b:blockOf(D.did),p:pendOf(D.did)})).sort((a,b)=>(!!a.b-!!b.b)||(key(a.D.nome).startsWith(q)?0:1)-(key(b.D.nome).startsWith(q)?0:1)||a.D.nome.localeCompare(b.D.nome)).slice(0,8);
-  AC.items=items;AC.sel=items.length?0:-1;
-  if(!items.length){ul.innerHTML=`<li role="option" aria-disabled="true" data-novo="1">Ninguém com esse nome no cadastro.<small>Toque para cadastrar ${esc(nice(inp.value))}</small></li>`;ul.hidden=false;inp.setAttribute('aria-expanded','true');return}
-  ul.innerHTML=items.map((x,i)=>`<li role="option" id="sg-${i}" data-sg="${i}" aria-selected="${i===AC.sel}" class="${x.b?'blk':''}">${esc(x.D.nome)}<small>${esc(x.D.funcao)} · CPF ${esc(x.D.cpfM)}${x.b?' · Bloqueado':x.p?' · Bloqueio pendente':''}</small></li>`).join('');
-  ul.hidden=false;inp.setAttribute('aria-expanded','true');
-}
-function fecharSug(){const ul=$('#lSug');ul.hidden=true;ul.innerHTML='';AC.items=[];AC.sel=-1;$('#lNome').setAttribute('aria-expanded','false')}
-function escolherSug(i){
-  const x=AC.items[i];if(!x)return;
-  $('#lNome').value=`${x.D.nome} · CPF ${x.D.cpfM}`;fecharSug();syncFuncFromNome();addNome();
-}
-function moverSug(d){if(!AC.items.length)return;AC.sel=(AC.sel+d+AC.items.length)%AC.items.length;document.querySelectorAll('#lSug [data-sg]').forEach(li=>li.setAttribute('aria-selected',String(+li.dataset.sg===AC.sel)));document.getElementById('sg-'+AC.sel)?.scrollIntoView({block:'nearest'})}
 
-/* ---------- render ---------- */
-function render(){paintTeste();
-  paintSelects();
-  if(S.tab==='lancar'){if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('#lItens'))paintItens();paintRecent()}
+/* ---------- desenho geral ---------- */
+function render(){
+  paintTeste();paintSelects();
+  if(S.tab==='lancar'){if(document.activeElement&&document.activeElement.closest('#lItens'))resumoEquipe();else paintLancar();paintRecent()}
   if(S.isDir)paintAprov();
-  paintDiaLabels();
-  if(S.tab==='diaristas'){paintDiaList();if(S.dform.did&&!S.dia.has(S.dform.did))novoDia('')}
-  if(S.cfgReady&&!S.cfg)showBanner('cfg',S.isDir?'Antes do primeiro lançamento, preencha a aba Configurar com operações, turnos e o valor da diária.':'A diretoria ainda não configurou operações, turnos e valores. Os lançamentos ficam liberados depois disso.');
+  if(S.tab==='diaristas')paintDiaList();
+  if(S.tab==='manual')renderManual();
+  if(S.cfgReady&&!S.cfg)showBanner('cfg',S.podeCfg?'Antes do primeiro lançamento, preencha Configurar com unidades, turnos e o valor da diária.':'A diretoria ainda não configurou unidades, turnos e valores. Os lançamentos ficam liberados depois disso.');
   else hideBanner('cfg');
 }
 
 /* ---------- eventos ---------- */
-$('#fLanc').addEventListener('submit',salvar);
-$('#bAdd').addEventListener('click',addNome);
-$('#bLoteAbre').addEventListener('click',()=>{const p=$('#pLote');p.hidden=!p.hidden;$('#bLoteAbre').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)$('#lLote').focus()});
-$('#bLote').addEventListener('click',addLote);
-$('#rOut').addEventListener('click',e=>{const a=e.target.closest('[data-opgo]');if(!a)return;e.preventDefault();const d=document.getElementById('op-'+a.dataset.opgo);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
-$('#fLanc').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();fecharSug();if(document.activeElement===$('#lLote')){addLote();return}$('#bSalvar').click()}});
-$('#lNome').addEventListener('keydown',e=>{
-  const open=!$('#lSug').hidden&&AC.items.length;
-  if(e.key==='ArrowDown'&&open){e.preventDefault();moverSug(1)}
-  else if(e.key==='ArrowUp'&&open){e.preventDefault();moverSug(-1)}
-  else if(e.key==='Escape'){fecharSug()}
-  else if(e.key==='Enter'){e.preventDefault();if(open&&AC.sel>=0)escolherSug(AC.sel);else{fecharSug();addNome()}}
+const ao=(sel,ev,fn)=>$(sel).addEventListener(ev,fn);
+const noBotao=(sel,fn)=>ao(sel,'click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)fn(b,b.dataset)});
+ao('#fLanc','submit',salvar);
+ao('#fLanc','keydown',e=>{if(e.key!=='Enter')return;
+  if(e.ctrlKey||e.metaKey){e.preventDefault();if(e.target.id==='lLote')addLote();else $('#bSalvar').click()}
+  else if(e.target.tagName==='INPUT')e.preventDefault()}); // Enter num campo não envia sem querer
+noBotao('#cDia',(b,d)=>{if(d.dia==='outra'){S.outra=true;paintLancar();$('#lData').focus()}else{S.outra=false;setData(d.dia);paintLancar()}});
+ao('#cDia','change',e=>{if(e.target.id==='lData'){setData(e.target.value);paintLancar()}});
+noBotao('#cUni',(b,d)=>{S.form.filial=d.uni;try{localStorage.setItem('taff_dia_unid',d.uni)}catch(e){}paintLancar()});
+noBotao('#cTur',(b,d)=>{S.form.turno=d.tur;paintLancar()});
+noBotao('#cCli',(b,d)=>{S.form.operacao=d.cli;paintLancar()});
+ao('#pRep','click',e=>{if(e.target.closest('#bRep'))repetir()});
+ao('#lNome','input',()=>{S.foco=0;paintPessoas()});
+ao('#lNome','keydown',e=>{
+  const q=key($('#lNome').value),n=S.vis.length;
+  if(q&&n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();S.foco=(S.foco+(e.key==='ArrowDown'?1:n-1))%n;paintPessoas();document.querySelector('.pess .foco')?.scrollIntoView({block:'nearest'})}
+  else if(q&&e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){
+    if(!n){abrirNovo(true);return}
+    const did=S.vis[S.foco],D=S.dia.get(did);
+    if(!did)toast('Esta pessoa está bloqueada. Só a diretoria desbloqueia.');
+    else if(addDia(did)){toast(D.nome+' entrou na equipe.');$('#lNome').value='';S.foco=0;paintLancar()}
+    else toast(D.nome+' já está na equipe.');
+  }
 });
-$('#lNome').addEventListener('input',sugest);
-$('#lNome').addEventListener('focus',sugest);
-$('#lNome').addEventListener('blur',()=>setTimeout(fecharSug,200));
-$('#lSug').addEventListener('mousedown',e=>e.preventDefault());
-$('#lSug').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.sg!=null)escolherSug(+li.dataset.sg);else if(li.dataset.novo){fecharSug();$('#bNovoDia').click()}});
-$('#lNome').addEventListener('change',syncFuncFromNome);
-$('#bNovoDia').addEventListener('click',()=>{const raw=$('#lNome').value.trim();const r=raw?findDia(raw):{};S.voltarLanc=true;novoDia(r.none?nice(raw):'');location.hash='diaristas';setTimeout(()=>{writeDForm();$('#dNome').focus()},0)});
-$('#fDia').addEventListener('submit',salvarDia);
-$('#fDia').addEventListener('input',()=>{readDForm();snap()});
-$('#dPixT').addEventListener('change',()=>{readDForm();if(S.dform.pixT==='CPF'&&!S.dform.pix&&!S.dform.did&&cpfOk(S.dform.cpf)){S.dform.pix=fmtCpf(S.dform.cpf);$('#dPix').value=S.dform.pix}if(S.dform.pixT==='Celular'&&!S.dform.pix&&S.dform.tel){S.dform.pix=S.dform.tel;$('#dPix').value=S.dform.pix}});
-$('#dCpf').addEventListener('blur',()=>{const c=onlyD($('#dCpf').value);if(c.length===11){$('#dCpf').value=fmtCpf(c);readDForm()}});
-$('#dTel').addEventListener('blur',()=>{$('#dTel').value=fmtTel($('#dTel').value);readDForm()});
-$('#bDiaCancel').addEventListener('click',()=>{const v=S.voltarLanc;S.voltarLanc=false;novoDia('');if(v)location.hash='lancar'});
-$('#dBusca').addEventListener('input',()=>paintDiaList(true));
-$('#dFiltro').addEventListener('change',()=>paintDiaList(true));
-$('#aBloq').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.dcf)confirmarPedido(b.dataset.dcf,b);
-  else if(b.dataset.drc){const did=b.dataset.drc;S.dUi={did,mode:'recusa',motivo:'',filial:''};U_focus='bt-'+did;$('#dBusca').value='';$('#dFiltro').value='pend';location.hash='diaristas';setTimeout(()=>{paintDiaList(true);document.getElementById('bt-'+did)?.scrollIntoView({block:'center'})},0)}
+noBotao('#pList',(b,d)=>{if(d.did){tocarDia(d.did);if($('#lNome').value){$('#lNome').value='';paintPessoas()}}else if('todos' in d&&!key($('#lNome').value)){S.todos=!S.todos;paintPessoas()}else if('novo' in d)abrirNovo(true)});
+ao('#bNovoDia','click',()=>abrirNovo(true));ao('#bNovo2','click',()=>abrirNovo(false));
+ao('#bLoteAbre','click',()=>abreLote($('#pLote').hidden));ao('#bLoteFecha','click',()=>abreLote(false));ao('#bLote','click',addLote);
+ao('#lObs','input',readForm);
+ao('#lItens','input',e=>{
+  const t=e.target,it=S.form.itens[+(t.dataset.iv??t.dataset.im??-1)];if(!it)return;
+  if(t.dataset.iv!=null){it.valor=t.value===''?null:Number(t.value);document.getElementById('im-'+t.dataset.iv).hidden=efetivo(it)===valorFuncao(it.funcao);resumoEquipe()}
+  else it.motivo=t.value;
+  setMsg('#lMsg','');
 });
-$('#dList').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.dcf){confirmarPedido(b.dataset.dcf,b);return}
-  if(b.dataset.drc){S.dUi={did:b.dataset.drc,mode:'recusa',motivo:'',filial:''};U_focus='bt-'+b.dataset.drc;paintDiaList(true);return}
-  if(b.dataset.ded)editarDia(b.dataset.ded);
-  else if(b.dataset.dbl){S.dUi={did:b.dataset.dbl,mode:'bloq',motivo:'',filial:S.form.filial||''};U_focus='bf-'+b.dataset.dbl;paintDiaList(true)}
-  else if(b.dataset.ddb){S.dUi={did:b.dataset.ddb,mode:'desb',motivo:'',filial:''};U_focus='bt-'+b.dataset.ddb;paintDiaList(true)}
-  else if(b.dataset.dex)excluirDia(b.dataset.dex,b);
-  else if(b.dataset.bcx){S.dUi={did:null,mode:'',motivo:'',filial:''};paintDiaList(true)}
-  else if(b.dataset.bok){b.disabled=true;confirmarBloq(b.dataset.bok).finally(()=>{if(b.isConnected)b.disabled=false})}
+ao('#lItens','change',e=>{const t=e.target;if(t.dataset.if!=null){const it=S.form.itens[+t.dataset.if];it.funcao=t.value;it.valor=null;it.motivo='';paintItens()}});
+noBotao('#lItens',(b,d)=>{if(d.rm!=null){S.form.itens.splice(+d.rm,1);paintLancar()}});
+ao('#bCancel','click',()=>{S.form=formVazio({filial:S.form.filial});S.outra=false;writeForm();setMsg('#lMsg','');paintLancar()});
+ao('#bConferir','click',()=>$('#equipe').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
+new IntersectionObserver(es=>{S.verEquipe=es[0].isIntersecting;resumoEquipe()},{rootMargin:'0px 0px -140px 0px'}).observe($('#equipe'));
+ao('#soMeus','change',paintRecent);
+noBotao('#cRec',(b,d)=>{S.recF=d.rec;S.recMax=8;paintRecent()});
+noBotao('#recent',(b,d)=>{
+  const [m,id]=(d.ed||d.del||d.reab||'').split('|');
+  if(d.abre){abreFecha(S.aberto,d.abre);paintRecent()}else if('mais' in d){S.recMax=(S.recMax||8)+20;paintRecent()}
+  else if(d.ed)editar(m,id);else if(d.del)excluir(m,id,b);else if(d.reab)reabrir(m,id,b);
 });
-$('#dList').addEventListener('input',e=>{const t=e.target;if(t.dataset.bt)S.dUi.motivo=t.value});
-$('#dList').addEventListener('change',e=>{const t=e.target;if(t.dataset.bf)S.dUi.filial=t.value});
-for(const id of ['#lData','#lFilial','#lOper','#lTurno'])$(id).addEventListener('change',()=>{readForm();if(S.form.data){subscribeMonth(S.form.data.slice(0,7));subscribeMonth(monthAdd(S.form.data.slice(0,7),-1))}paintItens();snap()});
-$('#lFunc').addEventListener('change',()=>{S.lastFunc=$('#lFunc').value});
-$('#lObs').addEventListener('input',()=>{readForm();snap()});
-$('#lItens').addEventListener('input',e=>{
-  const v=e.target.closest('[data-iv]'),m=e.target.closest('[data-im]');
-  if(v){const i=+v.dataset.iv,it=S.form.itens[i];if(!it)return;it.valor=v.value===''?null:Number(v.value);const dif=efetivo(it)!==valorFuncao(it.funcao);const box=document.getElementById('im-'+i);if(box)box.hidden=!dif;$('#lTot').textContent=brl(S.form.itens.reduce((a,b)=>a+efetivo(b),0));snap()}
-  if(m){const it=S.form.itens[+m.dataset.im];if(it){it.motivo=m.value;snap()}}
+ao('#aFilial','change',paintAprov);
+ao('#aList','change',e=>{const c=e.target.dataset.ck;if(!c)return;const [id,i]=c.split('|'),ui=uiDe(id),n=+i;ui.off=e.target.checked?ui.off.filter(x=>x!==n):[...ui.off,n];paintAprov()});
+ao('#aList','input',e=>{const id=e.target.dataset.mt;if(id)uiDe(id).motivo=e.target.value});
+noBotao('#aList',(b,d)=>{
+  if(b.id==='bAprovTodos')aprovarTodos(b);
+  else if(d.ir)location.hash=d.ir;
+  else if(d.ver){uiDe(d.ver).ver=b.getAttribute('aria-expanded')!=='true';paintAprov()}
+  else if(d.rej){uiDe(d.rej).rej=true;paintAprov();document.getElementById('mt-'+d.rej)?.focus()}
+  else if(d.volta){uiDe(d.volta).rej=false;paintAprov()}
+  else if(d.dcf)confirmarPedido(d.dcf,b);else if(d.drc)abrirBloq(d.drc,'recusa');
+  else if(d.ok||d.no){const [m,id]=(d.ok||d.no).split('|');b.disabled=true;decidir(m,id,!!d.no).finally(()=>{if(b.isConnected)b.disabled=false})}
 });
-$('#lItens').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.form.itens.splice(+b.dataset.rm,1);paintItens();snap()}});
-$('#bCancel').addEventListener('click',()=>{S.form={id:null,mesOrig:null,data:today(),filial:S.form.filial,operacao:S.form.operacao,turno:S.form.turno,itens:[],obs:''};writeForm();paintItens();setMsg('#lMsg','');snap()});
-$('#soMeus').addEventListener('change',paintRecent);
-$('#recent').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const [m,id]=(b.dataset.ed||b.dataset.del||b.dataset.reab||'').split('|');
-  if(b.dataset.ed)editar(m,id);else if(b.dataset.del)excluir(m,id,b);else if(b.dataset.reab)reabrir(m,id,b);
+noBotao('#cPer',(b,d)=>{setPeriodo(d.per);if(d.per!=='datas')gerar();else $('#rIni').focus()});
+for(const id of ['#rIni','#rFim','#rFilial','#rOper','#rTurno'])ao(id,'change',gerar);
+noBotao('#rOut',(b,d)=>{
+  if(b.id==='bXlsx')exportar();else if(b.id==='bCopy')copiar();
+  else if(d.vis){S.repV=d.vis;paintRep()}else if(d.abre){abreFecha(S.aberto,d.abre);paintRep()}
+  else if(d.pix){const D=S.dia.get(d.pix),sv=sensOf(D);if(sv)navigator.clipboard.writeText(sv.pix).then(()=>toast('PIX de '+D.nome+' copiado.'),()=>toast('Não consegui copiar.'))}
 });
-$('#aFilial').addEventListener('change',paintAprov);
-$('#aBulk').addEventListener('click',e=>{const b=e.target.closest('#bAprovTodos');if(b)aprovarTodos(b)});
-$('#aList').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;const [id,i]=c.dataset.ck.split('|');const ui=S.apUi[id]||(S.apUi[id]={off:[],motivo:''});const n=+i;ui.off=c.checked?ui.off.filter(x=>x!==n):[...ui.off,n];paintAprov()});
-$('#aList').addEventListener('input',e=>{const c=e.target.closest('[data-mt]');if(!c)return;const ui=S.apUi[c.dataset.mt]||(S.apUi[c.dataset.mt]={off:[],motivo:''});ui.motivo=c.value});
-$('#aList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.ok||b.dataset.no;if(!v)return;const [m,id]=v.split('|');b.disabled=true;decidir(m,id,!!b.dataset.no).finally(()=>{if(b.isConnected)b.disabled=false})});
-$('#bGerar').addEventListener('click',gerar);
-$('#bXlsx').addEventListener('click',exportar);
-$('#bCopy').addEventListener('click',copiar);
-$('#fCfg').addEventListener('submit',salvarCfg);
-$('#cUsaCli').addEventListener('change',()=>{S.cfgDirty=true;$('#wCOpers').hidden=!$('#cUsaCli').checked});
-$('#bApagaTeste').addEventListener('click',e=>apagarTeste(e.currentTarget));
-$('#fCfg').addEventListener('input',e=>{S.cfgDirty=true;const c=e.target;if(c.dataset.cv!=null){const r=S.cfgRows[+c.dataset.cv],f=c.dataset.f;if(f.startsWith('u:'))(r.por||(r.por={}))[f.slice(2)]=c.value;else{r[f]=c.value;if(f==='valor')document.querySelectorAll(`#cVals [data-cv="${c.dataset.cv}"][data-f^="u:"]`).forEach(x=>x.placeholder=c.value)}}else if(c.id==='cFiliais')paintCfgRows()});
+ao('#dBusca','input',paintDiaList);
+noBotao('#cDFil',(b,d)=>{S.dFil=d.dfil;paintDiaList()});
+noBotao('#dList',(b,d)=>{
+  if(d.abre){abreFecha(S.aberto,d.abre);paintDiaList()}
+  else if(d.ded)editarDia(d.ded);else if(d.dbl)abrirBloq(d.dbl,'bloq');else if(d.ddb)abrirBloq(d.ddb,'desb');
+  else if(d.drc)abrirBloq(d.drc,'recusa');else if(d.dcf)confirmarPedido(d.dcf,b);else if(d.dex)excluirDia(d.dex,b);
+});
+document.querySelectorAll('[data-fecha]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+ao('#fDia','submit',salvarDia);ao('#fDia','input',readDForm);
+ao('#dPixT','change',()=>{readDForm();const F=S.dform;if(F.pixT==='CPF'&&!F.pix&&!F.did&&cpfOk(F.cpf)){F.pix=fmtCpf(F.cpf);$('#dPix').value=F.pix}if(F.pixT==='Celular'&&!F.pix&&F.tel){F.pix=F.tel;$('#dPix').value=F.pix}});
+ao('#dCpf','blur',()=>{const c=onlyD($('#dCpf').value);if(c.length===11){$('#dCpf').value=fmtCpf(c);readDForm()}});
+ao('#dTel','blur',()=>{$('#dTel').value=fmtTel($('#dTel').value);readDForm()});
+ao('#fBloq','submit',e=>{e.preventDefault();S.dUi.motivo=$('#bMot').value;S.dUi.filial=$('#bFil').value;const b=$('#bOk');b.disabled=true;confirmarBloq(S.dUi.did).finally(()=>{b.disabled=false})});
+ao('#fCfg','submit',salvarCfg);
+ao('#fCfg','input',e=>{
+  const t=e.target,d=t.dataset,C=S.cf;
+  if(d.cl){const [k,i]=d.cl.split('|');C.L[k][+i].v=t.value}
+  else if(d.cn!=null)C.fn[+d.cn].nome=t.value;else if(d.cw!=null)C.fn[+d.cw].valor=t.value;
+  else if(d.cu){const [i,u]=d.cu.split('|');C.fn[+i].por[u]=t.value}
+  else if(t.id==='cAlerta')C.alerta=t.value;else if(t.id==='cAtraso')C.atraso=t.value;else if(t.id==='cModo')C.modo=t.value;
+  else if(t.id==='cCliU'){C.cli=t.checked;S.cfgDirty=true;paintCfg()}
+  cfSujo();
+});
+noBotao('#fCfg',(b,d)=>{
+  const C=S.cf;let foco='';
+  if(b.id==='bDescCfg'){fillCfgForm();return}
+  if(d.cab!=null){abreFecha(S.cfAb,+d.cab);paintCfg();return}
+  if(d.cla){const n=linhaCfg('');C.L[d.cla].push(n);foco='cl-'+n.id}
+  else if(d.clx){const [k,i]=d.clx.split('|');C.L[k].splice(+i,1)}
+  else if(d.cnx!=null){C.fn.splice(+d.cnx,1);S.cfAb=new Set()}
+  else if(b.id==='bAddVal'){C.fn.push({nome:'',valor:'',por:{}});foco='cn-'+(C.fn.length-1)}
+  else return;
+  S.cfgDirty=true;paintCfg();cfSujo();if(foco)document.getElementById(foco)?.focus();
+});
+ao('#bApagaTeste','click',e=>apagarTeste(e.currentTarget));
 
-$('#cVals').addEventListener('click',e=>{const b=e.target.closest('[data-cvrm]');if(b){S.cfgRows.splice(+b.dataset.cvrm,1);S.cfgDirty=true;paintCfgRows()}});
-$('#bAddVal').addEventListener('click',()=>{(S.cfgRows||(S.cfgRows=[])).push({nome:'',valor:'',por:{}});S.cfgDirty=true;paintCfgRows();document.querySelector(`#cVals [data-cv="${S.cfgRows.length-1}"]`)?.focus()});
-$('#bDescCfg').addEventListener('click',()=>fillCfgForm());
-
-/* ---------- hot reload state ---------- */
-function snap(){}
-const hot=window.claude&&window.claude.hot;
-if(hot)hot.snapshot(()=>({form:S.form,tab:S.tab,dform:S.dform,voltarLanc:S.voltarLanc}));
-
-/* ---------- boot ---------- */
-function boot(d){
-  if(d&&d.form&&Array.isArray(d.form.itens))S.form={...S.form,...d.form};
-  if(d&&d.dform)S.dform={...S.dform,...d.dform};if(d&&d.voltarLanc)S.voltarLanc=true;
-  $('#rIni').value=today().slice(0,8)+'01';$('#rFim').value=today();
-  writeForm();writeDForm();setTab(location.hash.slice(1)||(d&&d.tab)||'lancar');
-  start();
-}
+/* ---------- partida ---------- */
 async function start(){
-  if(!window.claude||!window.claude.use){$('#who').textContent='Não consegui carregar. Recarregue a página.';return}
+  setPeriodo('mes');writeForm();
   loadTimer=setTimeout(()=>showBanner('load','Os dados ainda não carregaram. Verifique a conexão.'),10000);
   const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   S.db=db;S.user=user;
-  if(!db){clearTimeout(loadTimer);$('#who').textContent='Entre pelo portal para usar.';showBanner('load','Sem acesso ao banco de dados nesta visualização.');return}
-  try{S.me=user?await user.id():null}catch(e){}
-  try{S.isDir=user?!!(await user.canEdit()):false}catch(e){}
-  try{const w=user?await user.can('data.write'):null;S.canWrite=w!==false}catch(e){}
-  try{S.unid=user&&user.unidades?await user.unidades():null}catch(e){S.unid=null}
-  try{S.podeCfg=user&&user.podeConfigurar?!!(await user.podeConfigurar()):S.isDir}catch(e){S.podeCfg=S.isDir}
-  $('#navAprov').hidden=!S.isDir;$('#navCfg').hidden=!S.podeCfg;
-  try{const me=user?await user.me():null;$('#who').innerHTML=`${esc(me&&me.name||'Você')} · <b>${S.isDir?'Diretoria':S.canWrite?'Gestor':'Somente leitura'}</b>${S.unid?' · '+esc(S.unid.join(', ')):''}`}catch(e){$('#who').textContent=S.isDir?'Diretoria':'Gestor'}
+  try{S.me=await user.id()}catch(e){}
+  try{S.isDir=!!(await user.canEdit())}catch(e){}
+  try{S.canWrite=(await user.can('data.write'))!==false}catch(e){}
+  try{S.unid=await user.unidades()}catch(e){S.unid=null}
+  try{S.podeCfg=!!(await user.podeConfigurar())}catch(e){S.podeCfg=S.isDir}
+  $('#navAprov').hidden=!S.isDir;$('#navCfg').hidden=!S.podeCfg;if(S.podeCfg)$('#navAju').classList.remove('dir1');
+  try{const u=localStorage.getItem('taff_dia_unid');if(u)S.unidGuardada=u}catch(e){}
+  try{const me=await user.me();$('#who').innerHTML=`${esc(me&&me.name||'Você')} · <b>${S.isDir?'Diretoria':S.canWrite?'Gestor':'Somente leitura'}</b>${S.unid?' · '+esc(S.unid.join(', ')):''}`}catch(e){$('#who').textContent=S.isDir?'Diretoria':'Gestor'}
   db.doc('teste/info').onSnapshot(s=>{S.teste=s.exists?s.data():null;if(S.teste)for(const [k,v] of Object.entries(S.teste.nomes||{}))if(k.startsWith('teste-'))S.names[k]=String(v);paintTeste();render()},e=>{});
-  db.doc('cfg/main').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;S.cfg=s.exists?s.data():null;S.cfgReady=true;if(S.tab==='config'&&!S.cfgDirty)fillCfgForm(true);render()},e=>{S.cfgReady=true;render()});
-  db.collection('dia').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;S.diaDocs=new Map(s.docs.map(d=>[d.id,d.data()]));rebuildDia();render();resolveNames();if(S.dform.did)writeDForm()},e=>showBanner('dia','Não consegui carregar o cadastro de diaristas.'));
+  db.doc('cfg/main').onSnapshot(s=>{S.cfg=s.exists?s.data():null;S.cfgReady=true;
+    if(S.unidGuardada){if(!S.form.filial&&minhas(cfg().filiais).includes(S.unidGuardada))S.form.filial=S.unidGuardada;S.unidGuardada=''}
+    if(S.tab==='config'&&!S.cfgDirty&&!(document.activeElement&&document.activeElement.closest('#fCfg')))fillCfgForm();render()},e=>{S.cfgReady=true;render()});
+  db.collection('dia').onSnapshot(s=>{S.diaDocs=new Map(s.docs.map(d=>[d.id,d.data()]));rebuildDia();render();resolveNames()},e=>showBanner('dia','Não consegui carregar o cadastro de diaristas.'));
   if(S.isDir)db.collection('sens').onSnapshot(s=>{S.sens=new Map(s.docs.map(d=>[d.id,d.data().itens||{}]));render()},e=>{});
   else if(S.me)db.doc('sens/'+S.me).onSnapshot(s=>{S.sens=new Map(s.exists?[[S.me,s.data().itens||{}]]:[]);render()},e=>{});
   db.collection('bloq').onSnapshot(s=>{S.bloq=new Map(s.docs.map(d=>[d.id,d.data().itens||{}]));render();resolveNames()},e=>{});
   db.collection('bdec').onSnapshot(s=>{S.bdec=new Map(s.docs.map(d=>[d.id,d.data()]));render();resolveNames()},e=>{});
-  const m0=today().slice(0,7);subscribeMonth(m0);subscribeMonth(monthAdd(m0,-1));
-  if(S.form.data){subscribeMonth(S.form.data.slice(0,7))}
-  setTab(S.tab);
+  setData(S.form.data);
+  setTab(location.hash.slice(1)||(S.isDir?'aprovar':'lancar'));
   window.claude.use('downloads').then(dl=>{S.dl=dl}).catch(()=>{});
 }
-if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+start();
 }
 </script>
 </body>
