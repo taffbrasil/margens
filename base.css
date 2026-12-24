@@ -1,0 +1,31 @@
+/* Base visual do portal: letra dos títulos, cabeçalho compacto no celular e a caixa "Como calculamos".
+   Vem depois do CSS da página. O painel de performance recebe este arquivo pelo index.html. */
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fontes/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fontes/barlow-latin-700-normal.woff2) format("woff2")}
+header .top .brand h1{font-family:Barlow,"Segoe UI",system-ui,sans-serif;font-size:20px;font-weight:700;line-height:1.2;letter-spacing:0}
+
+/* texto de regra: fechado por padrão, a um toque de distância */
+details.regra{margin:12px 0 16px;color:var(--ink2);font-size:13px;line-height:1.55}
+details.regra>summary{display:inline-flex;align-items:center;min-height:32px;color:var(--accent);font-weight:600;cursor:pointer}
+details.regra>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+details.regra>p{max-width:80ch;margin:4px 0 0;font-size:13px}
+
+/* celular: marca, tema, início e sair na mesma linha; as ações da página ficam na linha de baixo */
+@media (max-width:700px){
+  header .top{flex-wrap:wrap;align-items:center;gap:8px}
+  header .top .brand{flex:1 1 0;min-width:0}
+  header .top .brand h1{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  header .top .top-acts{display:contents}
+  header .top .top-acts>.acts-pg{order:9;flex:1 1 100%}
+  header .top .top-acts>.tema{flex:none}
+  header .top #bTema,header .top #bInicio,header .top #bSair{width:40px;height:40px;padding:0;display:grid;place-items:center;flex:none}
+  header .top #bTema>#temaNome,header .top #bTema>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  header .top #bInicio,header .top #bSair{font-size:0}
+  header .top #bInicio::before,header .top #bSair::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  header .top #bInicio{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5'/%3E%3C/svg%3E")}
+  header .top #bSair{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H5v16h4M15 8l4 4-4 4M19 12H9'/%3E%3C/svg%3E")}
+  header .top .tema-pop{position:fixed;top:60px;right:12px}
+}
+details.regra>summary::before{content:"";width:7px;height:7px;margin:0 9px 0 2px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details.regra[open]>summary::before{transform:rotate(45deg)}
+.tab>.card{margin-bottom:14px}

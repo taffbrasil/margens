@@ -410,6 +410,7 @@ window.__appLogin=function(sb){
 };
 </script>
 <script src="pwa.js" defer></script>
+<link rel="stylesheet" href="base.css?v=1">
 </head>
 <body>
 <header class="fin-h">
@@ -682,8 +683,8 @@ function table(el,cols,data,o={}){
     if(o.onClick)el.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>o.onClick(d[+tr.dataset.i]))};
   draw()}
 const statusPill=(v,meta,inv)=>{if(v==null||!isFinite(v))return'–';const ok=inv?v<=meta:v>=meta,mid=inv?v<=meta*1.5:v>=meta-0.1;const c=ok?'--good':mid?'--warn':'--crit';return`<span class="pill" style="--c:var(${c})">${P(v)}</span>`};
-const delta=(a,b,inv)=>{if(b==null||!isFinite(b)||!b||a==null)return'<span class="meta">–</span>';const d=a/b-1;const good=inv?d<0:d>0;return`<span class="${good?'up':'dn'}">${d>0?'▲':'▼'} ${nf1.format(Math.abs(d*100))}%</span>`};
-const deltaPP=(a,b,inv)=>{if(a==null||b==null)return'<span class="meta">–</span>';const d=(a-b)*100;const good=inv?d<0:d>0;return`<span class="${good?'up':'dn'}">${d>0?'▲':'▼'} ${nf1.format(Math.abs(d))} p.p.</span>`};
+const delta=(a,b,inv)=>{if(b==null||!isFinite(b)||!b||a==null)return'<span class="meta">–</span>';const d=a/b-1;if(Math.abs(d*100)<.05)return'<span class="meta">estável</span>';const good=inv?d<0:d>0;return`<span class="${good?'up':'dn'}">${d>0?'▲':'▼'} ${nf1.format(Math.abs(d*100))}%</span>`};
+const deltaPP=(a,b,inv)=>{if(a==null||b==null)return'<span class="meta">–</span>';const d=(a-b)*100;if(Math.abs(d)<.05)return'<span class="meta">estável</span>';const good=inv?d<0:d>0;return`<span class="${good?'up':'dn'}">${d>0?'▲':'▼'} ${nf1.format(Math.abs(d))} p.p.</span>`};
 
 
 function kpi(l,v,d){return`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d||'&nbsp;'}</div></div>`}
