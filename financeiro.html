@@ -313,6 +313,7 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
   @keyframes vai{from{margin-left:0}to{margin-left:70%}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="base.css?v=1">
 </head>
 <body>
 <header class="fin-h">
@@ -328,7 +329,7 @@ header.solto.aberto #bFiltros b{transform:rotate(180deg)}
 <main>
   <div class="fin-msg" id="finMsg">Carregando o financeiro...<div class="barra"><i></i></div></div>
   <div id="finApp" hidden>
-<p class="note" id="finNota"></p>
+<details class="regra"><summary>Como calculamos</summary><p id="finNota"></p></details>
     <div class="finbar"><label>Filial <select id="finFil"></select></label><label>Mês das contas contábeis <select id="finMes"></select></label><label class="chk" title="Títulos entre empresas do grupo Taff (raiz de CNPJ interna): mútuos, provisões e repasses. Desmarque para ver só os títulos com terceiros."><input type="checkbox" id="finInt" checked>Incluir intercompany (grupo Taff)</label></div>
     <div class="kpis" id="kFinA"></div>
     <div class="grid">
@@ -458,8 +459,8 @@ function table(el,cols,data,o={}){
     if(o.onClick)el.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>o.onClick(d[+tr.dataset.i]))};
   draw()}
 const statusPill=(v,meta,inv)=>{if(v==null||!isFinite(v))return'–';const ok=inv?v<=meta:v>=meta,mid=inv?v<=meta*1.5:v>=meta-0.1;const c=ok?'--good':mid?'--warn':'--crit';return`<span class="pill" style="--c:var(${c})">${P(v)}</span>`};
-const delta=(a,b,inv)=>{if(b==null||!isFinite(b)||!b||a==null)return'<span class="meta">–</span>';const d=a/b-1;const good=inv?d<0:d>0;return`<span class="${good?'up':'dn'}">${d>0?'▲':'▼'} ${nf1.format(Math.abs(d*100))}%</span>`};
-const deltaPP=(a,b,inv)=>{if(a==null||b==null)return'<span class="meta">–</span>';const d=(a-b)*100;const good=inv?d<0:d>0;return`<span class="${good?'up':'dn'}">${d>0?'▲':'▼'} ${nf1.format(Math.abs(d))} p.p.</span>`};
+const delta=(a,b,inv)=>{if(b==null||!isFinite(b)||!b||a==null)return'<span class="meta">–</span>';const d=a/b-1;if(Math.abs(d*100)<.05)return'<span class="meta">estável</span>';const good=inv?d<0:d>0;return`<span class="${good?'up':'dn'}">${d>0?'▲':'▼'} ${nf1.format(Math.abs(d*100))}%</span>`};
+const deltaPP=(a,b,inv)=>{if(a==null||b==null)return'<span class="meta">–</span>';const d=(a-b)*100;if(Math.abs(d)<.05)return'<span class="meta">estável</span>';const good=inv?d<0:d>0;return`<span class="${good?'up':'dn'}">${d>0?'▲':'▼'} ${nf1.format(Math.abs(d))} p.p.</span>`};
 
 
 function kpi(l,v,d){return`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d||'&nbsp;'}</div></div>`}
