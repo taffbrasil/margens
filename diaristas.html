@@ -168,7 +168,8 @@ input:disabled{opacity:.6}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>.topr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topr a,.topr button.sair{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;text-decoration:none}.topr a:hover,.topr button.sair:hover{color:inherit}</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="lib/supabase-2.121.0.js"></script>
+<script src="duas-etapas.js?v=1"></script>
 <script>
 /* Ponte do Controle de diaristas com o Supabase do portal (login, banco e downloads).
    O app usa a mesma interface de antes (db, user, downloads); aqui ela fala com a tabela
@@ -193,6 +194,7 @@ input:disabled{opacity:.6}
   const pronto = (async () => {
     const {data: {session}} = await SB.auth.getSession();
     if (!session) { location.replace("./"); return nunca(); }
+    await window.DuasEtapas.garantir(SB);
     const {data, error} = await SB.rpc("dia_eu");
     if (error || !data) { semAcesso("Não consegui confirmar seu acesso. Recarregue a página."); return nunca(); }
     if (!data.gestor) { semAcesso("Seu e-mail ainda não foi liberado para o Controle de diaristas. Peça a liberação à diretoria."); return nunca(); }

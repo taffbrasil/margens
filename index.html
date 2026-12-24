@@ -87,7 +87,8 @@
   #abas button:focus-visible{outline:2px solid var(--ceu);outline-offset:2px}
   @media (max-width:560px){#inicio{grid-template-columns:1fr}h1{font-size:20px}.opc span{min-height:0}.card.larga #bSair{top:-6px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="lib/supabase-2.121.0.js"></script>
+<script src="duas-etapas.js?v=1"></script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -125,6 +126,7 @@
     <div class="barra"><i id="prog"></i></div>
   </div>
   <div class="msg" id="msg"></div>
+  <button id="bSeg" class="link" type="button" hidden>Segurança do acesso</button>
   <button id="bSair" class="link" type="button" hidden>Sair</button>
 </div>
 </main>
@@ -143,6 +145,7 @@ const $ = id => document.getElementById(id);
 const msg = (t, tipo = "") => { $("msg").textContent = t; $("msg").className = "msg " + tipo; };
 const mostra = qual => {
   for (const id of ["fLogin", "fSenha", "carregando", "inicio"]) $(id).hidden = id !== qual;
+  $("bSeg").hidden = qual !== "inicio";
   $("abas").hidden = qual !== "inicio" || !SECOES.paineis.length || !SECOES.ferramentas.length;
   const card = document.querySelector(".card");
   card.classList.toggle("larga", qual === "inicio");
@@ -304,6 +307,7 @@ document.querySelectorAll("#abas button").forEach(b => b.addEventListener("click
 
 async function abrirInicio() {
   msg("");
+  await window.DuasEtapas.garantir(sb);
   $("sub").textContent = "Carregando seus acessos...";
   const {data: a, error} = await sb.rpc("meus_acessos");
   $("bSair").hidden = false;
@@ -375,7 +379,8 @@ $("fLogin").addEventListener("submit", async ev => {
   ev.preventDefault();
   $("bEntrar").disabled = true;
   msg("Entrando...");
-  const {error} = await sb.auth.signInWithPassword({email: $("email").value.trim().toLowerCase(), password: $("senha").value});
+  const {data, error} = await sb.auth.signInWithPassword({email: $("email").value.trim().toLowerCase(), password: $("senha").value});
+  window.DuasEtapas.senha(data);
   $("bEntrar").disabled = false;
   if (error) return msg(/invalid/i.test(error.message) ? "E-mail ou senha incorretos. Confira se o e-mail está escrito exatamente como no convite (pontos inclusive)." : error.message, "erro");
   abrirInicio();
@@ -394,15 +399,17 @@ $("fSenha").addEventListener("submit", async ev => {
   $("bSalvar").disabled = true;
   const {error} = await sb.auth.updateUser({password: $("nova").value});
   $("bSalvar").disabled = false;
-  if (error) return msg(error.message, "erro");
+  if (error) return msg(window.DuasEtapas.traduz(error), "erro");
   abrirInicio();
 });
 
+$("bSeg").addEventListener("click", () => window.DuasEtapas.painel(sb));
 $("bSair").addEventListener("click", async () => { await sb.auth.signOut(); location.replace(location.pathname); });
 
 (async () => {
   const {data: {session}} = await sb.auth.getSession();
   if (session && ehConviteOuSenha) {
+    await window.DuasEtapas.codigo(sb); // quem já tem duas etapas confirma o código antes de trocar a senha
     mostra("fSenha");
     $("sub").textContent = "Bem-vindo! Crie sua senha para acessar.";
   } else if (session) {

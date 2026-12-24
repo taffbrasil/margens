@@ -36,7 +36,8 @@
 <script src="topo.js?v=1"></script>
 <div id="msg">Carregando...</div>
 <iframe id="vw" title="Resumo diário" hidden></iframe>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="lib/supabase-2.121.0.js"></script>
+<script src="duas-etapas.js?v=1"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id);
@@ -47,6 +48,7 @@
   $("bInicio").onclick = () => location.href = "./";
   const {data: {session}} = await sb.auth.getSession();
   if (!session) return location.replace("./");
+  await window.DuasEtapas.garantir(sb);
   const baixa = async p => { const {data, error} = await sb.storage.from("painel").download(p); if (error) throw error; return data.text(); };
   let dias, previa;
   // previa: o dia em andamento, gerado ao meio-dia. Fica fora de "dias"; a página abre no último dia fechado
