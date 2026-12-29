@@ -803,7 +803,7 @@ desenhaTemas();
   const {data,error}=await sb.storage.from('painel').download('comercial/comercial.json');
   if(error)return msg('Não foi possível carregar o painel comercial: '+(error.message||error));
   CD=JSON.parse(await data.text());
-  $('#meta').textContent='Situação em '+CD.gerado+' · atualizado todo dia pelo robô';
+  $('#meta').textContent='Situação em '+CD.gerado+' · atualizado de segunda a sexta';
   $('#finMsg').hidden=true;$('#finApp').hidden=false;
   prepara();com();
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,200)});
