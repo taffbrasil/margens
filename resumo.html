@@ -49,7 +49,7 @@
   if (!session) return location.replace("./");
   const baixa = async p => { const {data, error} = await sb.storage.from("painel").download(p); if (error) throw error; return data.text(); };
   let dias, previa;
-  // previa: o dia em andamento, gerado ao meio-dia. Fica fora de "dias"; a página abre no último dia fechado
+  // previa: o dia em andamento, gerado às 10h. Fica fora de "dias"; a página abre no último dia fechado
   try { const ix = JSON.parse(await baixa("resumos/indice.json")); dias = ix.dias || []; previa = ix.previa || null; }
   catch (e) { return msg("Resumo indisponível para o seu acesso ou ainda não gerado.", true); }
   if (!dias.length && !previa) return msg("Nenhum resumo gerado ainda.");

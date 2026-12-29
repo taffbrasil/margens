@@ -566,6 +566,8 @@ desenhaTemas();
   if(!session)return location.replace('./');
   const {data:ok}=await sb.rpc('tem_perfil',{p:'financeiro'});
   if(ok!==true)return msg('Seu acesso não inclui o financeiro. Peça a liberação ao responsável.');
+  const PAUSADO=true;   // carga parada em 28/12/2026; para voltar, trocar aqui e em index.html
+  if(PAUSADO)return msg('O painel Financeiro está pausado por enquanto.');
   const {data,error}=await sb.storage.from('painel').download('financeiro/financeiro.json');
   if(error)return msg('Não foi possível carregar o financeiro: '+(error.message||error));
   FD=JSON.parse(await data.text());
